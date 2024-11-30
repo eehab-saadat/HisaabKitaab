@@ -1,4 +1,4 @@
-package Controllers.utils;
+package Services.utils;
 
 public class DBManager {
     // establish connection with database and execute queries if connection
