@@ -1,6 +1,7 @@
 package Common;
 
 import java.awt.*;
+import java.util.ArrayList;
 
 public class Constants {
     public static Color backgroundColor = new Color(0xFF0d1321);
@@ -8,6 +9,20 @@ public class Constants {
     public static Color secondaryColor = new Color(0xFF020024);
     public static Color accentColor = new Color(0xFF0600c2);
     public static Color textColor = new Color(0xFFf0ebd8);
+
+    public static String CASHIER = "cashier";
+    public static String MANAGER = "manager";
+    public static String DATALOGGER = "datalogger";
+    public static String SUPERADMIN = "superadmin";
+
+    public static ArrayList<String> EMPLOYEE_TYPES = new ArrayList<String>(){
+        {
+            add(CASHIER);
+            add(MANAGER);
+            add(DATALOGGER);
+            add(SUPERADMIN);
+        }
+    };
 
     public static boolean isDarkMode = true;
 
