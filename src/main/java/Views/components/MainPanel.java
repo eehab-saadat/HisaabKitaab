@@ -219,7 +219,11 @@ public class MainPanel extends JPanel {
         JFrame frame = new JFrame();
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setSize(Toolkit.getDefaultToolkit().getScreenSize());
-        frame.add(new MainPanel());
+        MainPanel mm = new MainPanel();
+        mm.addSideMenuOption("Home", new JPanel());
+        mm.addSideMenuOption("Profile", new JPanel());
+        mm.addSideMenuOption("Settings", new JPanel());
+        frame.add(mm);
         frame.setVisible(true);
     }
 }
