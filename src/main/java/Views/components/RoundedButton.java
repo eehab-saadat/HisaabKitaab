@@ -3,12 +3,11 @@ import Common.Constants;
 
 import javax.swing.*;
 import java.awt.*;
-import java.lang.constant.Constable;
 
-public class CustomButton extends JButton{
+public class RoundedButton extends JButton{
     public int cornerRadius;
 
-    public CustomButton(String text) {
+    public RoundedButton(String text) {
         super(text);
         cornerRadius = 20;
         setBackground(Constants.textColor);
