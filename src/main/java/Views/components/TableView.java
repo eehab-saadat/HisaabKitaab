@@ -1,7 +1,6 @@
-package Views;
+package Views.components;
 
 import Common.*;
-import Views.components.MainPanel;
 
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
@@ -11,26 +10,40 @@ import javax.swing.table.TableCellRenderer;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Objects;
 
-public class AllView extends JPanel {
+public class TableView extends JPanel {
 
     JPanel lastLinePanel;
-    JTable table;
+    static CustomJTable table;
     DefaultTableModel tableModel;
     JButton back, add;
-    JTextField searchBar;
+    RoundedTextField searchBar;
+    CustomJScrollPane scrollPane;
 
     ArrayList<ArrayList<String>> data;
     ArrayList<ArrayList<String>> original;
     String[] columnNames;
     String type;
 
-    public AllView(ArrayList<ArrayList<String>> data, String[] columnNames) {
+    public TableView(ArrayList<?> objects, String[] columnNames, boolean isSearchable) {
+        data = new ArrayList<>();
+        for(Object object:objects){
+            String[] arr = object.toString().split(",");
+            ArrayList<String> row = new ArrayList<>();
+            for(String s:arr){
+                row.add(s);
+            }
+            data.add(row);
+        }
+        setBackground(Constants.backgroundColor);
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        setBorder(BorderFactory.createEmptyBorder(50, 50, 50, 50));
+
         this.data = data;
+        original = new ArrayList<>(data);
         this.columnNames = columnNames;
 
         back = new JButton("Back");
@@ -50,7 +63,7 @@ public class AllView extends JPanel {
             }
         });
 
-        searchBar = new JTextField();
+        searchBar = new RoundedTextField();
         searchBar.getDocument().addDocumentListener(new DocumentListener() {
 
             @Override
@@ -69,10 +82,11 @@ public class AllView extends JPanel {
             }
 
             private void onTextChange() {
-                String text = searchBar.getText();
+                String text = searchBar.getText().toLowerCase();
                 data.clear();
                 for (ArrayList<String> row : original) {
                     for (String cell : row) {
+                        cell = cell.toLowerCase();
                         if (cell.contains(text)) {
                             data.add(row);
                             break;
@@ -86,15 +100,24 @@ public class AllView extends JPanel {
             }
         });
 
-        lastLinePanel = new JPanel();
-        lastLinePanel.setMaximumSize(new Dimension(500, 50));
-        lastLinePanel.add(back);
-        if(!type.equals("tariffTax") && !type.equals("billingInfo")) {
-            lastLinePanel.add(Box.createRigidArea(new Dimension(1, 0)));
-            lastLinePanel.add(add);
-        }
-
         createTable();
+    }
+
+    public static ArrayList<ArrayList<String>> getTableData() {
+        // Get data from the table
+        DefaultTableModel model = (DefaultTableModel) table.getModel();
+        int rows = model.getRowCount();
+        int cols = model.getColumnCount();
+        ArrayList<ArrayList<String>> returnData = new ArrayList<>();
+        for (int i = 0; i < rows; i++) {
+            ArrayList<String> row = new ArrayList<>();
+            for (int j = 0; j < cols; j++) {
+                row.add(model.getValueAt(i, j).toString());
+            }
+            returnData.add(row);
+
+        }
+        return returnData;
     }
 
     private void createTable() {
@@ -107,20 +130,31 @@ public class AllView extends JPanel {
         );
 
         // Create a new JTable instance
-        table = new JTable(tableModel);
+        table = new CustomJTable(tableModel);
 
         // Set up button renderers and editors
         setupButtonRenderersAndEditors();
 
         // Create and set up scroll pane for the table
-        JScrollPane scrollPane = new JScrollPane(table);
+        scrollPane = new CustomJScrollPane(table);
+
+        ImageIcon searchIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/search.png")))).getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));
+        JPanel searchBarPanel = new JPanel();
+        searchBarPanel.setLayout(new BoxLayout(searchBarPanel, BoxLayout.X_AXIS));
+        searchBarPanel.add(searchBar);
+        searchBarPanel.add(Box.createRigidArea(new Dimension(10, 0)));
+        searchBarPanel.add(new JLabel(searchIcon));
+        searchBarPanel.setBackground(Constants.backgroundColor);
+
 
         removeAll();
-        add(searchBar);
+
+
+        add(searchBarPanel);
         add(Box.createRigidArea(new Dimension(0, 20)));
         add(scrollPane);
-        add(Box.createRigidArea(new Dimension(0, 20)));
-        add(lastLinePanel);
+
+
 
         // Refresh the main panel
         revalidate();
@@ -128,13 +162,8 @@ public class AllView extends JPanel {
     }
 
     private void setupButtonRenderersAndEditors() {
-        if(type == "tariffTax" || type == "NADRADB"){}
-        else{
-            table.getColumn("Delete").setCellRenderer(new ButtonRenderer("Delete"));
-            table.getColumn("Delete").setCellEditor(new ButtonEditor(new JCheckBox(), table, "Delete"));
-        }
-        table.getColumn("Edit").setCellRenderer(new ButtonRenderer("Edit"));
-        table.getColumn("Edit").setCellEditor(new ButtonEditor(new JCheckBox(), table, "Edit"));
+        table.getColumn("Delete").setCellRenderer(new ButtonRenderer("Delete"));
+        table.getColumn("Delete").setCellEditor(new ButtonEditor(new JCheckBox(), table, "Delete"));
     }
 
     // Example of how you can call refreshTable after delete or add operations
@@ -149,11 +178,10 @@ public class AllView extends JPanel {
 
         public ButtonRenderer(String label) {
             setOpaque(true);
-            setBackground(Constants.backgroundColor);
-            setBorder(BorderFactory.createLineBorder(Constants.textColor, 2));
-            setForeground(Constants.textColor);
+            setBackground(Constants.textColor);
+            setBorder(BorderFactory.createLineBorder(Constants.backgroundColor, 2));
+            setForeground(Constants.backgroundColor);
             this.label = label;
-
         }
 
         @Override
