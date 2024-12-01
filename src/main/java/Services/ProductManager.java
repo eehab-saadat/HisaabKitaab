@@ -13,7 +13,7 @@ public class ProductManager {
     }
     public static Product getProduct(String name) {
         // get product from the database
-        return null
+        return null;
     }
     public static Product getProduct(int id) {
         // get product from the database
