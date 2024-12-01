@@ -5,6 +5,8 @@ import java.awt.*;
 import java.util.LinkedHashMap;
 
 import Common.Constants;
+import Models.Product;
+import Views.components.RoundedButton;
 
 public class CustomForm extends JPanel {
     // public attributes //
@@ -13,7 +15,7 @@ public class CustomForm extends JPanel {
     String formType;
     JLabel lbl_title;
     JPanel pnl_form;
-    CustomButton btn_clear, btn_submit;
+    RoundedButton btn_clear, btn_submit;
 
     // non gui attributes
     LinkedHashMap<String, Component> form_elements;
@@ -47,8 +49,8 @@ public class CustomForm extends JPanel {
         pnl_buttons.setLayout(new FlowLayout());
         pnl_buttons.setBackground(Constants.backgroundColor);
 
-        btn_clear = new CustomButton("Clear");
-        btn_submit = new CustomButton("Submit");
+        btn_clear = new RoundedButton("Clear");
+        btn_submit = new RoundedButton("Submit");
 
         pnl_buttons.add(btn_clear);
         pnl_buttons.add(btn_submit);
@@ -83,6 +85,9 @@ public class CustomForm extends JPanel {
             switch (this.formType) {
                 case "addProduct":
                     // construct a project and request add to Db using product manager
+                    Product newproduct = new Product(
+                            (())
+                    );
                     break;
                 case "addVendor":
                     // construct a vendor and request add to Db using vendor manager

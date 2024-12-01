@@ -32,6 +32,7 @@ CREATE TABLE ProductCategory (
 CREATE TABLE Vendor (
     vendor_id INTEGER PRIMARY KEY AUTOINCREMENT,
     address VARCHAR(50) NOT NULL,
+    name VARCHAR(15) NOT NULL,
     phone TEXT NOT NULL CHECK (phone GLOB '[0-9]*'),
     created_at DATETIME DEFAULT (CURRENT_TIMESTAMP)
 );
