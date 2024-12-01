@@ -51,8 +51,8 @@ CREATE TABLE Product (
     name VARCHAR(15) NOT NULL,
     category INTEGER,
     manufacturer INTEGER,
-    cost_price INT NOT NULL,
-    selling_price INT NOT NULL,
+    cost_price DECIMAL(10,2) NOT NULL,
+    selling_price DECIMAL(10,2) NOT NULL,
     FOREIGN KEY (category) REFERENCES ProductCategory(category_id),
     FOREIGN KEY (manufacturer) REFERENCES Manufacturer(manufacturer_id)
 );
