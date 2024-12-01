@@ -1,4 +1,4 @@
-package Views.components;
+package Views;
 
 public class CashierDashboard {
 }

@@ -62,4 +62,8 @@ public class SplashScreen extends JFrame {
 
         dispose();
     }
+
+    public static void main(String[] args) {
+        new SplashScreen();
+    }
 }

@@ -1,4 +1,4 @@
-package Views.components;
+package Views;
 
 import javax.swing.*;
 import java.awt.*;

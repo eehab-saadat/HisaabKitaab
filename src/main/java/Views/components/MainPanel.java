@@ -214,6 +214,14 @@ public class MainPanel extends JPanel {
             }).start();
         }
     }
+
+    public static void main(String[] args) {
+        JFrame frame = new JFrame();
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(Toolkit.getDefaultToolkit().getScreenSize());
+        frame.add(new MainPanel());
+        frame.setVisible(true);
+    }
 }
 
 class CircularProfilePicture extends JPanel {
