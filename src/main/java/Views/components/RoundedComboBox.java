@@ -20,6 +20,18 @@ public class RoundedComboBox<E> extends JComboBox<E> {
         setOpaque(false);
     }
 
+    public RoundedComboBox(E[] items) {
+        super(items);
+        setUI(new RoundedComboBoxUI());
+        setBackground(Constants.fadedColor);
+        setForeground(Constants.backgroundColor);
+        setFont(new Font("Arial", Font.PLAIN, 16));
+        setPreferredSize(new Dimension(200, 40));
+        setMaximumSize(new Dimension(200, 40));
+        setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+        setOpaque(false);
+    }
+
     private static class RoundedComboBoxUI extends BasicComboBoxUI {
         @Override
         protected JButton createArrowButton() {

@@ -8,12 +8,12 @@ public class ProductManager {
 
 
     //////// REQUIRED IN FRONTEND ////////// // TODO: implement these functions
-    public static void addProduct(Product product) {
+    public static void addProduct(String nam, String category, String manufacturer, double costPrice, double sellingPrice) {
         // add product to the database
     }
     public static Product getProduct(String name) {
         // get product from the database
-        return null
+        return null;
     }
     public static Product getProduct(int id) {
         // get product from the database
