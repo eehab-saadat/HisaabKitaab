@@ -8,6 +8,7 @@ public class Constants {
     public static Color secondaryColor = new Color(0xFF020024);
     public static Color accentColor = new Color(0xFF0600c2);
     public static Color textColor = new Color(0xFFf0ebd8);
+    public static Color fadedColor = new Color(217, 217, 217, 14);
 
     public static boolean isDarkMode = true;
 
