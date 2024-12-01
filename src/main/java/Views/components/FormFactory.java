@@ -1,5 +1,7 @@
 package Views.components;
 
+import Common.Constants;
+
 import javax.swing.*;
 import java.awt.*;
 import java.util.LinkedHashMap;
@@ -28,7 +30,7 @@ public class FormFactory {
         switch (type) {
             case "new_product":
                 LinkedHashMap<String, Component> form_elements = new LinkedHashMap<>();
-                RoundedTextField name = new RoundedTextField(20, 100, 20);
+                RoundedTextField name = new RoundedTextField(100, 25);
                 String[] categories = {"Electronics", "Clothing", "Grocery", "Furniture"};
                 // todo: get all categories from the database
                 JComboBox<String> category = new JComboBox<>(categories);

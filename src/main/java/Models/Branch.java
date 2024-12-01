@@ -1,45 +1,46 @@
 package Models;
 
-public class Branch {
-    private int branch_id;
-    private String address;
-    private String employee_count;
 
-    public Branch(int branch_id, String address, String employee_count) {
-        this.branch_id = branch_id;
+public class Branch {
+    // Attributes
+    private int branchId;
+    private String address;
+
+    // Constructor
+    public Branch(int branchId, String address) {
+        this.branchId = branchId;
         this.address = address;
-        this.employee_count = employee_count;
     }
-    public Branch(@org.jetbrains.annotations.NotNull String entry) throws NumberFormatException, IllegalArgumentException {
+
+    public Branch(String entry) throws IllegalArgumentException {
         String[] data = entry.split(",");
-        this.setBranch_id(Integer.parseInt(data[0]));
+        this.setBranchId(Integer.parseInt(data[0]));
         this.setAddress(data[1]);
-        this.setEmployee_count(data[2]);
     }
-    // getters
-    public int getBranch_id() {
-        return branch_id;
+
+    // Getters
+    public int getBranchId() {
+        return branchId;
     }
+
     public String getAddress() {
         return address;
     }
-    public String getEmployee_count() {
-        return employee_count;
+
+    // Setters
+    public void setBranchId(int branchId) {
+        this.branchId = branchId;
     }
 
-    // setters
-    public void setBranch_id(int branch_id) {
-        this.branch_id = branch_id;
-    }
     public void setAddress(String address) {
+        if (address == null || address.isEmpty()) {
+            throw new IllegalArgumentException("Address cannot be null or empty");
+        }
         this.address = address;
-    }
-    public void setEmployee_count(String employee_count) {
-        this.employee_count = employee_count;
     }
 
     @Override
     public String toString() {
-        return this.branch_id+","+this.address+","+this.employee_count;
+        return this.branchId + "," + this.address;
     }
 }

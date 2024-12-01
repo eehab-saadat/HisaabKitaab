@@ -1,47 +1,59 @@
 package Models;
 
 public class Vendor {
-    private int vendor_id;
-    private String name;
-    private String phone_no;
+    // Attributes
+    private int vendorId;
+    private String address;
+    private String phone;
 
-    public Vendor(int vendor_id, String name, String phone_no) {
-        this.vendor_id = vendor_id;
-        this.name = name;
-        this.phone_no = phone_no;
+    // Constructor
+    public Vendor(int vendorId, String address, String phone) {
+        this.vendorId = vendorId;
+        this.setAddress(address);
+        this.setPhone(phone);
     }
-    public Vendor(String entry) {
+
+    public Vendor(String entry) throws IllegalArgumentException, NumberFormatException {
         String[] data = entry.split(",");
-        this.setVendor_id(Integer.parseInt(data[0]));
-        this.setName(data[1]);
-        this.setPhone_no(data[2]);
+        this.setVendorId(Integer.parseInt(data[0]));
+        this.setAddress(data[1]);
+        this.setPhone(data[2]);
     }
 
-    //setters
-    public void setVendor_id(int vendor_id) {
-        this.vendor_id = vendor_id;
-    }
-    public void setName(String name) {
-        this.name = name;
-    }
-    public void setPhone_no(String phone_no) {
-        this.phone_no = phone_no;
+    // Getters
+    public int getVendorId() {
+        return vendorId;
     }
 
-    // getters
-    public int getVendor_id() {
-        return vendor_id;
+    public String getAddress() {
+        return address;
     }
-    public String getName() {
-        return name;
+
+    public String getPhone() {
+        return phone;
     }
-    public String getPhone_no() {
-        return phone_no;
+
+    // Setters
+    public void setVendorId(int vendorId) {
+        this.vendorId = vendorId;
+    }
+
+    public void setAddress(String address) {
+        if (address == null || address.length() > 50) {
+            throw new IllegalArgumentException("Address cannot be null or exceed 50 characters");
+        }
+        this.address = address;
+    }
+
+    public void setPhone(String phone) {
+        if (!phone.matches("[0-9]*")) {
+            throw new IllegalArgumentException("Phone must contain only numeric characters");
+        }
+        this.phone = phone;
     }
 
     @Override
     public String toString() {
-        return this.vendor_id+","+this.name+","+this.phone_no;
+        return this.vendorId + "," + this.address + "," + this.phone;
     }
-
 }

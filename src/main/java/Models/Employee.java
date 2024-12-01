@@ -1,104 +1,156 @@
 package Models;
 
-import Common.Constants;
-
 public class Employee {
-    // attributes
+    // Attributes
+    private int employeeId;
+    private int branchId;
     private String name;
-    private int employee_id;
-    private String email;
+    private String address;
+    private String phone;
+    private String username;
     private String password;
-    private int branch_code;
-    private double phone_no;
-    private double salary;
-    private String title;// title can only be cashier, manager, datalogger, superadmin
+    private String email;
+    private int salary;
+    private char type;
 
-    // constructor
-    public Employee(String name, int employee_id, String email, String password, int branch_code, double phone_no, double salary, String title) {
-        this.name = name;
-        this.employee_id = employee_id;
-        this.email = email;
-        this.password = password;
-        this.branch_code = branch_code;
-        this.phone_no = phone_no;
+    // Constructor
+    public Employee(int employeeId, int branchId, String name, String address, String phone, String username,
+                    String password, String email, int salary, char type) {
+        this.employeeId = employeeId;
+        this.branchId = branchId;
+        this.setName(name);
+        this.setAddress(address);
+        this.setPhone(phone);
+        this.setUsername(username);
+        this.setPassword(password);
+        this.setEmail(email);
         this.setSalary(salary);
-        this.setTitle(title);
+        this.setType(type);
     }
-    public Employee(String entry) throws NumberFormatException, IllegalArgumentException {
+
+    public Employee(String entry) throws IllegalArgumentException, NumberFormatException {
         String[] data = entry.split(",");
-        this.setName(data[0]);
-        this.setEmployee_id(Integer.parseInt(data[1]));
-        this.setEmail(data[2]);
-        this.setPassword(data[3]);
-        this.setBranch_code(Integer.parseInt(data[4]));
-        this.setPhone_no(Double.parseDouble(data[5]));
-        this.setSalary(Double.parseDouble(data[6]));
-        this.setTitle(data[7]);
+        this.setEmployeeId(Integer.parseInt(data[0]));
+        this.setBranchId(Integer.parseInt(data[1]));
+        this.setName(data[2]);
+        this.setAddress(data[3]);
+        this.setPhone(data[4]);
+        this.setUsername(data[5]);
+        this.setPassword(data[6]);
+        this.setEmail(data[7]);
+        this.setSalary(Integer.parseInt(data[8]));
+        this.setType(data[9].charAt(0));
     }
-    //getters
+
+    // Getters
+    public int getEmployeeId() {
+        return employeeId;
+    }
+
+    public int getBranchId() {
+        return branchId;
+    }
+
     public String getName() {
         return name;
     }
-    public int getEmployee_id() {
-        return employee_id;
+
+    public String getAddress() {
+        return address;
     }
-    public String getEmail() {
-        return email;
+
+    public String getPhone() {
+        return phone;
     }
+
+    public String getUsername() {
+        return username;
+    }
+
     public String getPassword() {
         return password;
     }
-    public int getBranch_code() {
-        return branch_code;
-    }
-    public double getPhone_no() {
-        return phone_no;
-    }
-    public double getSalary() {
-        return salary;
-    }
-    public String getTitle() {
-        return title;
+
+    public String getEmail() {
+        return email;
     }
 
-    // seeters
+    public int getSalary() {
+        return salary;
+    }
+
+    public char getType() {
+        return type;
+    }
+
+    // Setters
+    public void setEmployeeId(int employeeId) {
+        this.employeeId = employeeId;
+    }
+
+    public void setBranchId(int branchId) {
+        this.branchId = branchId;
+    }
+
     public void setName(String name) {
+        if (name == null || name.length() > 15) {
+            throw new IllegalArgumentException("Name cannot be null or exceed 15 characters");
+        }
         this.name = name;
     }
-    public void setEmployee_id(int employee_id) {
-        this.employee_id = employee_id;
+
+    public void setAddress(String address) {
+        if (address == null || address.length() > 50) {
+            throw new IllegalArgumentException("Address cannot be null or exceed 50 characters");
+        }
+        this.address = address;
     }
-    public void setEmail(String email) {
-        this.email = email;
+
+    public void setPhone(String phone) {
+        if (!phone.matches("[0-9]*")) {
+            throw new IllegalArgumentException("Phone must contain only numeric characters");
+        }
+        this.phone = phone;
     }
+
+    public void setUsername(String username) {
+        if (username == null || username.contains(" ")) {
+            throw new IllegalArgumentException("Username cannot be null or contain spaces");
+        }
+        this.username = username;
+    }
+
     public void setPassword(String password) {
+        if (password == null || password.length() < 8) {
+            throw new IllegalArgumentException("Password must be at least 8 characters long");
+        }
         this.password = password;
     }
-    public void setBranch_code(int branch_code) {
-        this.branch_code = branch_code;
+
+    public void setEmail(String email) {
+        if (!email.matches(".+@.+\\..+")) {
+            throw new IllegalArgumentException("Invalid email format");
+        }
+        this.email = email;
     }
-    public void setPhone_no(double phone_no) {
-        this.phone_no = phone_no;
-    }
-    public void setSalary(double salary) {
-        if(salary < 0) {
+
+    public void setSalary(int salary) {
+        if (salary < 0) {
             throw new IllegalArgumentException("Salary cannot be negative");
-        } else {
-            this.salary = salary;
         }
+        this.salary = salary;
     }
-    public void setTitle(String title) {
-        // check if title is valid
-        if(Constants.EMPLOYEE_TYPES.contains(title)) {
-            this.title = title;
-        } else {
-            throw new IllegalArgumentException("Invalid employee title");
+
+    public void setType(char type) {
+        if ("BCD".indexOf(type) == -1) {
+            throw new IllegalArgumentException("Type must be 'B', 'C', or 'D'");
         }
+        this.type = type;
     }
 
     @Override
     public String toString() {
-        return this.name+","+this.employee_id+","+this.email+","+this.password+","+
-                this.branch_code+","+this.phone_no+","+this.salary+","+this.title;
+        return this.employeeId + "," + this.branchId + "," + this.name + "," + this.address + "," + this.phone + "," +
+                this.username + "," + this.password + "," + this.email + "," + this.salary + "," + this.type;
     }
 }
