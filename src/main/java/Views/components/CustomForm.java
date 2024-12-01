@@ -85,7 +85,6 @@ public class CustomForm extends JPanel {
         // getting all info and adding to DB
         btn_submit.addActionListener(e -> {
             // TODO: pack the object and save to DB
-
             switch (this.formType) {
                 case "addProduct":
                     // construct a project and request add to Db using product manager
@@ -105,6 +104,9 @@ public class CustomForm extends JPanel {
                     break;
                 case "addEmployee":
                     // construct a employee and request add to Db using employee manager
+                    break;
+                case "addManufacturer":
+                    // construct a manufacturer and request add to Db using manufacturer manager
                     break;
                 default:
                     System.out.println("Invalid form type");

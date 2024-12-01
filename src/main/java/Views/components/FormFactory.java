@@ -4,6 +4,7 @@ import Common.Constants;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 
 /*
@@ -68,31 +69,52 @@ public class FormFactory {
 
             case "new_employee":
                 // has name, address, phone, username, password, email, salary, type
+//                private int employeeId;
+//                private int branchId;
+//                private String password;
+//                private char type;
                 RoundedTextField txt_emp_name = new RoundedTextField(150, 30);
+                RoundedTextField txt_emp_username = new RoundedTextField(150, 30);
                 RoundedTextField txt_emp_address = new RoundedTextField(150, 30);
                 RoundedTextField txt_emp_phone = new RoundedTextField(150, 30);
-                RoundedTextField txt_emp_username = new RoundedTextField(150, 30);
-                JPasswordField txt_emp_password = new JPasswordField(150);
                 RoundedTextField txt_emp_email = new RoundedTextField(150, 30);
                 JSpinner spn_emp_salary = new JSpinner(new SpinnerNumberModel(0, 0, 100000, 1000));
-                JRadioButton rb_emp_type = new JRadioButton("Manager");
-                form_elements.put("txt_name", txt_emp_name);
+                String[] dummy_types = new String[Constants.EMPLOYEE_TYPES.size()];
+                Constants.EMPLOYEE_TYPES.toArray(dummy_types);
+                RoundedComboBox<String> cb_employee_type = new RoundedComboBox<String>(dummy_types);
+                String[] dummy_branches = new String[]{"Branch 1", "Branch 2", "Branch 3", "Branch 4"};// todo:
+                RoundedComboBox<String> cb_emp_branch = new RoundedComboBox<>(dummy_branches);
+                // putting elements in the form
+                form_elements.put("name", txt_emp_name);
+                form_elements.put("username", txt_emp_username);
                 form_elements.put("address", txt_emp_address);
                 form_elements.put("phone", txt_emp_phone);
-                form_elements.put("username", txt_emp_username);
-                form_elements.put("password", txt_emp_password);
                 form_elements.put("email", txt_emp_email);
                 form_elements.put("salary", spn_emp_salary);
-                form_elements.put("type", rb_emp_type);
+                form_elements.put("type", cb_employee_type);
+                form_elements.put("branch", cb_emp_branch);
                 return new CustomForm("New Employee", "addEmployee", form_elements);
+
+            case "new_manufacturer":
+//                private String name;
+//                private String address;
+//                private String email;
+                RoundedTextField txt_manufacturer_name = new RoundedTextField(150, 30);
+                RoundedTextField txt_manufacturer_address = new RoundedTextField(150, 30);
+                RoundedTextField txt_manufacturer_email = new RoundedTextField(150, 30);
+                form_elements.put("name", txt_manufacturer_name);
+                form_elements.put("address", txt_manufacturer_address);
+                form_elements.put("email", txt_manufacturer_email);
+                return new CustomForm("New Manufacturer", "addManufacturer", form_elements);
+
             default:
                 return null;
         }
     }
 
     public static void main(String[] args) {
-        // crete fummy form to test
-        CustomForm form = createForm("new_vendor");
+        // crete fummy form to testproduct
+        CustomForm form = createForm("new_employee");
         form.setVisible(true);
         JFrame frame = new JFrame();
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
