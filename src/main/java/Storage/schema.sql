@@ -50,12 +50,12 @@ CREATE TABLE Manufacturer (
 CREATE TABLE Product (
     product_id INTEGER PRIMARY KEY AUTOINCREMENT,
     name VARCHAR(15) NOT NULL,
-    category INTEGER,
-    manufacturer INTEGER,
+    category_id INTEGER,
+    manufacturer_id INTEGER,
     cost_price DECIMAL(10,2) NOT NULL,
     selling_price DECIMAL(10,2) NOT NULL,
-    FOREIGN KEY (category) REFERENCES ProductCategory(category_id),
-    FOREIGN KEY (manufacturer) REFERENCES Manufacturer(manufacturer_id)
+    FOREIGN KEY (category_id) REFERENCES ProductCategory(category_id),
+    FOREIGN KEY (manufacturer_id) REFERENCES Manufacturer(manufacturer_id)
 );
 -- ProductVendor Table
 CREATE TABLE ProductVendor (

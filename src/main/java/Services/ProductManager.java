@@ -1,30 +1,38 @@
 package Services;
 
 import Models.Product;
+import Services.utils.DBManager;
+
 import java.util.ArrayList;
+import java.sql.*;
 
 public class ProductManager {
-    // for all function related to product management (inventory management)
+    public static Product pack(ResultSet rs) {
+        try {
+            return new Product(
+                    rs.getInt("product_id"),
+                    rs.getString("name"),
+                    rs.getInt("category_id"),
+                    rs.getInt("manufacturer_id"),
+                    rs.getDouble("cost_price"),
+                    rs.getDouble("selling_price")
+            );
+        } catch (SQLException e) {
+            return null;
+        }
+    }
+    public static String getCategory(int category_id) {
+        String query = "SELECT name FROM ProductCategory WHERE category_id = ?";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setInt(1, category_id);
+            ResultSet rs = ps.executeQuery();
+            return rs.next() ? rs.getString("name") : null;
+        } catch (SQLException e) {
+            return null;
+        }
+    }
+    public static void addProduct(String name, String category, String vendor, double costPrice, double sellingPrice) {
 
-
-    //////// REQUIRED IN FRONTEND ////////// // TODO: implement these functions
-    public static void addProduct(String nam, String category, String manufacturer, double costPrice, double sellingPrice) {
-        // add product to the database
-    }
-    public static Product getProduct(String name) {
-        // get product from the database
-        return null;
-    }
-    public static Product getProduct(int id) {
-        // get product from the database
-        return null;
-    }
-    public static ArrayList<Product> getAllProducts() {
-        // get all products from the database
-        return new ArrayList<>();
-    }
-    public static ArrayList<Product> getAllProducts(String category) {
-        // get all products from the database of the given category
-        return new ArrayList<>();
     }
 }
