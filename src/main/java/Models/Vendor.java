@@ -5,19 +5,29 @@ public class Vendor {
     private int vendorId;
     private String address;
     private String phone;
+    private String name;
 
     // Constructor
-    public Vendor(int vendorId, String address, String phone) {
+    public Vendor(int vendorId, String address, String phone, String name) {
         this.vendorId = vendorId;
         this.setAddress(address);
         this.setPhone(phone);
+        this.setName(name);
+    }
+
+    private void setName(String name) {
+        if (name == null || name.length() > 15) {
+            throw new IllegalArgumentException("Name cannot be null or exceed 15 characters");
+        }
+        this.name = name;
     }
 
     public Vendor(String entry) throws IllegalArgumentException, NumberFormatException {
         String[] data = entry.split(",");
-        this.setVendorId(Integer.parseInt(data[0]));
-        this.setAddress(data[1]);
-        this.setPhone(data[2]);
+        this.setName(data[0]);
+        this.setVendorId(Integer.parseInt(data[1]));
+        this.setAddress(data[2]);
+        this.setPhone(data[3]);
     }
 
     // Getters
@@ -31,6 +41,10 @@ public class Vendor {
 
     public String getPhone() {
         return phone;
+    }
+
+    public String getName() {
+        return name;
     }
 
     // Setters
@@ -54,6 +68,6 @@ public class Vendor {
 
     @Override
     public String toString() {
-        return this.vendorId + "," + this.address + "," + this.phone;
+        return this.name + "," + this.vendorId + "," + this.address + "," + this.phone;
     }
 }
