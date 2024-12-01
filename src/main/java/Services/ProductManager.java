@@ -8,7 +8,7 @@ public class ProductManager {
 
 
     //////// REQUIRED IN FRONTEND ////////// // TODO: implement these functions
-    public static void addProduct(String nam, String category, ) {
+    public static void addProduct(String nam, String category, String manufacturer, double costPrice, double sellingPrice) {
         // add product to the database
     }
     public static Product getProduct(String name) {

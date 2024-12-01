@@ -58,6 +58,33 @@ public class FormFactory {
                 form_elements.put("phone", vendor_phone);
                 return new CustomForm("New Vendor", "addVendor", form_elements);
 
+            case "new_branch":
+                // has name and address
+                RoundedTextField txt_branch_name = new RoundedTextField(150, 30);
+                RoundedTextField txt_branch_address = new RoundedTextField(150, 30);
+                form_elements.put("txt_name", txt_branch_name);
+                form_elements.put("address", txt_branch_address);
+                return new CustomForm("New Branch", "addBranch", form_elements);
+
+            case "new_employee":
+                // has name, address, phone, username, password, email, salary, type
+                RoundedTextField txt_emp_name = new RoundedTextField(150, 30);
+                RoundedTextField txt_emp_address = new RoundedTextField(150, 30);
+                RoundedTextField txt_emp_phone = new RoundedTextField(150, 30);
+                RoundedTextField txt_emp_username = new RoundedTextField(150, 30);
+                JPasswordField txt_emp_password = new JPasswordField(150);
+                RoundedTextField txt_emp_email = new RoundedTextField(150, 30);
+                JSpinner spn_emp_salary = new JSpinner(new SpinnerNumberModel(0, 0, 100000, 1000));
+                JRadioButton rb_emp_type = new JRadioButton("Manager");
+                form_elements.put("txt_name", txt_emp_name);
+                form_elements.put("address", txt_emp_address);
+                form_elements.put("phone", txt_emp_phone);
+                form_elements.put("username", txt_emp_username);
+                form_elements.put("password", txt_emp_password);
+                form_elements.put("email", txt_emp_email);
+                form_elements.put("salary", spn_emp_salary);
+                form_elements.put("type", rb_emp_type);
+                return new CustomForm("New Employee", "addEmployee", form_elements);
             default:
                 return null;
         }
