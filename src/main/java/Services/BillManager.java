@@ -8,9 +8,13 @@ import java.util.HashMap;
 
 public class BillManager {
 
-    public static void addBillAndProductSales(int cashierId, HashMap<Product, Integer> productPurchasedMap) {
+    // Method to add a bill and update ProductSale table
+    public void addBillAndProductSales(int cashierId, HashMap<Product, Integer> productPurchasedMap) {
         String insertBillQuery = "INSERT INTO Bill (cashier_id) VALUES (?)";
-        String callProductSaleProcedure = "{CALL AddProductSale(?, ?, ?, ?, ?)}";
+        String insertProductSaleQuery = """
+                INSERT INTO ProductSale (done_at, product_id, branch_id, units_sold, bill_id)
+                VALUES (?, ?, ?, ?, ?)
+                """;
 
         try (Connection conn = DBManager.getConnection()) {
             conn.setAutoCommit(false); // Start transaction
@@ -32,13 +36,13 @@ public class BillManager {
             }
 
             // Step 2: Insert into ProductSale table for each product
-            try (CallableStatement saleStmt = conn.prepareCall(callProductSaleProcedure)) {
+            try (PreparedStatement saleStmt = conn.prepareStatement(insertProductSaleQuery)) {
                 for (Product product : productPurchasedMap.keySet()) {
                     int unitsSold = productPurchasedMap.get(product);
 
                     saleStmt.setTimestamp(1, new Timestamp(System.currentTimeMillis())); // done_at
                     saleStmt.setInt(2, product.getProductId()); // product_id
-                    saleStmt.setInt(3, product.getCategory()); // Assume branch_id is category here
+                    saleStmt.setInt(3, product.getCategory()); // Assume category represents branch_id
                     saleStmt.setInt(4, unitsSold); // units_sold
                     saleStmt.setInt(5, billId); // bill_id
 
@@ -59,6 +63,7 @@ public class BillManager {
             } catch (SQLException rollbackEx) {
                 rollbackEx.printStackTrace();
             }
+            throw new RuntimeException("Failed to add bill and product sales.");
         }
     }
 }

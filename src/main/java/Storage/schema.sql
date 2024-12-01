@@ -95,3 +95,12 @@ CREATE TABLE ProductSale (
     FOREIGN KEY (branch_id) REFERENCES Branch(branch_id),
     FOREIGN KEY (bill_id) REFERENCES Bill(bill_id)
 );
+
+-- Trigger to update ProductInventory after a sale
+CREATE TRIGGER UpdateInventoryAfterSale
+    AFTER INSERT ON ProductSale
+BEGIN
+    UPDATE ProductInventory
+    SET stocked_units = stocked_units - NEW.units_sold
+    WHERE branch_id = NEW.branch_id AND product_id = NEW.product_id;
+END;
