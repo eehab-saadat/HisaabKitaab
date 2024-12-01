@@ -32,7 +32,7 @@ public class RoundedComboBox<E> extends JComboBox<E> {
         setOpaque(false);
     }
 
-    private static class RoundedComboBoxUI extends BasicComboBoxUI {
+    public static class RoundedComboBoxUI extends BasicComboBoxUI {
         @Override
         protected JButton createArrowButton() {
             JButton arrowButton = new JButton("▼");
