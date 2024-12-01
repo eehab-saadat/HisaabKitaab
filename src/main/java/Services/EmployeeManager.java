@@ -90,4 +90,23 @@ public class EmployeeManager {
             System.out.println(e.getMessage());
         }
     }
+
+    public static void addEmployee(int branch_id, String name, String address, String phone, String username, String password, String email, int salary, char type) {
+        String query = "INSERT INTO Employee (branch_id, name, address, phone, username, password, email, salary, type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setInt(1, branch_id);
+            ps.setString(2, name);
+            ps.setString(3, address);
+            ps.setString(4, phone);
+            ps.setString(5, username);
+            ps.setString(6, password);
+            ps.setString(7, email);
+            ps.setInt(8, salary);
+            ps.setString(9, String.valueOf(type));
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            return;
+        }
+    }
 }
