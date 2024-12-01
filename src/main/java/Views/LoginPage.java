@@ -4,18 +4,24 @@ import Common.Constants;
 import Views.components.*;
 
 import javax.swing.*;
-import javax.swing.border.Border;
 import java.awt.*;
 
+public class LoginPage extends MainFrame {
 
-public class LoginPage extends JPanel {
+    public LoginPage() {
+        setPanel(new LoginPagePanel());
+    }
+}
 
-    JPanel loginPanel;
+
+class LoginPagePanel extends JPanel {
+
+    JPanel mainPanel, loginPanel;
     JLabel loginLabel, usernameLabel, passwordLabel, roleLabel; // Added roleLabel
     RoundedTextField usernameField;
     RoundedPasswordField passwordField;
 
-    public LoginPage() {
+    public LoginPagePanel() {
         setBackground(Constants.backgroundColor);
         setLayout(new BorderLayout());
         setBorder(BorderFactory.createEmptyBorder(0, 250, 0, 200));
@@ -114,11 +120,6 @@ public class LoginPage extends JPanel {
 
         add(loginPanel, BorderLayout.WEST);
         add(logoPanel, BorderLayout.EAST);
-    }
-
-    public static void main(String[] args) {
-        MainFrame frame = new MainFrame();
-        frame.setPanel(new LoginPage());
     }
 }
 
