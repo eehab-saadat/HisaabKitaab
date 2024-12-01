@@ -14,7 +14,7 @@ public class DBManager {
 
     public static Connection getConnection() {
         try {
-            if (connection == null || !connection.isClosed()) {
+            if (connection == null || connection.isClosed()) {
                 connection = DriverManager.getConnection(DB_URL, "", "");
             }
         } catch (SQLException e) {
