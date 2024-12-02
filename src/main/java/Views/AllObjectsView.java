@@ -28,21 +28,6 @@ public class AllObjectsView extends JPanel {
 
         save.addActionListener(e -> {
             ArrayList<ArrayList<String>> data = tableView.getTableData();
-            ArrayList<String> objectsString = new ArrayList<>();
-            for(ArrayList<String> row : data) {
-                String line = "";
-                boolean hello = true;
-                for(String s : row) {
-                    if(hello) {
-                        line = s;
-                        hello = false;
-                    } else {
-                        line = "," + s;
-                    }
-                }
-                objectsString.add(line);
-            }
-            System.out.println(objectsString);
         });
 
         JPanel lastLinePanel = new JPanel();
