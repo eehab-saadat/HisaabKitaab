@@ -1,9 +1,6 @@
 package Views;
 
 import Common.Constants;
-import Models.Branch;
-import Views.components.MainFrame;
-import Views.components.MainPanel;
 import Views.components.RoundedButton;
 import Views.components.TableView;
 
@@ -11,9 +8,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 
-public class AllObjectsView extends JPanel {
+public class ModelsView extends JPanel {
     RoundedButton save;
-    public AllObjectsView(String title, ArrayList<?> array, String[] names, boolean isSearchable) {
+    public ModelsView(String title, ArrayList<?> array, String[] names, boolean isSearchable) {
         setLayout(new BorderLayout());
         setBackground(Constants.backgroundColor);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
