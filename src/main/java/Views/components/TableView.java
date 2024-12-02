@@ -1,7 +1,6 @@
 package Views.components;
 
 import Common.*;
-
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -26,14 +25,15 @@ public class TableView extends JPanel {
     ArrayList<ArrayList<String>> data;
     ArrayList<ArrayList<String>> original;
     String[] columnNames;
-    String type;
+
+    private ArrayList<Integer> filteredIndices = new ArrayList<>();
 
     public TableView(ArrayList<?> objects, String[] columnNames, boolean isSearchable) {
         data = new ArrayList<>();
-        for(Object object:objects){
+        for (Object object : objects) {
             String[] arr = object.toString().split(",");
             ArrayList<String> row = new ArrayList<>();
-            for(String s:arr){
+            for (String s : arr) {
                 row.add(s);
             }
             data.add(row);
@@ -49,54 +49,28 @@ public class TableView extends JPanel {
         back = new JButton("Back");
         back.setMaximumSize(new Dimension(200, 35));
         back.setPreferredSize(new Dimension(200, 35));
-        back.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-            }
-        });
+        back.addActionListener(e -> System.out.println("Back button clicked!"));
+
         add = new JButton("Add");
         add.setMaximumSize(new Dimension(200, 35));
         add.setPreferredSize(new Dimension(200, 35));
-        add.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-            }
-        });
+        add.addActionListener(e -> System.out.println("Add button clicked!"));
 
         searchBar = new RoundedTextField();
         searchBar.getDocument().addDocumentListener(new DocumentListener() {
-
             @Override
             public void insertUpdate(DocumentEvent e) {
-                onTextChange();
+                handleSearchTextChange();
             }
 
             @Override
             public void removeUpdate(DocumentEvent e) {
-                onTextChange();
+                handleSearchTextChange();
             }
 
             @Override
             public void changedUpdate(DocumentEvent e) {
-                onTextChange();
-            }
-
-            private void onTextChange() {
-                String text = searchBar.getText().toLowerCase();
-                data.clear();
-                for (ArrayList<String> row : original) {
-                    for (String cell : row) {
-                        cell = cell.toLowerCase();
-                        if (cell.contains(text)) {
-                            data.add(row);
-                            break;
-                        }
-                    }
-                }
-                refreshTable(data);
-                revalidate();
-                repaint();
-                searchBar.requestFocusInWindow();
+                handleSearchTextChange();
             }
         });
 
@@ -104,38 +78,50 @@ public class TableView extends JPanel {
     }
 
     public static ArrayList<ArrayList<String>> getTableData() {
-        // Get data from the table
-        DefaultTableModel model = (DefaultTableModel) table.getModel();
-        int rows = model.getRowCount();
-        int cols = model.getColumnCount();
-        ArrayList<ArrayList<String>> returnData = new ArrayList<>();
-        for (int i = 0; i < rows; i++) {
-            ArrayList<String> row = new ArrayList<>();
-            for (int j = 0; j < cols; j++) {
-                row.add(model.getValueAt(i, j).toString());
+        ArrayList<ArrayList<String>> tableData = new ArrayList<>();
+        for (int row = 0; row < table.getRowCount(); row++) {
+            ArrayList<String> rowData = new ArrayList<>();
+            for (int col = 0; col < table.getColumnCount(); col++) {
+                rowData.add(String.valueOf(table.getValueAt(row, col)));
             }
-            returnData.add(row);
-
+            tableData.add(rowData);
         }
-        return returnData;
+        return tableData;
     }
 
     private void createTable() {
         data.sort(Comparator.comparing(a -> a.get(0)));
 
-        // Create the table model and table
         tableModel = new DefaultTableModel(
                 data.stream().map(u -> u.toArray(new String[0])).toArray(String[][]::new),
                 columnNames
         );
 
-        // Create a new JTable instance
+        tableModel.addTableModelListener(e -> {
+            if (e.getType() == javax.swing.event.TableModelEvent.UPDATE) {
+                int row = e.getFirstRow();
+                int column = e.getColumn();
+                if (row >= 0 && row < original.size() && column >= 0) {
+                    ArrayList<String> dataRow = original.get(row);
+                    if (column < dataRow.size()) {
+                        String newValue = (String) tableModel.getValueAt(row, column);
+                        dataRow.set(column, newValue);
+
+                        if (!filteredIndices.isEmpty() && row < filteredIndices.size()) {
+                            int originalIndex = filteredIndices.get(row);
+                            if (originalIndex >= 0 && originalIndex < original.size()) {
+                                ArrayList<String> originalRow = original.get(originalIndex);
+                                originalRow.set(column, newValue);
+                            }
+                        }
+                    }
+                }
+                handleSearchTextChange();
+            }
+        });
+
         table = new CustomJTable(tableModel);
-
-        // Set up button renderers and editors
         setupButtonRenderersAndEditors();
-
-        // Create and set up scroll pane for the table
         scrollPane = new CustomJScrollPane(table);
 
         ImageIcon searchIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/search.png")))).getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));
@@ -146,17 +132,11 @@ public class TableView extends JPanel {
         searchBarPanel.add(new JLabel(searchIcon));
         searchBarPanel.setBackground(Constants.backgroundColor);
 
-
         removeAll();
-
-
         add(searchBarPanel);
         add(Box.createRigidArea(new Dimension(0, 20)));
         add(scrollPane);
 
-
-
-        // Refresh the main panel
         revalidate();
         repaint();
     }
@@ -166,73 +146,79 @@ public class TableView extends JPanel {
         table.getColumn("Delete").setCellEditor(new ButtonEditor(new JCheckBox(), table, "Delete"));
     }
 
-    // Example of how you can call refreshTable after delete or add operations
     public void refreshTable(ArrayList<ArrayList<String>> newData) {
-        this.data = newData; // Update the data
-        createTable(); // Recreate the table with the new data
+        this.data = newData;
+        createTable();
+    }
+
+    private void handleSearchTextChange() {
+        String text = searchBar.getText().toLowerCase();
+        data.clear();
+        filteredIndices.clear();
+
+        for (int i = 0; i < original.size(); i++) {
+            ArrayList<String> row = original.get(i);
+            if (row.stream().anyMatch(cell -> cell.toLowerCase().contains(text))) {
+                data.add(new ArrayList<>(row));
+                filteredIndices.add(i);
+            }
+        }
+        refreshTable(data);
     }
 
     class ButtonRenderer extends JButton implements TableCellRenderer {
-
-        String label;
-
         public ButtonRenderer(String label) {
             setOpaque(true);
             setBackground(Constants.textColor);
             setBorder(BorderFactory.createLineBorder(Constants.backgroundColor, 2));
             setForeground(Constants.backgroundColor);
-            this.label = label;
+            setText(label);
         }
 
         @Override
-        public Component getTableCellRendererComponent(JTable table, Object value,
-                                                       boolean isSelected, boolean hasFocus, int row, int column) {
-            setText(label);
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
             return this;
         }
     }
 
     class ButtonEditor extends DefaultCellEditor {
-        protected JButton button;
-        private String label;
+        private final JButton button;
         private boolean isPushed;
 
         public ButtonEditor(JCheckBox checkBox, JTable table, String label) {
             super(checkBox);
-            this.label = label;
-            button = new JButton();
+            button = new JButton(label);
             button.setOpaque(true);
-            button.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    fireEditingStopped();
-                }
-            });
-        }
-
-        @Override
-        public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
-            button.setText(label);
-            isPushed = true;
-            return button;
+            button.addActionListener(e -> fireEditingStopped());
         }
 
         @Override
         public Object getCellEditorValue() {
             if (isPushed) {
-                int row = getRow();
-                if (label.equals("Edit")) {
+                int row = table.getEditingRow();
+                if (row >= 0 && row < filteredIndices.size()) {
+                    int originalIndex = filteredIndices.get(row);
 
-                } else if (label.equals("Delete")) {
+                    // Remove the data from both the original and filtered data sets
+                    if (originalIndex >= 0 && originalIndex < original.size()) {
+                        original.remove(originalIndex);
 
+                        // Update the filteredIndices list
+                        filteredIndices.remove(row);
+
+                        // Rebuild the filteredIndices to account for index shifts
+                        for (int i = 0; i < filteredIndices.size(); i++) {
+                            if (filteredIndices.get(i) > originalIndex) {
+                                filteredIndices.set(i, filteredIndices.get(i) - 1);
+                            }
+                        }
+
+                        // Refresh the filtered data
+                        handleSearchTextChange();
+                    }
                 }
             }
-            return label;
-        }
-
-
-        private int getRow() {
-            return table.getEditingRow(); // Return current row being edited
+            return button.getText();
         }
 
 
@@ -241,6 +227,11 @@ public class TableView extends JPanel {
             isPushed = false;
             return super.stopCellEditing();
         }
-    }
 
+        @Override
+        public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
+            isPushed = true;
+            return button;
+        }
+    }
 }

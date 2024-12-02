@@ -28,9 +28,9 @@ public class Constants {
     public static boolean isDarkMode = true;
 
     public static String getPath(String path){
-        System.out.println(path);
+
         String[] arr = path.split("\\.");
-        System.out.println(arr[0]);
+
         return arr[0]+(isDarkMode?"-dark":"-light")+"."+arr[1];
     }
 
