@@ -26,9 +26,11 @@ public class TableView extends JPanel {
     ArrayList<ArrayList<String>> original;
     String[] columnNames;
 
+    boolean isFirstColumnEditable = false;
+
     private ArrayList<Integer> filteredIndices = new ArrayList<>();
 
-    public TableView(ArrayList<?> objects, String[] columnNames, boolean isSearchable) {
+    public TableView(ArrayList<?> objects, String[] columnNames, boolean isSearchable, boolean isFirstColumnEditable) {
         data = new ArrayList<>();
         for (Object object : objects) {
             String[] arr = object.toString().split(",");
@@ -45,6 +47,7 @@ public class TableView extends JPanel {
         this.data = data;
         original = new ArrayList<>(data);
         this.columnNames = columnNames;
+        this.isFirstColumnEditable = isFirstColumnEditable;
 
         back = new JButton("Back");
         back.setMaximumSize(new Dimension(200, 35));
@@ -92,16 +95,27 @@ public class TableView extends JPanel {
     private void createTable() {
         data.sort(Comparator.comparing(a -> a.get(0)));
 
+        // Override the DefaultTableModel to make the first column uneditable
         tableModel = new DefaultTableModel(
                 data.stream().map(u -> u.toArray(new String[0])).toArray(String[][]::new),
                 columnNames
-        );
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                if(isFirstColumnEditable){
+                    return true;
+                }
+                else{
+                    return column != 0;
+                }
+            }
+        };
 
         tableModel.addTableModelListener(e -> {
             if (e.getType() == javax.swing.event.TableModelEvent.UPDATE) {
                 int row = e.getFirstRow();
                 int column = e.getColumn();
-                if (row >= 0 && row < original.size() && column >= 0) {
+                if (row >= 0 && row < original.size() && column > 0) { // Skip updates for the first column
                     ArrayList<String> dataRow = original.get(row);
                     if (column < dataRow.size()) {
                         String newValue = (String) tableModel.getValueAt(row, column);
@@ -115,8 +129,8 @@ public class TableView extends JPanel {
                             }
                         }
                     }
+                    handleSearchTextChange();
                 }
-                handleSearchTextChange();
             }
         });
 
@@ -140,6 +154,7 @@ public class TableView extends JPanel {
         revalidate();
         repaint();
     }
+
 
     private void setupButtonRenderersAndEditors() {
         table.getColumn("Delete").setCellRenderer(new ButtonRenderer("Delete"));
