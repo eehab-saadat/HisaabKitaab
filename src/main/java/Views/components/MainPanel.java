@@ -19,13 +19,13 @@ public class MainPanel extends JPanel {
     int maxWidth = Toolkit.getDefaultToolkit().getScreenSize().width;
     int maxHeight = Toolkit.getDefaultToolkit().getScreenSize().height;
 
-    JPanel headerPanel, logoPanel, hamburgerPanel, sidePanel, rightPanel, contentPanel;
+    JPanel headerPanel, logoPanel, hamburgerPanel, sidePanel, rightPanel, contentPanel, glassPane;
     CircularProfilePicture profilePicture;
     BufferedImage logo, hamburger, cross, wifiOn, wifiOff;
     JLabel crossLabel, hamburgerLabel, wifiLabel;
     boolean isSidePanelVisible = false;
 
-    public MainPanel() {
+    public MainPanel(JFrame frame) {
         super(null);
         setSize(Toolkit.getDefaultToolkit().getScreenSize());
         setBackground(Constants.backgroundColor);
@@ -109,6 +109,7 @@ public class MainPanel extends JPanel {
             @Override
             public void mouseClicked(MouseEvent e) {
                 toggleSidePanel();
+                glassPane.setVisible(true);
             }
         });
 
@@ -116,6 +117,7 @@ public class MainPanel extends JPanel {
             @Override
             public void mouseClicked(MouseEvent e) {
                 toggleSidePanel();
+                glassPane.setVisible(false);
             }
         });
 
@@ -138,6 +140,30 @@ public class MainPanel extends JPanel {
         contentPanel = new JPanel(new BorderLayout());
         contentPanel.setBounds(0, 60, maxWidth, maxHeight-60);
         contentPanel.setBackground(Constants.backgroundColor);
+
+        glassPane = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                // Optional: Dim the background for emphasis
+                g.setColor(new Color(0, 0, 0, 0)); // Semi-transparent black
+                g.fillRect(200, 60, getWidth(), getHeight());
+            }
+        };
+        glassPane.setLayout(null); // Allow direct placement of components
+        glassPane.setOpaque(false); // Ensure it's transparent for visuals
+
+        glassPane.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (isSidePanelVisible && !sidePanel.getBounds().contains(e.getPoint())) {
+                    toggleSidePanel(); // Close the side panel if clicked outside
+                }
+                glassPane.setVisible(false);
+            }
+        });
+        frame.setGlassPane(glassPane);
+        glassPane.setVisible(false); // Enable the glass pane
 
         add(headerPanel);
         add(sidePanel);
@@ -174,6 +200,8 @@ public class MainPanel extends JPanel {
 
     public void setContent(JPanel panel) {
         contentPanel.add(panel, BorderLayout.CENTER);
+        toggleSidePanel();
+        glassPane.setVisible(true);
         repaint();
         revalidate();
     }
@@ -213,18 +241,6 @@ public class MainPanel extends JPanel {
                 hamburgerPanel.revalidate();
             }).start();
         }
-    }
-
-    public static void main(String[] args) {
-        JFrame frame = new JFrame();
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(Toolkit.getDefaultToolkit().getScreenSize());
-        MainPanel mm = new MainPanel();
-        mm.addSideMenuOption("Home", new JPanel());
-        mm.addSideMenuOption("Profile", new JPanel());
-        mm.addSideMenuOption("Settings", new JPanel());
-        frame.add(mm);
-        frame.setVisible(true);
     }
 }
 
