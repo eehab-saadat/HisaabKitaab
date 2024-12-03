@@ -5,6 +5,8 @@ import Common.Constants;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
@@ -19,7 +21,7 @@ public class MainPanel extends JPanel {
     int maxWidth = Toolkit.getDefaultToolkit().getScreenSize().width;
     int maxHeight = Toolkit.getDefaultToolkit().getScreenSize().height;
 
-    JPanel headerPanel, logoPanel, hamburgerPanel, sidePanel, rightPanel, contentPanel, glassPane;
+    JPanel headerPanel, logoPanel, hamburgerPanel, sidePanel, rightPanel, contentPanel, overlayPanel;
     CircularProfilePicture profilePicture;
     BufferedImage logo, hamburger, cross, wifiOn, wifiOff;
     JLabel crossLabel, hamburgerLabel, wifiLabel;
@@ -54,9 +56,9 @@ public class MainPanel extends JPanel {
 
         ////// Wifi Logo
 
-        try{
-            wifiOn = ImageIO.read(new File("src/main/resources/images/wifi-on-"+(Constants.isDarkMode?"dark":"light")+".png"));
-            wifiOff = ImageIO.read(new File("src/main/resources/images/wifi-off-"+(Constants.isDarkMode?"dark":"light")+".png"));
+        try {
+            wifiOn = ImageIO.read(new File("src/main/resources/images/wifi-on-" + (Constants.isDarkMode ? "dark" : "light") + ".png"));
+            wifiOff = ImageIO.read(new File("src/main/resources/images/wifi-off-" + (Constants.isDarkMode ? "dark" : "light") + ".png"));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -71,7 +73,7 @@ public class MainPanel extends JPanel {
         //// Logo
 
         try {
-            logo = ImageIO.read(new File("src/main/resources/images/logo-"+(Constants.isDarkMode?"dark":"light")+".png"));
+            logo = ImageIO.read(new File("src/main/resources/images/logo-" + (Constants.isDarkMode ? "dark" : "light") + ".png"));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -85,14 +87,14 @@ public class MainPanel extends JPanel {
         //// Hamburger/Cross Menu
 
         try {
-            hamburger = ImageIO.read(new File("src/main/resources/images/hamburger-"+(Constants.isDarkMode?"dark":"light")+".png"));
+            hamburger = ImageIO.read(new File("src/main/resources/images/hamburger-" + (Constants.isDarkMode ? "dark" : "light") + ".png"));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
         hamburger = ImageResizer.resizeImage(hamburger, 35, 30);
 
         try {
-            cross = ImageIO.read(new File("src/main/resources/images/cross-"+(Constants.isDarkMode?"dark":"light")+".png"));
+            cross = ImageIO.read(new File("src/main/resources/images/cross-" + (Constants.isDarkMode ? "dark" : "light") + ".png"));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -109,7 +111,7 @@ public class MainPanel extends JPanel {
             @Override
             public void mouseClicked(MouseEvent e) {
                 toggleSidePanel();
-                glassPane.setVisible(true);
+                overlayPanel.setVisible(true);
             }
         });
 
@@ -117,7 +119,7 @@ public class MainPanel extends JPanel {
             @Override
             public void mouseClicked(MouseEvent e) {
                 toggleSidePanel();
-                glassPane.setVisible(false);
+                overlayPanel.setVisible(false);
             }
         });
 
@@ -127,7 +129,7 @@ public class MainPanel extends JPanel {
         sidePanel.setLayout(new BoxLayout(sidePanel, BoxLayout.Y_AXIS));
         sidePanel.setAlignmentY(Component.TOP_ALIGNMENT);
         sidePanel.setBackground(Constants.backgroundColor);
-        sidePanel.setBounds(-200, 60, 200, maxHeight-60); // Initially hidden (off-screen)
+        sidePanel.setBounds(-200, 60, 200, maxHeight - 60); // Initially hidden (off-screen)
         sidePanel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 0, 2, Constants.textColor), // Right border
                 BorderFactory.createEmptyBorder(0, 0, 0, 0) // Padding
@@ -138,32 +140,37 @@ public class MainPanel extends JPanel {
         headerPanel.add(hamburgerPanel, BorderLayout.WEST);
 
         contentPanel = new JPanel(new BorderLayout());
-        contentPanel.setBounds(0, 60, maxWidth, maxHeight-60);
+        contentPanel.setBounds(0, 60, maxWidth, maxHeight - 60);
         contentPanel.setBackground(Constants.backgroundColor);
 
-        glassPane = new JPanel() {
+        // OVERLAY PANEL
+
+        overlayPanel = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                // Optional: Dim the background for emphasis
-                g.setColor(new Color(0, 0, 0, 0)); // Semi-transparent black
-                g.fillRect(200, 60, getWidth(), getHeight());
+                g.setColor(new Color(0, 0, 0, 100)); // Semi-transparent black
+                g.fillRect(0, 0, getWidth(), getHeight());
             }
         };
-        glassPane.setLayout(null); // Allow direct placement of components
-        glassPane.setOpaque(false); // Ensure it's transparent for visuals
-
-        glassPane.addMouseListener(new MouseAdapter() {
+        overlayPanel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                if (isSidePanelVisible && !sidePanel.getBounds().contains(e.getPoint())) {
-                    toggleSidePanel(); // Close the side panel if clicked outside
-                }
-                glassPane.setVisible(false);
+                toggleSidePanel();
+                overlayPanel.setVisible(false);
             }
         });
-        frame.setGlassPane(glassPane);
-        glassPane.setVisible(false); // Enable the glass pane
+        overlayPanel.setOpaque(false);
+        overlayPanel.setVisible(false);
+        contentPanel.add(overlayPanel, 0);
+
+        // Handle resizing
+        contentPanel.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                overlayPanel.setBounds(0, 0, contentPanel.getWidth(), contentPanel.getHeight());
+            }
+        });
 
         add(headerPanel);
         add(sidePanel);
@@ -188,8 +195,7 @@ public class MainPanel extends JPanel {
         temp.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                setContent(panel);
-                System.out.println("ooo");
+                setContentAction(panel);
             }
         });
 
@@ -198,10 +204,15 @@ public class MainPanel extends JPanel {
         sidePanel.revalidate();
     }
 
-    public void setContent(JPanel panel) {
+    private void setContentAction(JPanel panel) {
+        System.out.println("Setting content action");
+        contentPanel.removeAll();
+        contentPanel.add(overlayPanel, 0);
         contentPanel.add(panel, BorderLayout.CENTER);
+        contentPanel.repaint();
+        contentPanel.revalidate();
+        overlayPanel.setVisible(false);
         toggleSidePanel();
-        glassPane.setVisible(true);
         repaint();
         revalidate();
     }

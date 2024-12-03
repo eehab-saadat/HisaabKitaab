@@ -145,8 +145,6 @@ public class TableView extends JPanel {
         searchBarPanel.setBackground(Constants.backgroundColor);
 
         removeAll();
-        add(searchBarPanel);
-        add(Box.createRigidArea(new Dimension(0, 20)));
         if (isSearchable){
             add(searchBarPanel);
             add(Box.createRigidArea(new Dimension(0, 20)));
