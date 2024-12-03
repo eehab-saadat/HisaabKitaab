@@ -26,6 +26,11 @@ public class MainPanel extends JPanel {
     BufferedImage logo, hamburger, cross, wifiOn, wifiOff;
     JLabel crossLabel, hamburgerLabel, wifiLabel;
     boolean isSidePanelVisible = false;
+    boolean isFirst = true;
+
+    private JPanel currentActivePanel = null; // Track the active panel
+    private JPanel selectedOption = null;
+    private JLabel selectedOptionLabel = null;
 
     public MainPanel(JFrame frame) {
         super(null);
@@ -195,24 +200,60 @@ public class MainPanel extends JPanel {
         temp.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
+                highlightSelectedOption(temp, tempLabel); // Highlight the clicked option
                 setContentAction(panel);
             }
         });
+
+        if(isFirst){
+            highlightSelectedOption(temp, tempLabel);
+            setContentAction(panel);
+            isFirst = false;
+        }
 
         sidePanel.add(temp);
         sidePanel.repaint();
         sidePanel.revalidate();
     }
 
+    private void highlightSelectedOption(JPanel option, JLabel label) {
+        if (selectedOption != null) {
+            // Reset the background of the previously selected option
+            selectedOption.setBackground(Constants.backgroundColor);
+            selectedOptionLabel.setForeground(Constants.textColor);
+        }
+
+        // Highlight the newly selected option
+        option.setBackground(Constants.textColor); // Use a distinct color for selected
+        label.setForeground(Constants.backgroundColor); // Change the text color
+        selectedOption = option; // Update the reference
+        selectedOptionLabel = label; // Update the reference
+    }
+
+
     private void setContentAction(JPanel panel) {
-        System.out.println("Setting content action");
+        // Check if the panel to be set is already active
+        if (currentActivePanel == panel) {
+            System.out.println("The selected panel is already active.");
+            return;
+        }
+
+        // Update the content panel
+        System.out.println("Switching content to the selected panel.");
         contentPanel.removeAll();
         contentPanel.add(overlayPanel, 0);
         contentPanel.add(panel, BorderLayout.CENTER);
         contentPanel.repaint();
         contentPanel.revalidate();
+
+        // Update the current active panel
+        currentActivePanel = panel;
+
+        // Handle side panel and overlay
         overlayPanel.setVisible(false);
-        toggleSidePanel();
+        if(!isFirst){
+            toggleSidePanel();
+        }
         repaint();
         revalidate();
     }
