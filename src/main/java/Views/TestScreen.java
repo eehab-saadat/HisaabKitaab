@@ -19,7 +19,7 @@ public class TestScreen {
 //        //1d array sample
         String[] column = {"Name", "Roll Number", "Department", "Delete"};
         MainFrame mainFrame = new MainFrame();
-        MainPanel mainPanel = new MainPanel(mainFrame);
+        MainPanel mainPanel = new MainPanel();
         mainFrame.setPanel(mainPanel);
 //
         Branch branch1 = new Branch(123, "CSE");
@@ -41,5 +41,7 @@ public class TestScreen {
 
         mainPanel.addSideMenuOption("Branches", allObjectsView);
         mainPanel.addSideMenuOption("Branches2", allObjectsView2);
+
+        //mainPanel.setFirstPanel();
     }
 }

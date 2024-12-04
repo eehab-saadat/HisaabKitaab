@@ -1,6 +1,8 @@
 package Views.components;
 
 import Common.Constants;
+import Models.Branch;
+import Views.ModelsView;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -15,6 +17,7 @@ import java.awt.image.ConvolveOp;
 import java.awt.image.Kernel;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 
 public class MainPanel extends JPanel {
 
@@ -28,13 +31,14 @@ public class MainPanel extends JPanel {
     boolean isSidePanelVisible = false;
     boolean isFirst = true;
 
-    private JPanel currentActivePanel = null; // Track the active panel
-    private JPanel selectedOption = null;
-    private JLabel selectedOptionLabel = null;
+    JPanel currentPanel = null;
+    JPanel highlightedPanel = null;
+    JLabel highlightedLabel = null;
+    JPanel firstPanel = null;
+    JPanel firstOptionPanel = null;
+    JLabel firstOptionLabel = null;
 
-    JLayeredPane layeredPane = new JLayeredPane();
-
-    public MainPanel(JFrame frame) {
+    public MainPanel() {
         super(null);
         setSize(Toolkit.getDefaultToolkit().getScreenSize());
         setBackground(Constants.backgroundColor);
@@ -119,8 +123,6 @@ public class MainPanel extends JPanel {
             public void mouseClicked(MouseEvent e) {
                 toggleSidePanel();
                 overlayPanel.setVisible(true);
-                layeredPane.repaint();
-                layeredPane.revalidate();
             }
         });
 
@@ -129,8 +131,6 @@ public class MainPanel extends JPanel {
             public void mouseClicked(MouseEvent e) {
                 toggleSidePanel();
                 overlayPanel.setVisible(false);
-                contentPanel.repaint();
-                contentPanel.revalidate();
             }
         });
 
@@ -154,8 +154,6 @@ public class MainPanel extends JPanel {
         contentPanel.setBounds(0, 60, maxWidth, maxHeight - 60);
         contentPanel.setBackground(Constants.backgroundColor);
 
-        layeredPane.add(contentPanel, JLayeredPane.DEFAULT_LAYER);
-
         // OVERLAY PANEL
 
         overlayPanel = new JPanel() {
@@ -169,29 +167,25 @@ public class MainPanel extends JPanel {
         overlayPanel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                System.out.println("Overlay clicked");
                 toggleSidePanel();
-                //contentPanel.remove(overlayPanel);
-                contentPanel.repaint();
-                contentPanel.revalidate();
+                overlayPanel.setVisible(false);
             }
         });
         overlayPanel.setOpaque(false);
+        overlayPanel.setVisible(false);
+        contentPanel.add(overlayPanel, 0);
 
         // Handle resizing
         contentPanel.addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
-                overlayPanel.setBounds(200, 60, maxWidth-200, contentPanel.getHeight()-60);
+                overlayPanel.setBounds(0, 0, contentPanel.getWidth(), contentPanel.getHeight());
             }
         });
 
-        layeredPane.add(overlayPanel, JLayeredPane.PALETTE_LAYER);
-        layeredPane.setBounds(0, 60, maxWidth, maxHeight - 60);
-
         add(headerPanel);
         add(sidePanel);
-        add(layeredPane);
+        add(contentPanel);
     }
 
     public void addSideMenuOption(String text, JPanel panel) {
@@ -212,64 +206,68 @@ public class MainPanel extends JPanel {
         temp.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                highlightSelectedOption(temp, tempLabel); // Highlight the clicked option
+                if (currentPanel == panel) {
+                    System.out.println("Already selected");
+                    return;
+                }
+                currentPanel = panel;
+                highlightOption(temp, tempLabel);
                 setContentAction(panel);
             }
         });
 
         if(isFirst){
-            highlightSelectedOption(temp, tempLabel);
-            setContentAction(panel);
+            firstPanel = panel;
+            firstOptionPanel = temp;
+            firstOptionLabel = tempLabel;
             isFirst = false;
         }
+
 
         sidePanel.add(temp);
         sidePanel.repaint();
         sidePanel.revalidate();
     }
 
-    private void highlightSelectedOption(JPanel option, JLabel label) {
-        if (selectedOption != null) {
-            // Reset the background of the previously selected option
-            selectedOption.setBackground(Constants.backgroundColor);
-            selectedOptionLabel.setForeground(Constants.textColor);
+    private void highlightOption(JPanel panel, JLabel label) {
+        if (highlightedPanel != null) {
+            highlightedPanel.setBackground(Constants.backgroundColor);
+            highlightedLabel.setForeground(Constants.textColor);
         }
-
-        // Highlight the newly selected option
-        option.setBackground(Constants.textColor); // Use a distinct color for selected
-        label.setForeground(Constants.backgroundColor); // Change the text color
-        selectedOption = option; // Update the reference
-        selectedOptionLabel = label; // Update the reference
+        highlightedPanel = panel;
+        highlightedLabel = label;
+        highlightedPanel.setBackground(Constants.textColor);
+        highlightedLabel.setForeground(Constants.backgroundColor);
     }
 
-
     private void setContentAction(JPanel panel) {
-        // Check if the panel to be set is already active
-        if (currentActivePanel == panel) {
-            System.out.println("The selected panel is already active.");
-            return;
-        }
-
-        // Clear the content panel and add the new panel
+        System.out.println("Setting content action");
         contentPanel.removeAll();
+        contentPanel.add(overlayPanel, 0);
         contentPanel.add(panel, BorderLayout.CENTER);
-
-        // Add overlay panel after the content panel
-        //contentPanel.remove(overlayPanel);
-
-        // Repaint and revalidate to refresh the layout
         contentPanel.repaint();
         contentPanel.revalidate();
+        overlayPanel.setVisible(false);
+        toggleSidePanel();
+        repaint();
+        revalidate();
+    }
 
-        // Update the current active panel
-        currentActivePanel = panel;
-
-        // Handle side panel and overlay visibility
-        //contentPanel.remove(overlayPanel);
-        if (!isFirst) {
-            toggleSidePanel();
+    public void setFirstPanel() {
+        if (firstPanel == null || firstOptionPanel == null || firstOptionLabel == null) {
+            return; // Safeguard if no first panel is set
         }
+        currentPanel = firstPanel; // Set the current panel to the first panel
+        highlightOption(firstOptionPanel, firstOptionLabel);
 
+        System.out.println("Setting content action");
+        contentPanel.removeAll();
+        contentPanel.add(overlayPanel, 0);
+        contentPanel.add(firstPanel, BorderLayout.CENTER);
+        contentPanel.repaint();
+        contentPanel.revalidate();
+        overlayPanel.setVisible(false);
+        //toggleSidePanel();
         repaint();
         revalidate();
     }
@@ -310,6 +308,35 @@ public class MainPanel extends JPanel {
                 hamburgerPanel.revalidate();
             }).start();
         }
+    }
+
+    public static void main(String[] args) {
+        String[] column = {"Name", "Roll Number", "Department", "Delete"};
+        MainFrame mainFrame = new MainFrame();
+        MainPanel mainPanel = new MainPanel();
+        mainFrame.setPanel(mainPanel);
+//
+        Branch branch1 = new Branch(123, "CSE");
+        Branch branch2 = new Branch(124, "EEE");
+        Branch branch3 = new Branch(125, "BBA");
+
+        ArrayList<Branch> branches = new ArrayList<>();
+        branches.add(branch1);
+        branches.add(branch3);
+        branches.add(branch2);
+
+        ArrayList<Branch> branches2 = new ArrayList<>();
+        branches2.add(branch1);
+        branches2.add(branch2);
+
+        ModelsView allObjectsView = new ModelsView("Branches", branches, column, false, false);
+        ModelsView allObjectsView2 = new ModelsView("Branches", branches2, column, false, false);
+
+
+        mainPanel.addSideMenuOption("Branches", allObjectsView);
+        mainPanel.addSideMenuOption("Branches2", allObjectsView2);
+
+        mainPanel.setFirstPanel();
     }
 }
 

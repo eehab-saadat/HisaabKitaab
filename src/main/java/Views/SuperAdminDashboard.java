@@ -5,8 +5,6 @@ import Views.components.MainPanel;
 
 public class SuperAdminDashboard {
     public SuperAdminDashboard() {
-        MainFrame mainFrame = new MainFrame();
-        MainPanel mainPanel = new MainPanel(mainFrame);
-        mainFrame.setPanel(mainPanel);
+
     }
 }
