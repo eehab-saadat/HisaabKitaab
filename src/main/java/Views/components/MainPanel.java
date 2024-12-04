@@ -32,6 +32,8 @@ public class MainPanel extends JPanel {
     private JPanel selectedOption = null;
     private JLabel selectedOptionLabel = null;
 
+    JLayeredPane layeredPane = new JLayeredPane();
+
     public MainPanel(JFrame frame) {
         super(null);
         setSize(Toolkit.getDefaultToolkit().getScreenSize());
@@ -117,6 +119,8 @@ public class MainPanel extends JPanel {
             public void mouseClicked(MouseEvent e) {
                 toggleSidePanel();
                 overlayPanel.setVisible(true);
+                layeredPane.repaint();
+                layeredPane.revalidate();
             }
         });
 
@@ -125,6 +129,8 @@ public class MainPanel extends JPanel {
             public void mouseClicked(MouseEvent e) {
                 toggleSidePanel();
                 overlayPanel.setVisible(false);
+                contentPanel.repaint();
+                contentPanel.revalidate();
             }
         });
 
@@ -148,6 +154,8 @@ public class MainPanel extends JPanel {
         contentPanel.setBounds(0, 60, maxWidth, maxHeight - 60);
         contentPanel.setBackground(Constants.backgroundColor);
 
+        layeredPane.add(contentPanel, JLayeredPane.DEFAULT_LAYER);
+
         // OVERLAY PANEL
 
         overlayPanel = new JPanel() {
@@ -161,25 +169,29 @@ public class MainPanel extends JPanel {
         overlayPanel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
+                System.out.println("Overlay clicked");
                 toggleSidePanel();
-                overlayPanel.setVisible(false);
+                //contentPanel.remove(overlayPanel);
+                contentPanel.repaint();
+                contentPanel.revalidate();
             }
         });
         overlayPanel.setOpaque(false);
-        overlayPanel.setVisible(false);
-        contentPanel.add(overlayPanel, 0);
 
         // Handle resizing
         contentPanel.addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
-                overlayPanel.setBounds(0, 0, contentPanel.getWidth(), contentPanel.getHeight());
+                overlayPanel.setBounds(200, 60, maxWidth-200, contentPanel.getHeight()-60);
             }
         });
 
+        layeredPane.add(overlayPanel, JLayeredPane.PALETTE_LAYER);
+        layeredPane.setBounds(0, 60, maxWidth, maxHeight - 60);
+
         add(headerPanel);
         add(sidePanel);
-        add(contentPanel);
+        add(layeredPane);
     }
 
     public void addSideMenuOption(String text, JPanel panel) {
@@ -238,25 +250,30 @@ public class MainPanel extends JPanel {
             return;
         }
 
-        // Update the content panel
-        System.out.println("Switching content to the selected panel.");
+        // Clear the content panel and add the new panel
         contentPanel.removeAll();
-        contentPanel.add(overlayPanel, 0);
         contentPanel.add(panel, BorderLayout.CENTER);
+
+        // Add overlay panel after the content panel
+        //contentPanel.remove(overlayPanel);
+
+        // Repaint and revalidate to refresh the layout
         contentPanel.repaint();
         contentPanel.revalidate();
 
         // Update the current active panel
         currentActivePanel = panel;
 
-        // Handle side panel and overlay
-        overlayPanel.setVisible(false);
-        if(!isFirst){
+        // Handle side panel and overlay visibility
+        //contentPanel.remove(overlayPanel);
+        if (!isFirst) {
             toggleSidePanel();
         }
+
         repaint();
         revalidate();
     }
+
 
     private void toggleSidePanel() {
         if (isSidePanelVisible) {
