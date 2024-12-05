@@ -43,7 +43,7 @@ public class TableView extends JPanel {
         }
         setBackground(Constants.backgroundColor);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        setBorder(BorderFactory.createEmptyBorder(50, 50, 50, 50));
+        setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
 
         this.data = data;
         original = new ArrayList<>(data);

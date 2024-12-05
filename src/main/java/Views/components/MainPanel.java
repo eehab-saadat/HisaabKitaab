@@ -24,10 +24,11 @@ public class MainPanel extends JPanel {
     int maxWidth = Toolkit.getDefaultToolkit().getScreenSize().width;
     int maxHeight = Toolkit.getDefaultToolkit().getScreenSize().height;
 
-    JPanel headerPanel, logoPanel, hamburgerPanel, sidePanel, rightPanel, contentPanel, overlayPanel;
+    JPanel headerPanel, logoPanel, hamburgerPanel, sidePanel, rightPanel, overlayPanel, insideContentPanel, insideInsideContentPanel, contentTitlePanel;
     CircularProfilePicture profilePicture;
     BufferedImage logo, hamburger, cross, wifiOn, wifiOff;
-    JLabel crossLabel, hamburgerLabel, wifiLabel;
+    JLabel crossLabel, hamburgerLabel, wifiLabel, contentTitleLabel;
+    JLayeredPane contentPanel;
     boolean isSidePanelVisible = false;
     boolean isFirst = true;
 
@@ -37,6 +38,7 @@ public class MainPanel extends JPanel {
     JPanel firstPanel = null;
     JPanel firstOptionPanel = null;
     JLabel firstOptionLabel = null;
+    String firstPanelText = null;
 
     public MainPanel() {
         super(null);
@@ -150,12 +152,44 @@ public class MainPanel extends JPanel {
         headerPanel.add(rightPanel, BorderLayout.EAST);
         headerPanel.add(hamburgerPanel, BorderLayout.WEST);
 
-        contentPanel = new JPanel(new BorderLayout());
+        // Replace contentPanel with JLayeredPane
+        contentPanel = new JLayeredPane();
         contentPanel.setBounds(0, 60, maxWidth, maxHeight - 60);
         contentPanel.setBackground(Constants.backgroundColor);
+        contentPanel.setLayout(null); // Absolute layout for JLayeredPane
 
-        // OVERLAY PANEL
+        contentTitleLabel = new JLabel("");
+        contentTitleLabel.setFont(new Font("Arial", Font.BOLD, 30));
+        contentTitleLabel.setForeground(Constants.textColor);
+        contentTitleLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
+        contentTitleLabel.setPreferredSize(new Dimension(maxWidth, 60));
+        contentTitleLabel.setMaximumSize(contentTitleLabel.getPreferredSize());
+        contentTitleLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
+        contentTitlePanel = new JPanel();
+        contentTitlePanel.setLayout(new BorderLayout());
+        contentTitlePanel.add(contentTitleLabel, BorderLayout.CENTER);
+        contentTitlePanel.setBackground(Constants.backgroundColor);
+        contentTitlePanel.setMaximumSize(contentTitlePanel.getPreferredSize());
+
+        insideInsideContentPanel = new JPanel();
+        insideInsideContentPanel.setLayout(new BorderLayout());
+        insideInsideContentPanel.setBackground(Constants.backgroundColor);
+
+// Base layer for main content
+        insideContentPanel = new JPanel();
+        insideContentPanel.setLayout(new BoxLayout(insideContentPanel, BoxLayout.Y_AXIS));
+        insideContentPanel.setBounds(0, 0, maxWidth, maxHeight - 60);
+        insideContentPanel.setBackground(Constants.backgroundColor);
+
+        insideContentPanel.add(contentTitlePanel);
+        insideContentPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        insideContentPanel.add(insideInsideContentPanel);
+
+// Add insideContentPanel to contentPanel at the default layer
+        contentPanel.add(insideContentPanel, JLayeredPane.DEFAULT_LAYER);
+
+// Overlay Panel
         overlayPanel = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
@@ -171,17 +205,22 @@ public class MainPanel extends JPanel {
                 overlayPanel.setVisible(false);
             }
         });
+        overlayPanel.setBounds(0, 0, maxWidth, maxHeight - 60);
         overlayPanel.setOpaque(false);
         overlayPanel.setVisible(false);
-        contentPanel.add(overlayPanel, 0);
 
-        // Handle resizing
+// Add overlayPanel to contentPanel at the popup layer
+        contentPanel.add(overlayPanel, JLayeredPane.POPUP_LAYER);
+
+// Handle resizing
         contentPanel.addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
+                insideContentPanel.setBounds(0, 0, contentPanel.getWidth(), contentPanel.getHeight());
                 overlayPanel.setBounds(0, 0, contentPanel.getWidth(), contentPanel.getHeight());
             }
         });
+
 
         add(headerPanel);
         add(sidePanel);
@@ -212,7 +251,7 @@ public class MainPanel extends JPanel {
                 }
                 currentPanel = panel;
                 highlightOption(temp, tempLabel);
-                setContentAction(panel);
+                setContentAction(text, panel);
             }
         });
 
@@ -220,6 +259,7 @@ public class MainPanel extends JPanel {
             firstPanel = panel;
             firstOptionPanel = temp;
             firstOptionLabel = tempLabel;
+            firstPanelText = text;
             isFirst = false;
         }
 
@@ -240,18 +280,17 @@ public class MainPanel extends JPanel {
         highlightedLabel.setForeground(Constants.backgroundColor);
     }
 
-    private void setContentAction(JPanel panel) {
+    private void setContentAction(String text,JPanel panel) {
         System.out.println("Setting content action");
-        contentPanel.removeAll();
-        contentPanel.add(overlayPanel, 0);
-        contentPanel.add(panel, BorderLayout.CENTER);
-        contentPanel.repaint();
-        contentPanel.revalidate();
+        insideInsideContentPanel.removeAll();
+        insideInsideContentPanel.add(panel, BorderLayout.CENTER);
+        contentTitleLabel.setText(text);
         overlayPanel.setVisible(false);
         toggleSidePanel();
         repaint();
         revalidate();
     }
+
 
     public void setFirstPanel() {
         if (firstPanel == null || firstOptionPanel == null || firstOptionLabel == null) {
@@ -261,13 +300,11 @@ public class MainPanel extends JPanel {
         highlightOption(firstOptionPanel, firstOptionLabel);
 
         System.out.println("Setting content action");
-        contentPanel.removeAll();
-        contentPanel.add(overlayPanel, 0);
-        contentPanel.add(firstPanel, BorderLayout.CENTER);
-        contentPanel.repaint();
-        contentPanel.revalidate();
-        overlayPanel.setVisible(false);
-        //toggleSidePanel();
+        insideInsideContentPanel.removeAll();
+        insideInsideContentPanel.add(firstPanel, BorderLayout.CENTER);
+        contentTitleLabel.setText(firstPanelText);
+        repaint();
+        revalidate();
         repaint();
         revalidate();
     }

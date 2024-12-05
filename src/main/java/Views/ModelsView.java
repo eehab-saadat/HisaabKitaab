@@ -14,7 +14,7 @@ public class ModelsView extends JPanel {
         setLayout(new BorderLayout());
         setBackground(Constants.backgroundColor);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        setBorder(BorderFactory.createEmptyBorder(50, 50, 50, 50));
+        setBorder(BorderFactory.createEmptyBorder(0, 50, 0, 50));
 
         TableView tableView = new TableView(array, names, isSearchable, isFirstColumnEditable);
 
