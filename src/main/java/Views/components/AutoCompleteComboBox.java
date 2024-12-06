@@ -4,7 +4,7 @@ import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
 import javax.swing.plaf.basic.*;
-public class AutoCompleteComboBoxTest extends JFrame {
+class AutoCompleteComboBoxTest extends JFrame {
     private JComboBox comboBox;
     public AutoCompleteComboBoxTest() {
         setTitle("AutoCompleteComboBox");
@@ -22,7 +22,7 @@ public class AutoCompleteComboBoxTest extends JFrame {
     }
 }
 // Implementtion of AutoCompleteComboBox
-class AutoCompleteComboBox extends JComboBox {
+public class AutoCompleteComboBox extends JComboBox {
     public int caretPos = 0;
     public JTextField tfield = null;
     public AutoCompleteComboBox(final Object countries[]) {
