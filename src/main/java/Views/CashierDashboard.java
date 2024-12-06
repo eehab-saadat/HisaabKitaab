@@ -1,4 +1,7 @@
 package Views;
 
-public class CashierDashboard {
+import Views.components.MainFrame;
+
+public class CashierDashboard extends MainFrame {
+
 }

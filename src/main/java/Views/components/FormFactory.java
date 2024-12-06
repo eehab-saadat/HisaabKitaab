@@ -7,25 +7,6 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 
-/*
-    Object[] obj = pack();
-    switch (this.formType) {
-        case "addProduct":
-            // construct a project and request add to Db using product manager
-            break;
-        case "addVendor":
-            // construct a vendor and request add to Db using vendor manager
-            break;
-        case "addBranch":
-            // construct a branch and request add to Db using branch manager
-            break;
-        case "addEmployee":
-            // construct a employee and request add to Db using employee manager
-            break;
-        default:
-            System.out.println("Invalid form type");
-    }
- */
 public class FormFactory {
     public static CustomForm createForm(String type) {
         LinkedHashMap<String, Component> form_elements = new LinkedHashMap<>();
