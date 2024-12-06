@@ -1,7 +1,220 @@
 package Views;
 
-import Views.components.MainFrame;
+import Views.components.*;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 public class CashierDashboard extends MainFrame {
+
+    public CashierDashboard() {
+        MainPanel cash_main_panel = new MainPanel();
+        cash_main_panel.addSideMenuOption("Dashobard", new CashierDashboardPanel());
+        this.setPanel(cash_main_panel);
+
+    }
+
+    public static void main(String[] args) {
+        new CashierDashboard();
+    }
+}
+
+class CashierDashboardPanel extends JPanel {
+    // GUI components
+    AutoCompleteComboBox cb_search_by_id;
+    AutoCompleteComboBox cb_search_by_name;
+    AutoCompleteComboBox cb_search_by_category;
+    RoundedSpinner spn_quantity;
+    RoundedTextField unit_price;
+    CustomJTable tbl_items_added;
+    RoundedButton btn_add_item, btn_clear_all, btn_checkout;
+
+    // Labels for right
+    JLabel lbl_id, lbl_name, lbl_category, lbl_quantity, lbl_unit_price, lbl_items_added;
+    JLabel lbl_bill_summary_heading, lbl_subtotal_heading, lbl_tax_heading, lbl_total_heading;
+    JLabel lbl_subtotal, lbl_tax, lbl_total;
+
+    // Layout elements
+    JSplitPane split_pane;
+    JPanel pnl_left, pnl_right;
+    JPanel pnl_left_top, pnl_left_bottom, pnl_buttons_lower;
+    CustomJScrollPane scroll_pane;
+
+    // Other data members
+    String[] table_headers = new String[]{"ID", "Name", "Category", "Quantity", "Unit Price", "Total", "Remove"};
+    Object[][] table_data = new Object[][]{};
+
+    // Constructor
+    public CashierDashboardPanel() {
+        this.init();
+        this.setVisible(true);
+    }
+
+    private void init() {
+        setLayout(new BorderLayout());
+        split_pane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
+
+        pnl_left = new JPanel(new BorderLayout());
+        pnl_right = new JPanel(new GridBagLayout());
+        pnl_right.setBackground(Color.LIGHT_GRAY);
+
+        setupLeftPanel();
+        setupRightPanel();
+
+        split_pane.setLeftComponent(pnl_left);
+        split_pane.setRightComponent(pnl_right);
+
+        // Reduced the width of the right panel
+        //divider location should be screen width minus 200
+        int screen_width = Toolkit.getDefaultToolkit().getScreenSize().width;
+        split_pane.setDividerLocation(screen_width - 200); // Adjusted to make the right panel narrower
+        split_pane.setResizeWeight(0.75);
+
+        add(split_pane, BorderLayout.CENTER);
+    }
+
+    private void setupLeftPanel() {
+        pnl_left_top = new JPanel(new GridLayout(2, 6, 15, 10));
+        pnl_left_bottom = new JPanel(new BorderLayout());
+        pnl_buttons_lower = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
+
+        // Initialize search fields and labels
+        lbl_id = new JLabel("Product ID:");
+        lbl_id.setHorizontalTextPosition(SwingConstants.RIGHT);
+        lbl_name = new JLabel("Product Name:");
+        lbl_category = new JLabel("Category:");
+        lbl_quantity = new JLabel("Quantity:");
+        lbl_unit_price = new JLabel("Unit Price:");
+        cb_search_by_id = new AutoCompleteComboBox(new String[]{"101", "102", "103"});
+        cb_search_by_name = new AutoCompleteComboBox(new String[]{"Apple", "Banana", "Carrot"});
+        cb_search_by_category = new AutoCompleteComboBox(new String[]{"Fruits", "Vegetables", "Dairy"});
+        spn_quantity = new RoundedSpinner();
+        unit_price = new RoundedTextField(200, 30);
+        btn_add_item = new RoundedButton("Add Item");
+
+        pnl_left_top.add(lbl_id);
+        pnl_left_top.add(cb_search_by_id);
+        pnl_left_top.add(lbl_name);
+        pnl_left_top.add(cb_search_by_name);
+        pnl_left_top.add(lbl_category);
+        pnl_left_top.add(cb_search_by_category);
+        pnl_left_top.add(lbl_quantity);
+        pnl_left_top.add(spn_quantity);
+        pnl_left_top.add(lbl_unit_price);
+        pnl_left_top.add(unit_price);
+        pnl_left_top.add(new JLabel()); // Placeholder
+        pnl_left_top.add(btn_add_item);
+
+        // Initialize table
+        tbl_items_added = new CustomJTable(table_data, table_headers);
+        scroll_pane = new CustomJScrollPane(tbl_items_added);
+        lbl_items_added = new JLabel("Items Added:");
+        pnl_left_bottom.add(lbl_items_added, BorderLayout.NORTH);
+        pnl_left_bottom.add(scroll_pane, BorderLayout.CENTER);
+
+        // Add checkout and clear buttons
+        btn_clear_all = new RoundedButton("Clear All");
+        btn_clear_all.setBackground(Color.RED);
+        btn_checkout = new RoundedButton("Checkout");
+        btn_checkout.setBackground(Color.GREEN);
+
+        pnl_buttons_lower.add(btn_clear_all);
+        pnl_buttons_lower.add(btn_checkout);
+        pnl_left_bottom.add(pnl_buttons_lower, BorderLayout.SOUTH);
+
+        pnl_left.add(pnl_left_top, BorderLayout.NORTH);
+        pnl_left.add(pnl_left_bottom, BorderLayout.CENTER);
+
+        // Add listeners
+        btn_add_item.addActionListener(this::onAddItem);
+        btn_clear_all.addActionListener(e -> clearTable());
+        btn_checkout.addActionListener(this::onCheckout);
+    }
+
+    private void setupRightPanel() {
+        GridBagConstraints gbc = new GridBagConstraints();
+
+        // Added padding to elements on the right panel
+        gbc.insets = new Insets(20, 20, 20, 20); // Top, Left, Bottom, Right
+
+        lbl_bill_summary_heading = new JLabel("Bill Summary", JLabel.CENTER);
+        lbl_bill_summary_heading.setFont(new Font("Arial", Font.BOLD, 20));
+
+        lbl_subtotal_heading = new JLabel("Subtotal:");
+        lbl_tax_heading = new JLabel("Tax:");
+        lbl_total_heading = new JLabel("Total:");
+
+        lbl_subtotal = new JLabel("0.00");
+        lbl_tax = new JLabel("0.00");
+        lbl_total = new JLabel("0.00");
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
+        pnl_right.add(lbl_bill_summary_heading, gbc);
+
+        gbc.gridwidth = 1;
+        gbc.gridy = 1;
+        gbc.gridx = 0;
+        pnl_right.add(lbl_subtotal_heading, gbc);
+        gbc.gridx = 1;
+        pnl_right.add(lbl_subtotal, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        pnl_right.add(lbl_tax_heading, gbc);
+        gbc.gridx = 1;
+        pnl_right.add(lbl_tax, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        pnl_right.add(lbl_total_heading, gbc);
+        gbc.gridx = 1;
+        pnl_right.add(lbl_total, gbc);
+    }
+
+    private void onAddItem(ActionEvent e) {
+        // Retrieve input values
+        String id = (String) cb_search_by_id.getSelectedItem();
+        String name = (String) cb_search_by_name.getSelectedItem();
+        String category = (String) cb_search_by_category.getSelectedItem();
+        int quantity = (int) spn_quantity.getValue();
+        double price = Double.parseDouble(unit_price.getText());
+        double total = quantity * price;
+
+        // Add to table
+        DefaultTableModel model = (DefaultTableModel) tbl_items_added.getModel();
+        model.addRow(new Object[]{id, name, category, quantity, price, total, "Remove"});
+
+        // Update totals
+        updateBillSummary();
+    }
+
+    private void clearTable() {
+        DefaultTableModel model = (DefaultTableModel) tbl_items_added.getModel();
+        model.setRowCount(0);
+        updateBillSummary();
+    }
+
+    private void onCheckout(ActionEvent e) {
+        JOptionPane.showMessageDialog(this, "Checkout complete!");
+    }
+
+    private void updateBillSummary() {
+        double subtotal = 0;
+        for (int i = 0; i < tbl_items_added.getRowCount(); i++) {
+            subtotal += (double) tbl_items_added.getValueAt(i, 5);
+        }
+
+        double tax = subtotal * 0.1; // Example tax rate of 10%
+        double total = subtotal + tax;
+
+        lbl_subtotal.setText(String.format("%.2f", subtotal));
+        lbl_tax.setText(String.format("%.2f", tax));
+        lbl_total.setText(String.format("%.2f", total));
+    }
 
 }
