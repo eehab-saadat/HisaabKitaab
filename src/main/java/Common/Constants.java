@@ -27,6 +27,13 @@ public class Constants {
 
     public static boolean isDarkMode = true;
 
+    public static String getPath(String path){
+
+        String[] arr = path.split("\\.");
+
+        return arr[0]+(isDarkMode?"-dark":"-light")+"."+arr[1];
+    }
+
     public static void toggleColorMode(){
         if(isDarkMode){
             backgroundColor = new Color(0xFFf0ebd8);

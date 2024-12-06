@@ -5,6 +5,9 @@ import java.awt.*;
 import java.util.LinkedHashMap;
 
 import Common.Constants;
+import Models.Product;
+import Services.ProductManager;
+import Views.components.RoundedButton;
 
 public class CustomForm extends JPanel {
     // public attributes //
@@ -13,7 +16,7 @@ public class CustomForm extends JPanel {
     String formType;
     JLabel lbl_title;
     JPanel pnl_form;
-    CustomButton btn_clear, btn_submit;
+    RoundedButton btn_clear, btn_submit;
 
     // non gui attributes
     LinkedHashMap<String, Component> form_elements;
@@ -47,8 +50,8 @@ public class CustomForm extends JPanel {
         pnl_buttons.setLayout(new FlowLayout());
         pnl_buttons.setBackground(Constants.backgroundColor);
 
-        btn_clear = new CustomButton("Clear");
-        btn_submit = new CustomButton("Submit");
+        btn_clear = new RoundedButton("Clear");
+        btn_submit = new RoundedButton("Submit");
 
         pnl_buttons.add(btn_clear);
         pnl_buttons.add(btn_submit);
@@ -57,32 +60,41 @@ public class CustomForm extends JPanel {
         this.add(pnl_buttons, BorderLayout.SOUTH);
     }
 
+    public void clearForm() {
+        for (String key : form_elements.keySet()) {
+            if (form_elements.get(key) instanceof JTextField) {
+                ((JTextField) form_elements.get(key)).setText("");
+            } else if (form_elements.get(key) instanceof JComboBox) {
+                ((JComboBox<?>) form_elements.get(key)).setSelectedIndex(0);
+            } else if (form_elements.get(key) instanceof JSpinner) {
+                ((JSpinner) form_elements.get(key)).setValue(0);
+            } else if (form_elements.get(key) instanceof JCheckBox) {
+                ((JCheckBox) form_elements.get(key)).setSelected(false);
+            } else if (form_elements.get(key) instanceof JTextArea) {
+                ((JTextArea) form_elements.get(key)).setText("");
+            } else if (form_elements.get(key) instanceof JPasswordField) {
+                ((JPasswordField) form_elements.get(key)).setText("");
+            }
+        }
+    }
     public void addActionListeners() {
         // clearing the form
         btn_clear.addActionListener(e -> {
-            for (String key : form_elements.keySet()) {
-                if (form_elements.get(key) instanceof JTextField) {
-                    ((JTextField) form_elements.get(key)).setText("");
-                } else if (form_elements.get(key) instanceof JComboBox) {
-                    ((JComboBox<?>) form_elements.get(key)).setSelectedIndex(0);
-                } else if (form_elements.get(key) instanceof JSpinner) {
-                    ((JSpinner) form_elements.get(key)).setValue(0);
-                } else if (form_elements.get(key) instanceof JCheckBox) {
-                    ((JCheckBox) form_elements.get(key)).setSelected(false);
-                } else if (form_elements.get(key) instanceof JTextArea) {
-                    ((JTextArea) form_elements.get(key)).setText("");
-                } else if (form_elements.get(key) instanceof JPasswordField) {
-                    ((JPasswordField) form_elements.get(key)).setText("");
-                }
-            }
+           clearForm();
         });
         // getting all info and adding to DB
         btn_submit.addActionListener(e -> {
-            // pack the object and save to DB
-            Object[] obj = pack();
+            // TODO: pack the object and save to DB
             switch (this.formType) {
                 case "addProduct":
                     // construct a project and request add to Db using product manager
+                    ProductManager.addProduct(
+                            ((RoundedTextField) form_elements.get("txt_name")).getText(),
+                            ((RoundedComboBox<String>) form_elements.get("category")).getSelectedItem().toString(),
+                            ((RoundedComboBox<String>) form_elements.get("vendor")).getSelectedItem().toString(),
+                            (double) ((JSpinner) form_elements.get("cost price")).getValue(),
+                            (double) ((JSpinner) form_elements.get("selling price")).getValue()
+                    );
                     break;
                 case "addVendor":
                     // construct a vendor and request add to Db using vendor manager
@@ -93,9 +105,13 @@ public class CustomForm extends JPanel {
                 case "addEmployee":
                     // construct a employee and request add to Db using employee manager
                     break;
+                case "addManufacturer":
+                    // construct a manufacturer and request add to Db using manufacturer manager
+                    break;
                 default:
                     System.out.println("Invalid form type");
             }
+            clearForm();
         });
     }
 
