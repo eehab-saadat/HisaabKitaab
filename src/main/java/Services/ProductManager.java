@@ -32,7 +32,40 @@ public class ProductManager {
             return null;
         }
     }
-    public static void addProduct(String name, String category, String vendor, double costPrice, double sellingPrice) {
+    public static void addProduct(String name, int category, int manufacturer, double costPrice, double sellingPrice) {
+        String query = "INSERT INTO Product (name, category_id, manufacturer_id, cost_price, selling_price) VALUES (?, ?, ?, ?, ?)";
+        try (PreparedStatement preparedStatement = DBManager.prepareStatement(query)) {
+            assert preparedStatement != null;
+            preparedStatement.setString(1, name);
+            preparedStatement.setInt(2, category);
+            preparedStatement.setInt(3, manufacturer);
+            preparedStatement.setDouble(4, costPrice);
+            preparedStatement.setDouble(5, sellingPrice);
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("Error adding product: " + e.getMessage());
+        }
+    }
 
+    public static ArrayList<Product> getProducts() {
+        String query = "SELECT * FROM Product";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ResultSet rs = ps.executeQuery();
+            ArrayList<Product> products = new ArrayList<>();
+            while (rs.next()) {
+                products.add(pack(rs));
+            }
+            return products;
+        } catch (SQLException e) {
+            return null;
+        }
+    }
+
+    public static void main(String[] args) {
+        ArrayList<Product> products = getProducts();
+        for (Product product : products) {
+            System.out.println(product.getName());
+        }
     }
 }
