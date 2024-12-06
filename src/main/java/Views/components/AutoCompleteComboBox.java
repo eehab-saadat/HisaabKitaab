@@ -25,7 +25,7 @@ class AutoCompleteComboBoxTest extends JFrame {
 public class AutoCompleteComboBox<E> extends RoundedComboBox<E> {
     public int caretPos = 0;
     public JTextField tfield = null;
-    public AutoCompleteComboBox(final E[] countries) {
+    public AutoCompleteComboBox(E[] countries) {
         super(countries);
         setEditor(new BasicComboBoxEditor());
         setEditable(true);

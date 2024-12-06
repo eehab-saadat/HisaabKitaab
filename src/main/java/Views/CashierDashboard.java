@@ -24,9 +24,9 @@ public class CashierDashboard extends MainFrame {
 
 class CashierDashboardPanel extends JPanel {
     // GUI components
-    AutoCompleteComboBox cb_search_by_id;
-    AutoCompleteComboBox cb_search_by_name;
-    AutoCompleteComboBox cb_search_by_category;
+    AutoCompleteComboBox<String> cb_search_by_id;
+    AutoCompleteComboBox<String> cb_search_by_name;
+    AutoCompleteComboBox<String> cb_search_by_category;
     RoundedSpinner spn_quantity;
     RoundedTextField unit_price;
     CustomJTable tbl_items_added;
