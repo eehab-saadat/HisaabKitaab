@@ -11,6 +11,9 @@ import java.util.ArrayList;
 public class ModelsView extends JPanel {
     RoundedButton save;
     public ModelsView(String title, ArrayList<?> array, String[] names, boolean isSearchable, boolean isFirstColumnEditable) {
+
+
+
         setLayout(new BorderLayout());
         setBackground(Constants.backgroundColor);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
