@@ -1,30 +1,71 @@
 package Services;
 
 import Models.Product;
+import Services.utils.DBManager;
+
 import java.util.ArrayList;
+import java.sql.*;
 
 public class ProductManager {
-    // for all function related to product management (inventory management)
+    public static Product pack(ResultSet rs) {
+        try {
+            return new Product(
+                    rs.getInt("product_id"),
+                    rs.getString("name"),
+                    rs.getInt("category_id"),
+                    rs.getInt("manufacturer_id"),
+                    rs.getDouble("cost_price"),
+                    rs.getDouble("selling_price")
+            );
+        } catch (SQLException e) {
+            return null;
+        }
+    }
+    public static String getCategory(int category_id) {
+        String query = "SELECT name FROM ProductCategory WHERE category_id = ?";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setInt(1, category_id);
+            ResultSet rs = ps.executeQuery();
+            return rs.next() ? rs.getString("name") : null;
+        } catch (SQLException e) {
+            return null;
+        }
+    }
+    public static void addProduct(String name, int category, int manufacturer, double costPrice, double sellingPrice) {
+        String query = "INSERT INTO Product (name, category_id, manufacturer_id, cost_price, selling_price) VALUES (?, ?, ?, ?, ?)";
+        try (PreparedStatement preparedStatement = DBManager.prepareStatement(query)) {
+            assert preparedStatement != null;
+            preparedStatement.setString(1, name);
+            preparedStatement.setInt(2, category);
+            preparedStatement.setInt(3, manufacturer);
+            preparedStatement.setDouble(4, costPrice);
+            preparedStatement.setDouble(5, sellingPrice);
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("Error adding product: " + e.getMessage());
+        }
+    }
 
+    public static ArrayList<Product> getProducts() {
+        String query = "SELECT * FROM Product";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ResultSet rs = ps.executeQuery();
+            ArrayList<Product> products = new ArrayList<>();
+            while (rs.next()) {
+                products.add(pack(rs));
+            }
+            return products;
+        } catch (SQLException e) {
+            return null;
+        }
+    }
 
-    //////// REQUIRED IN FRONTEND ////////// // TODO: implement these functions
-    public static void addProduct(String nam, String category, String manufacturer, double costPrice, double sellingPrice) {
-        // add product to the database
-    }
-    public static Product getProduct(String name) {
-        // get product from the database
-        return null;
-    }
-    public static Product getProduct(int id) {
-        // get product from the database
-        return null;
-    }
-    public static ArrayList<Product> getAllProducts() {
-        // get all products from the database
-        return new ArrayList<>();
-    }
-    public static ArrayList<Product> getAllProducts(String category) {
-        // get all products from the database of the given category
-        return new ArrayList<>();
+    public static void main(String[] args) {
+        ArrayList<Product> products = getProducts();
+        for (Product product : products) {
+            System.out.println(product.getName());
+        }
     }
 }
