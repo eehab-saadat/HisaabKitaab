@@ -16,6 +16,8 @@ public class Constants {
     public static String DATALOGGER = "datalogger";
     public static String SUPERADMIN = "superadmin";
 
+    public static String DATABASE_URL = "jdbc:sqlite:C:/Users/eehab/IdeaProjects/SCD/HisaabKitaab/src/main/java/Storage/khaata.db";
+
     public static ArrayList<String> EMPLOYEE_TYPES = new ArrayList<String>(){
         {
             add(CASHIER);

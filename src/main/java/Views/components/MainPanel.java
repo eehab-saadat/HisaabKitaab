@@ -15,6 +15,7 @@ import java.awt.image.ConvolveOp;
 import java.awt.image.Kernel;
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.util.Objects;
 
 public class MainPanel extends JPanel {
@@ -67,8 +68,8 @@ public class MainPanel extends JPanel {
 
         ////// Wifi Logo
 
-        wifiOn = new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/wifi-on.png")))).getImage().getScaledInstance(40, 40, Image.SCALE_SMOOTH));;
-        wifiOff = new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/wifi-off.png")))).getImage().getScaledInstance(40, 40, Image.SCALE_SMOOTH));
+        wifiOn = new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/wifi-on.png")))).getImage().getScaledInstance(40, 35, Image.SCALE_SMOOTH));;
+        wifiOff = new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/wifi-off.png")))).getImage().getScaledInstance(40, 35, Image.SCALE_SMOOTH));
 
         wifiLabel = new JLabel(wifiOn);
 
@@ -230,6 +231,49 @@ public class MainPanel extends JPanel {
                 currentPanel = panel;
                 highlightOption(temp, tempLabel);
                 setContentAction(text, panel);
+            }
+        });
+
+        if(isFirst){
+            firstPanel = panel;
+            firstOptionPanel = temp;
+            firstOptionLabel = tempLabel;
+            firstPanelText = text;
+            isFirst = false;
+        }
+
+
+        sidePanel.add(temp);
+        sidePanel.repaint();
+        sidePanel.revalidate();
+    }
+
+    public void addSideMenuOption(String text, JPanel panel, RefreshTable refreshTable) {
+        JPanel temp = new JPanel();
+        temp.setLayout(new BoxLayout(temp, BoxLayout.LINE_AXIS));
+        temp.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 2, 0, Constants.textColor),
+                BorderFactory.createEmptyBorder(10, 20, 10, 20)
+        ));
+        temp.setBackground(Constants.backgroundColor);
+        temp.setPreferredSize(new Dimension(200, 40));
+        temp.setMaximumSize(temp.getPreferredSize());
+        JLabel tempLabel = new JLabel(text);
+        temp.setFont(new Font("Arial", Font.PLAIN, 20));
+        tempLabel.setForeground(Constants.textColor);
+        temp.add(tempLabel);
+
+        temp.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (currentPanel == panel) {
+                    System.out.println("Already selected");
+                    return;
+                }
+                currentPanel = panel;
+                highlightOption(temp, tempLabel);
+                setContentAction(text, panel);
+                refreshTable.refreshTable();
             }
         });
 
