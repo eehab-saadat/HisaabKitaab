@@ -20,6 +20,11 @@ public class RoundedButton extends JButton {
         setBorderPainted(false);  // Remove the border
     }
 
+    public void setBackGroundColor(Color color) {
+        // set the background color of the button
+        setBackground(color);
+    }
+
     @Override
     protected void paintComponent(Graphics g) {
         // Paint the background

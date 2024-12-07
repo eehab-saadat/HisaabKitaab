@@ -36,7 +36,7 @@ class CashierDashboardPanel extends JPanel {
     RoundedButton btn_add_item, btn_clear_all, btn_checkout;
 
     // Labels for right
-    JLabel lbl_id, lbl_name, lbl_category, lbl_quantity, lbl_unit_price, lbl_items_added;
+    JLabel lbl_id, lbl_name, lbl_category, lbl_quantity, lbl_unit_price, lbl_items_added, lbl_total_session_sales;
     JLabel lbl_bill_summary_heading, lbl_subtotal_heading, lbl_tax_heading, lbl_total_heading;
     JLabel lbl_subtotal, lbl_tax, lbl_total;
 
@@ -79,7 +79,7 @@ class CashierDashboardPanel extends JPanel {
         // Reduced the width of the right panel
         //divider location should be screen width minus 200
         int screen_width = Toolkit.getDefaultToolkit().getScreenSize().width;
-        split_pane.setDividerLocation(screen_width - 200); // Adjusted to make the right panel narrower
+        split_pane.setDividerLocation(screen_width - 230); // Adjusted to make the right panel narrower
         split_pane.setResizeWeight(0.75);
 
         add(split_pane, BorderLayout.CENTER);
@@ -147,7 +147,7 @@ class CashierDashboardPanel extends JPanel {
     private void setupRightPanel() {
 
         pnl_right.setLayout(new FlowLayout());
-        pnl_right.setBorder(BorderFactory.createEmptyBorder(0,0,10, 3));
+        pnl_right.setBorder(BorderFactory.createEmptyBorder(0,0,10, 10));
         pnl_right.setBackground(Constants.backgroundColor);
 
         lbl_bill_summary_heading = new JLabel("Bill Summary:", JLabel.LEFT);
@@ -190,13 +190,42 @@ class CashierDashboardPanel extends JPanel {
         pnl_right.add(pnl_right_bill_info);
 
         // TODO: add the chekout and clear all buttons here if not appearing on the south panle in left pane
-//        pnl_left_bottom.add(pnl_buttons_lower, BorderLayout.SOUTH);
-//        // TODO: Add listeners on left anel items
-//        btn_add_item.addActionListener(this::onAddItem);
-//        btn_clear_all.addActionListener(e -> clearTable());
-//        btn_checkout.addActionListener(this::onCheckout);
+        // initializing all buttons
+        btn_checkout = new RoundedButton("Checkout");
+        btn_checkout.setBackground(Color.green);
+        btn_clear_all = new RoundedButton("Clear All");
+        btn_clear_all.setBackground(Constants.textColor);
+
+        lbl_total_session_sales = new JLabel("", JLabel.LEFT);
+        lbl_total_session_sales.setFont(font);
+        lbl_total_session_sales.setForeground(Constants.textColor);
+        setCurrentCashInCounterLabel();
+
+        // adding buttons to the right panel
+        addDummyLabels(pnl_right, 1);
+        pnl_right.add(lbl_total_session_sales);
+        addDummyLabels(pnl_right, 3);
+        pnl_right.add(btn_checkout);
+        pnl_right.add(btn_clear_all);
+
+        // TODO: Add listeners on buttons
+        btn_add_item.addActionListener(this::onAddItem);
+        btn_clear_all.addActionListener(e -> clearTable());
+        btn_checkout.addActionListener(this::onCheckout);
 
 
+    }
+
+    private void addDummyLabels(JPanel pnlRight, int i) {
+        for (int j = 0; j < i; j++) {
+            JLabel new_lbl = new JLabel("uuufefeeeu");
+            //new_lbl.setVisible(false);
+            pnlRight.add(new_lbl);
+        }
+    }
+
+    private void setCurrentCashInCounterLabel() {
+        lbl_total_session_sales.setText("In Counter: Rs.%.2f".formatted(total_session_sales));
     }
 
     private void onAddItem(ActionEvent e) {
