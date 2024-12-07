@@ -53,7 +53,20 @@ public class ProductManager {
     }
 
     public static ArrayList<Product> getProducts() {
-        String query = "SELECT * FROM Product";
+        String query = """
+                SELECT
+                    p.product_id,
+                    p.name AS name,
+                    pc.name AS category,
+                    m.name AS manufacturer,
+                    v.name AS vendor,
+                    p.cost_price,
+                    p.selling_price
+                FROM Product p
+                    JOIN Vendor v ON v.vendor_id = p.vendor_id
+                    JOIN Category pc ON pc.category_id = p.category_id
+                    JOIN Manufacturer m ON m.manufacturer_id = p.manufacturer_id
+            """;
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
             ResultSet rs = ps.executeQuery();
@@ -64,6 +77,37 @@ public class ProductManager {
             return products;
         } catch (SQLException e) {
             return null;
+        }
+    }
+
+    public static boolean addProductVendor(String product, String vendor) {
+        int productId = getProductId(product);
+        int vendorId = VendorManager.getVendorId(vendor);
+        if (productId == -1 || vendorId == -1) {
+            return false;
+        }
+        String query = "INSERT INTO ProductVendor (product_id, vendor_id) VALUES (?, ?)";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setInt(1, productId);
+            ps.setInt(2, vendorId);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            System.out.println("Error adding product vendor: " + e.getMessage());
+            return false;
+        }
+    }
+
+    private static int getProductId(String product) {
+        String query = "SELECT product_id FROM Product WHERE name = ?";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setString(1, product);
+            ResultSet rs = ps.executeQuery();
+            return rs.next() ? rs.getInt("product_id") : -1;
+        } catch (SQLException e) {
+            System.out.println("Error fetching Product ID for " + product + ": " + e.getMessage());
+            return -1;
         }
     }
 
@@ -83,10 +127,47 @@ public class ProductManager {
         }
     }
 
-    public static void main(String[] args) {
-        ArrayList<Product> products = getProducts();
-        for (Product product : products) {
-            System.out.println(product.getName());
+    public static boolean updateProduct(Product product) {
+        String query = "UPDATE Product SET name = ?, category_id = ?, manufacturer_id = ?, cost_price = ?, selling_price = ? WHERE product_id = ?";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setString(1, product.getName());
+            ps.setInt(2, getCategoryId(product.getCategory()));
+            ps.setInt(3, ManufacturerManager.getManufacturerId(product.getManufacturer()));
+            ps.setDouble(4, product.getCostPrice());
+            ps.setDouble(5, product.getSellingPrice());
+            ps.setInt(6, product.getProductId());
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            System.out.println("Error updating product: " + e.getMessage());
+            return false;
         }
+    }
+
+    public static boolean updateProducts(ArrayList<Product> products) {
+        for (Product product : products) {
+            if (!updateProduct(product)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static void main(String[] args) {
+        addProductVendor("Galaxy S21", "Samsung");
+        addProductVendor("iPhone 12", "Apple");
+//
+//        ArrayList<Product> products = getProducts();
+//        for (Product product : products) {
+//            System.out.println(product.toString());
+//            product.setCostPrice(70000);
+//        }
+//        System.out.println("Updating products");
+//        updateProducts(products);
+//        products = getProducts();
+//        for (Product product : products) {
+//            System.out.println(product.toString());
+//            product.setCostPrice(65000);
+//        }
     }
 }

@@ -45,4 +45,36 @@ public class BranchManager {
             return null;
         }
     }
+
+    public static boolean addBranch(String address) {
+        String query = "INSERT INTO Branch (address) VALUES (?)";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setString(1, address);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            return false;
+        }
+    }
+
+    public static boolean updateBranch(Branch branch) {
+        String query = "UPDATE Branch SET address = ? WHERE branch_id = ?";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setString(1, branch.getAddress());
+            ps.setInt(2, branch.getBranchId());
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            return false;
+        }
+    }
+
+    public static boolean updateBranches(ArrayList<Branch> branches) {
+        for (Branch branch : branches) {
+            if (!updateBranch(branch)) {
+                return false;
+            }
+        }
+        return true;
+    }
 }

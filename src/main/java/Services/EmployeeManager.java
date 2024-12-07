@@ -99,25 +99,31 @@ public class EmployeeManager {
         }
     }
 
-    public static void updateEmployees(ArrayList<Employee> employees) {
+    public static boolean updateEmployee(Employee employee) {
         String query = "UPDATE Employee SET branch_id = ?, name = ?, address = ?, phone = ?, username = ?, password = ?, email = ?, salary = ?, type = ? WHERE employee_id = ?";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
-            for (Employee employee : employees) {
-                ps.setInt(1, employee.getBranchId());
-                ps.setString(2, employee.getName());
-                ps.setString(3, employee.getAddress());
-                ps.setString(4, employee.getPhone());
-                ps.setString(5, employee.getUsername());
-                ps.setString(6, employee.getPassword());
-                ps.setString(7, employee.getEmail());
-                ps.setInt(8, employee.getSalary());
-                ps.setString(9, String.valueOf(employee.getType()));
-                ps.setInt(10, employee.getEmployeeId());
-                ps.executeUpdate();
-            }
+            ps.setInt(1, employee.getBranchId());
+            ps.setString(2, employee.getName());
+            ps.setString(3, employee.getAddress());
+            ps.setString(4, employee.getPhone());
+            ps.setString(5, employee.getUsername());
+            ps.setString(6, employee.getPassword());
+            ps.setString(7, employee.getEmail());
+            ps.setInt(8, employee.getSalary());
+            ps.setString(9, String.valueOf(employee.getType()));
+            ps.setInt(10, employee.getEmployeeId());
+            return ps.executeUpdate() == 1;
         } catch (SQLException e) {
-            System.out.println("Error updating employees: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static void updateEmployees(ArrayList<Employee> employees) {
+        for (Employee employee : employees) {
+            if (!updateEmployee(employee)) {
+                System.out.println("Error updating employee: " + employee.getEmployeeId());
+            }
         }
     }
 
@@ -132,5 +138,24 @@ public class EmployeeManager {
         } else {
             System.out.println("Invalid credentials");
         }
+
+//        addEmployee(1, "Fayyez Farrukh", "Faisal Town, Lahore", "03001234567", "fayyez_farrukh", "fayyez2056@gmail.com", 50000, 'C');
+//        addEmployee(1, "Huzyefah", "DHA, Lahore", "03001234567", "huzyefah69","huzyefahplayboi@gmail.com", 50000, 'D');
+
+        ArrayList<Employee> employees  = getEmployees();
+        for (Employee emp: employees) {
+            if (emp.getUsername().equalsIgnoreCase("eehab_saadat")) {
+                emp.setEmail("eehab.saadat@gmail.com");
+            }
+            System.out.println(emp.toString());
+            emp.setPhone("03011042544");
+        }
+        updateEmployees(employees);
+        System.out.println("After updating");
+        employees = getEmployees();
+        for (Employee emp: employees) {
+            System.out.println(emp.toString());
+        }
+
     }
 }

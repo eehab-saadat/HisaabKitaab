@@ -46,7 +46,7 @@ public class VendorManager {
         }
     }
 
-    public static boolean addVendor(String name, String address, String phone, int product_id) {
+    public static boolean addVendor(String name, String address, String phone) {
         String query = "INSERT INTO Vendor (name, address, phone) VALUES (?, ?, ?)";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
@@ -54,31 +54,34 @@ public class VendorManager {
             ps.setString(2, address);
             ps.setString(3, phone);
             ps.executeUpdate();
-            query = "SELECT * FROM Vendor GROUP BY vendor_id DESC LIMIT 1";
-            ResultSet rs = ps.executeQuery(query);
-            query = "INSERT INTO ProductVendor (product_id, vendor_id) VALUES (?, ?)";
-            PreparedStatement ps2 = DBManager.prepareStatement(query);
-            assert ps2 != null;
-            ps2.setInt(1, product_id);
-            ps2.setInt(2, rs.getInt("vendor_id"));
-            return ps2.executeUpdate() == 1;
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            System.out.println("Error adding Vendor: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean updateVendor(Vendor vendor) {
+        String query = "UPDATE Vendor SET name = ?, address = ?, phone = ? WHERE vendor_id = ?";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setString(1, vendor.getName());
+            ps.setString(2, vendor.getAddress());
+            ps.setString(3, vendor.getPhone());
+            ps.setInt(4, vendor.getVendorId());
+            return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             return false;
         }
     }
 
-    public static boolean updateVendor(int vendor_id, String name, String address, String phone) {
-        String query = "UPDATE Vendor SET name = ?, address = ?, phone = ? WHERE vendor_id = ?";
-        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
-            assert ps != null;
-            ps.setString(1, name);
-            ps.setString(2, address);
-            ps.setString(3, phone);
-            ps.setInt(4, vendor_id);
-            return ps.executeUpdate() == 1;
-        } catch (SQLException e) {
-            return false;
+    public static boolean updateVendors(ArrayList<Vendor> vendors) {
+        for (Vendor vendor : vendors) {
+            if (!updateVendor(vendor)) {
+                return false;
+            }
         }
+        return true;
     }
 
     public static ArrayList<Vendor> getVendors() {
@@ -137,12 +140,30 @@ public class VendorManager {
 //        for (Vendor vendor : vendors) {
 //            System.out.println(vendor.getName());
 //        }
+//        addVendor("Samsung", "Korea", "1234567890");
+//        addVendor("Apple", "USA", "1234567890");
         ArrayList<Product> products = getVendorProducts("Samsung");
         if (products == null) {
             return;
         }
         for (Product product : products) {
             System.out.println(product.toString());
+        }
+    }
+
+    public static int getVendorId(String vendor) {
+        String query = "SELECT vendor_id FROM Vendor WHERE name = ?";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            ps.setString(1, vendor);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getInt("vendor_id");
+            } else {
+                return -1;
+            }
+        } catch (SQLException e) {
+            System.out.println("Error fetching Vendor ID for " + vendor + ": " + e.getMessage());
+            return -1;
         }
     }
 }
