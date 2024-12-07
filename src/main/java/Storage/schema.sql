@@ -14,7 +14,7 @@ CREATE TABLE Employee (
     address VARCHAR(50) NOT NULL,
     phone TEXT CHECK (phone GLOB '[0-9]*'),
     username VARCHAR(10) NOT NULL CHECK (username NOT LIKE '% %'),
-    password VARCHAR(10) NOT NULL DEFAULT 'Password_123',
+    password VARCHAR(20) NOT NULL DEFAULT 'Password_123',
     email VARCHAR(20) NOT NULL CHECK (email LIKE '%_@__%.__%'),
     salary INT DEFAULT 0,
     type CHAR(1) CHECK (type IN ('B', 'C', 'D')),
