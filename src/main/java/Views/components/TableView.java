@@ -7,8 +7,6 @@ import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableCellRenderer;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Objects;
@@ -16,7 +14,7 @@ import java.util.Objects;
 public class TableView extends JPanel {
 
     JPanel lastLinePanel;
-    static CustomJTable table;
+    CustomJTable table;
     DefaultTableModel tableModel;
     JButton back, add;
     RoundedTextField searchBar;
@@ -31,7 +29,10 @@ public class TableView extends JPanel {
 
     private ArrayList<Integer> filteredIndices = new ArrayList<>();
 
-    public TableView(ArrayList<?> objects, String[] columnNames, boolean isSearchable, boolean isFirstColumnEditable) {
+    ArrayList<ArrayList<String>> editedRows = new ArrayList<>();
+    ArrayList<ArrayList<String>> deletedRows = new ArrayList<>();
+
+    public TableView(ArrayList<?> objects, ArrayList<String> columnNamesList, boolean isSearchable, boolean isFirstColumnEditable) {
         data = new ArrayList<>();
         for (Object object : objects) {
             String[] arr = object.toString().split(",");
@@ -41,6 +42,8 @@ public class TableView extends JPanel {
             }
             data.add(row);
         }
+        columnNames = new String[columnNamesList.size()];
+        columnNames = columnNamesList.toArray(columnNames);
         setBackground(Constants.backgroundColor);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
@@ -70,19 +73,33 @@ public class TableView extends JPanel {
         });
 
         createTable();
+        System.out.println("jj"+original);
     }
 
-    public static ArrayList<ArrayList<String>> getTableData() {
-        ArrayList<ArrayList<String>> tableData = new ArrayList<>();
-        for (int row = 0; row < table.getRowCount(); row++) {
-            ArrayList<String> rowData = new ArrayList<>();
-            for (int col = 0; col < table.getColumnCount(); col++) {
-                rowData.add(String.valueOf(table.getValueAt(row, col)));
+    public ArrayList<ArrayList<String>> getEditedRows() {
+        editedRows = new ArrayList<>();
+
+        // Compare each row in 'original' with the current 'data' to identify changes
+        for (int i = 0; i < original.size(); i++) {
+            ArrayList<String> originalRow = original.get(i);
+            ArrayList<String> currentRow = data.get(i);
+
+            System.out.println("ll");
+            System.out.println(originalRow);
+            System.out.println(currentRow);
+
+            if (!originalRow.equals(currentRow)) {
+                editedRows.add(new ArrayList<>(currentRow)); // Add the updated row
             }
-            tableData.add(rowData);
         }
-        return tableData;
+
+        return editedRows;
     }
+
+    public ArrayList<ArrayList<String>> getDeletedRows() {
+        return deletedRows;
+    }
+
 
     private void createTable() {
         data.sort(Comparator.comparing(a -> a.get(0)));
@@ -157,8 +174,12 @@ public class TableView extends JPanel {
 
 
     private void setupButtonRenderersAndEditors() {
-        table.getColumn("Delete").setCellRenderer(new ButtonRenderer("Delete"));
-        table.getColumn("Delete").setCellEditor(new ButtonEditor(new JCheckBox(), table, "Delete"));
+        try {
+            table.getColumn("").setCellRenderer(new ButtonRenderer("Delete"));
+            table.getColumn("").setCellEditor(new ButtonEditor(new JCheckBox(), table, "Delete"));
+        } catch(Exception e){
+
+        }
     }
 
     public void refreshTable(ArrayList<ArrayList<String>> newData) {
@@ -233,8 +254,9 @@ public class TableView extends JPanel {
             if (row >= 0 && row < filteredIndices.size()) {
                 int originalIndex = filteredIndices.get(row);
 
-                // Remove the data from both the original and filtered data sets
+                // Add the deleted row to the deletedRows list
                 if (originalIndex >= 0 && originalIndex < original.size()) {
+                    deletedRows.add(original.get(originalIndex));
                     original.remove(originalIndex);
 
                     // Update the filteredIndices list

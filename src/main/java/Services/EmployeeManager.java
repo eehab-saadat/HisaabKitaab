@@ -34,8 +34,13 @@ public class EmployeeManager {
             ps.setString(2, password);
             ps.setString(3, String.valueOf(type));
             ResultSet rs = ps.executeQuery();
-            return pack(rs);
+            try{
+                return pack(rs);
+            } catch(Exception e){
+                return null;
+            }
         } catch (SQLException e) {
+            System.out.println("SQL EXception");
             return null;
         }
     }
@@ -92,6 +97,25 @@ public class EmployeeManager {
             ArrayList<Employee> employees = new ArrayList<>();
             while (rs.next()) {
                 employees.add(pack(rs));
+            }
+            return employees;
+        } catch (SQLException e) {
+            return null;
+        }
+    }
+
+    public static ArrayList<Employee> getEmployees(char t) {
+        String query = "SELECT * FROM Employee";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ResultSet rs = ps.executeQuery();
+            ArrayList<Employee> employees = new ArrayList<>();
+            Employee emp;
+            while (rs.next()) {
+                emp = pack(rs);
+                if(emp.getType()==t){
+                    employees.add(emp);
+                }
             }
             return employees;
         } catch (SQLException e) {

@@ -88,13 +88,13 @@ public class CustomForm extends JPanel {
             switch (this.formType) {
                 case "addProduct":
                     // construct a project and request add to Db using product manager
-                    ProductManager.addProduct(
-                            ((RoundedTextField) form_elements.get("txt_name")).getText(),
-                            ((RoundedComboBox<String>) form_elements.get("category")).getSelectedItem().toString(),
-                            ((RoundedComboBox<String>) form_elements.get("vendor")).getSelectedItem().toString(),
-                            (double) ((JSpinner) form_elements.get("cost price")).getValue(),
-                            (double) ((JSpinner) form_elements.get("selling price")).getValue()
-                    );
+//                    ProductManager.addProduct(
+//                            ((RoundedTextField) form_elements.get("txt_name")).getText(),
+//                            ((RoundedComboBox<String>) form_elements.get("category")).getSelectedItem().toString(),
+//                            ((RoundedComboBox<String>) form_elements.get("vendor")).getSelectedItem().toString(),
+//                            (double) ((JSpinner) form_elements.get("cost price")).getValue(),
+//                            (double) ((JSpinner) form_elements.get("selling price")).getValue()
+//                    );
                     break;
                 case "addVendor":
                     // construct a vendor and request add to Db using vendor manager

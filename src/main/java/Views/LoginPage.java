@@ -1,6 +1,7 @@
 package Views;
 
 import Common.Constants;
+import Services.EmployeeManager;
 import Views.components.*;
 
 import javax.swing.*;
@@ -13,13 +14,15 @@ public class LoginPage extends MainFrame {
     private RoundedTextField usernameField;
     private RoundedPasswordField passwordField;
 
+    EmployeeManager employeeManager = new EmployeeManager();
+
     public LoginPage() {
 
         // Initialize and add the login panel
         loginPanel = createLoginPanel();
         add(loginPanel);
 
-        // Make the frame visible
+        loginPanel.setVisible(true);
         setVisible(true);
     }
 
@@ -117,6 +120,14 @@ public class LoginPage extends MainFrame {
             String username = usernameField.getText();
             String password = passwordField.getText();
             String role = (String) comboBox.getSelectedItem();
+            char roleChar = role.charAt(0);
+
+            System.out.println(username+password+roleChar);
+
+            if(employeeManager.login(username, password, roleChar) == null) {
+                JOptionPane.showMessageDialog(null, "Invalid Credentials", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
 
             if ("Super Admin".equals(role)) {
                 dispose(); // Close the login frame

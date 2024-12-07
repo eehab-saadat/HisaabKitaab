@@ -35,6 +35,9 @@ public class CustomJTable extends JTable {
         setForeground(Constants.textColor);
         setBorder(BorderFactory.createMatteBorder(2, 2, 2, 2, Constants.textColor));
         setGridColor(Constants.textColor);
+        setIntercellSpacing(new Dimension(5, 5));
+        setSelectionBackground(Constants.fadedColor);
+        setSelectionForeground(Constants.textColor);
 
         getTableHeader().setForeground(Constants.textColor);
         getTableHeader().setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(2, 2, 0, 0, Constants.textColor), BorderFactory.createMatteBorder(0, 0, 2, 0, Constants.backgroundColor)));

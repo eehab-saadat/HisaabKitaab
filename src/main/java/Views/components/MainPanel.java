@@ -1,8 +1,6 @@
 package Views.components;
 
 import Common.Constants;
-import Models.Branch;
-import Views.ModelsView;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -17,7 +15,7 @@ import java.awt.image.ConvolveOp;
 import java.awt.image.Kernel;
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
+import java.util.Objects;
 
 public class MainPanel extends JPanel {
 
@@ -26,7 +24,7 @@ public class MainPanel extends JPanel {
 
     JPanel headerPanel, logoPanel, hamburgerPanel, sidePanel, rightPanel, overlayPanel, insideContentPanel, insideInsideContentPanel, contentTitlePanel;
     CircularProfilePicture profilePicture;
-    BufferedImage logo, hamburger, cross, wifiOn, wifiOff;
+    ImageIcon logo, hamburger, cross, wifiOn, wifiOff;
     JLabel crossLabel, hamburgerLabel, wifiLabel, contentTitleLabel;
     JLayeredPane contentPanel;
     boolean isSidePanelVisible = false;
@@ -69,55 +67,35 @@ public class MainPanel extends JPanel {
 
         ////// Wifi Logo
 
-        try {
-            wifiOn = ImageIO.read(new File("src/main/resources/images/wifi-on-" + (Constants.isDarkMode ? "dark" : "light") + ".png"));
-            wifiOff = ImageIO.read(new File("src/main/resources/images/wifi-off-" + (Constants.isDarkMode ? "dark" : "light") + ".png"));
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        wifiOn = ImageResizer.resizeImage(wifiOn, 40, 30);
-        wifiOff = ImageResizer.resizeImage(wifiOff, 40, 30);
+        wifiOn = new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/wifi-on.png")))).getImage().getScaledInstance(40, 40, Image.SCALE_SMOOTH));;
+        wifiOff = new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/wifi-off.png")))).getImage().getScaledInstance(40, 40, Image.SCALE_SMOOTH));
 
-        wifiLabel = new JLabel(new ImageIcon(wifiOn));
+        wifiLabel = new JLabel(wifiOn);
 
         rightPanel.add(wifiLabel, BorderLayout.WEST);
         rightPanel.add(profilePicture, BorderLayout.EAST);
 
         //// Logo
 
-        try {
-            logo = ImageIO.read(new File("src/main/resources/images/logo-" + (Constants.isDarkMode ? "dark" : "light") + ".png"));
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        logo = ImageResizer.resizeImage(logo, 60, 60);
+        logo = new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/logo.png")))).getImage().getScaledInstance(60, 60, Image.SCALE_SMOOTH));
 
         logoPanel = new JPanel();
         logoPanel.setBackground(Constants.backgroundColor);
         logoPanel.setPreferredSize(new Dimension(60, 60));
-        logoPanel.add(new JLabel(new ImageIcon(logo)));
+        logoPanel.add(new JLabel(logo));
 
         //// Hamburger/Cross Menu
 
-        try {
-            hamburger = ImageIO.read(new File("src/main/resources/images/hamburger-" + (Constants.isDarkMode ? "dark" : "light") + ".png"));
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        hamburger = ImageResizer.resizeImage(hamburger, 35, 30);
+        hamburger =new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/hamburger.png")))).getImage().getScaledInstance(35, 30, Image.SCALE_SMOOTH));
 
-        try {
-            cross = ImageIO.read(new File("src/main/resources/images/cross-" + (Constants.isDarkMode ? "dark" : "light") + ".png"));
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        cross = ImageResizer.resizeImage(cross, 35, 35);
-        crossLabel = new JLabel(new ImageIcon(cross));
+        cross = new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/cross.png")))).getImage().getScaledInstance(35, 35, Image.SCALE_SMOOTH));
+
+        crossLabel = new JLabel(cross);
 
         hamburgerPanel = new JPanel(new BorderLayout());
         hamburgerPanel.setBackground(Constants.backgroundColor);
         hamburgerPanel.setPreferredSize(new Dimension(110, 60));
-        hamburgerLabel = new JLabel(new ImageIcon(hamburger));
+        hamburgerLabel = new JLabel(hamburger);
         hamburgerPanel.add(hamburgerLabel, BorderLayout.WEST);
 
         hamburgerLabel.addMouseListener(new MouseAdapter() {
@@ -346,35 +324,6 @@ public class MainPanel extends JPanel {
             }).start();
         }
     }
-
-    public static void main(String[] args) {
-        String[] column = {"Name", "Roll Number", "Department", "Delete"};
-        MainFrame mainFrame = new MainFrame();
-        MainPanel mainPanel = new MainPanel();
-        mainFrame.setPanel(mainPanel);
-//
-        Branch branch1 = new Branch(123, "CSE");
-        Branch branch2 = new Branch(124, "EEE");
-        Branch branch3 = new Branch(125, "BBA");
-
-        ArrayList<Branch> branches = new ArrayList<>();
-        branches.add(branch1);
-        branches.add(branch3);
-        branches.add(branch2);
-
-        ArrayList<Branch> branches2 = new ArrayList<>();
-        branches2.add(branch1);
-        branches2.add(branch2);
-
-        ModelsView allObjectsView = new ModelsView("Branches", branches, column, false, false);
-        ModelsView allObjectsView2 = new ModelsView("Branches", branches2, column, false, false);
-
-
-        mainPanel.addSideMenuOption("Branches", allObjectsView);
-        mainPanel.addSideMenuOption("Branches2", allObjectsView2);
-
-        mainPanel.setFirstPanel();
-    }
 }
 
 class CircularProfilePicture extends JPanel {
@@ -463,48 +412,49 @@ class CircularProfilePicture extends JPanel {
     private void changePassword() {
 
     }
-}
-class ImageResizer {
 
-    public static BufferedImage resizeImage(BufferedImage originalImage, int width, int height) {
-        // Multi-step scaling
-        BufferedImage tempImage = originalImage;
-        int currentWidth = originalImage.getWidth();
-        int currentHeight = originalImage.getHeight();
+    static class ImageResizer {
 
-        while (currentWidth > width * 2 || currentHeight > height * 2) {
-            currentWidth /= 2;
-            currentHeight /= 2;
-            tempImage = scale(tempImage, currentWidth, currentHeight, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        public static BufferedImage resizeImage(BufferedImage originalImage, int width, int height) {
+            // Multi-step scaling
+            BufferedImage tempImage = originalImage;
+            int currentWidth = originalImage.getWidth();
+            int currentHeight = originalImage.getHeight();
+
+            while (currentWidth > width * 2 || currentHeight > height * 2) {
+                currentWidth /= 2;
+                currentHeight /= 2;
+                tempImage = scale(tempImage, currentWidth, currentHeight, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            }
+
+            // Final scale to target size
+            BufferedImage resizedImage = scale(tempImage, width, height, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+
+            // Apply sharpening filter
+            return applySharpeningFilter(resizedImage);
         }
 
-        // Final scale to target size
-        BufferedImage resizedImage = scale(tempImage, width, height, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        private static BufferedImage scale(BufferedImage image, int width, int height, Object interpolationHint) {
+            BufferedImage scaledImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g2d = scaledImage.createGraphics();
+            g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, interpolationHint);
+            g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2d.drawImage(image, 0, 0, width, height, null);
+            g2d.dispose();
+            return scaledImage;
+        }
 
-        // Apply sharpening filter
-        return applySharpeningFilter(resizedImage);
-    }
-
-    private static BufferedImage scale(BufferedImage image, int width, int height, Object interpolationHint) {
-        BufferedImage scaledImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g2d = scaledImage.createGraphics();
-        g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, interpolationHint);
-        g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g2d.drawImage(image, 0, 0, width, height, null);
-        g2d.dispose();
-        return scaledImage;
-    }
-
-    private static BufferedImage applySharpeningFilter(BufferedImage image) {
-        // Sharpening kernel
-        float[] sharpenKernel = {
-                0f, -1f, 0f,
-                -1f, 5f, -1f,
-                0f, -1f, 0f
-        };
-        Kernel kernel = new Kernel(3, 3, sharpenKernel);
-        ConvolveOp op = new ConvolveOp(kernel, ConvolveOp.EDGE_NO_OP, null);
-        return op.filter(image, null);
+        private static BufferedImage applySharpeningFilter(BufferedImage image) {
+            // Sharpening kernel
+            float[] sharpenKernel = {
+                    0f, -1f, 0f,
+                    -1f, 5f, -1f,
+                    0f, -1f, 0f
+            };
+            Kernel kernel = new Kernel(3, 3, sharpenKernel);
+            ConvolveOp op = new ConvolveOp(kernel, ConvolveOp.EDGE_NO_OP, null);
+            return op.filter(image, null);
+        }
     }
 }
