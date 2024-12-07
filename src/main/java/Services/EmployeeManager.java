@@ -27,20 +27,16 @@ public class EmployeeManager {
     }
 
     public static Employee login(String username, String password, char type) {
-        String query = "SELECT * FROM Employee WHERE username = ? AND password = ? AND type = ?";
+        String query = "SELECT * FROM Employee WHERE username = ? AND password = ? AND type = ? AND is_deleted = FALSE";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
             ps.setString(1, username);
             ps.setString(2, password);
             ps.setString(3, String.valueOf(type));
             ResultSet rs = ps.executeQuery();
-            try{
-                return pack(rs);
-            } catch(Exception e){
-                return null;
-            }
+            return rs.next() ? pack(rs) : null;
         } catch (SQLException e) {
-            System.out.println("SQL EXception");
+            System.out.println("Error logging in: " + e.getMessage());
             return null;
         }
     }
@@ -90,7 +86,7 @@ public class EmployeeManager {
     }
 
     public static ArrayList<Employee> getEmployees() {
-        String query = "SELECT * FROM Employee";
+        String query = "SELECT * FROM Employee WHERE is_deleted = FALSE";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
             ResultSet rs = ps.executeQuery();
@@ -104,45 +100,53 @@ public class EmployeeManager {
         }
     }
 
-    public static ArrayList<Employee> getEmployees(char t) {
-        String query = "SELECT * FROM Employee";
+    public static boolean updateEmployee(Employee employee) {
+        String query = "UPDATE Employee SET branch_id = ?, name = ?, address = ?, phone = ?, username = ?, password = ?, email = ?, salary = ?, type = ? WHERE employee_id = ?";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
-            ResultSet rs = ps.executeQuery();
-            ArrayList<Employee> employees = new ArrayList<>();
-            Employee emp;
-            while (rs.next()) {
-                emp = pack(rs);
-                if(emp.getType()==t){
-                    employees.add(emp);
-                }
-            }
-            return employees;
+            ps.setInt(1, employee.getBranchId());
+            ps.setString(2, employee.getName());
+            ps.setString(3, employee.getAddress());
+            ps.setString(4, employee.getPhone());
+            ps.setString(5, employee.getUsername());
+            ps.setString(6, employee.getPassword());
+            ps.setString(7, employee.getEmail());
+            ps.setInt(8, employee.getSalary());
+            ps.setString(9, String.valueOf(employee.getType()));
+            ps.setInt(10, employee.getEmployeeId());
+            return ps.executeUpdate() == 1;
         } catch (SQLException e) {
-            return null;
+            return false;
         }
     }
 
     public static void updateEmployees(ArrayList<Employee> employees) {
-        String query = "UPDATE Employee SET branch_id = ?, name = ?, address = ?, phone = ?, username = ?, password = ?, email = ?, salary = ?, type = ? WHERE employee_id = ?";
+        for (Employee employee : employees) {
+            if (!updateEmployee(employee)) {
+                System.out.println("Error updating employee: " + employee.getEmployeeId());
+            }
+        }
+    }
+
+    public static boolean deleteEmployee(int employee_id) {
+        String query = "UPDATE Employee SET is_deleted = TRUE WHERE employee_id = ?";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
-            for (Employee employee : employees) {
-                ps.setInt(1, employee.getBranchId());
-                ps.setString(2, employee.getName());
-                ps.setString(3, employee.getAddress());
-                ps.setString(4, employee.getPhone());
-                ps.setString(5, employee.getUsername());
-                ps.setString(6, employee.getPassword());
-                ps.setString(7, employee.getEmail());
-                ps.setInt(8, employee.getSalary());
-                ps.setString(9, String.valueOf(employee.getType()));
-                ps.setInt(10, employee.getEmployeeId());
-                ps.executeUpdate();
-            }
+            ps.setInt(1, employee_id);
+            return ps.executeUpdate() == 1;
         } catch (SQLException e) {
-            System.out.println("Error updating employees: " + e.getMessage());
+            System.out.println("Error deleting employee: " + e.getMessage());
+            return false;
         }
+    }
+
+    public static boolean deleteEmployees(ArrayList<Integer> employeeIds) {
+        for (int employeeId : employeeIds) {
+            if (!deleteEmployee(employeeId)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static void main(String[] args) {
@@ -150,11 +154,31 @@ public class EmployeeManager {
 //        for (Employee employee: employees) {
 //            System.out.println(employee.toString());
 //        }
+//        deleteEmployee(1);
         Employee employee = EmployeeManager.login("eehab_saadat", "Password_123", 'B');
         if (employee != null) {
             System.out.printf("Employee %s successfully logged in.\n", employee.getName());
         } else {
             System.out.println("Invalid credentials");
         }
+
+//        addEmployee(1, "Fayyez Farrukh", "Faisal Town, Lahore", "03001234567", "fayyez_farrukh", "fayyez2056@gmail.com", 50000, 'C');
+//        addEmployee(1, "Huzyefah", "DHA, Lahore", "03001234567", "huzyefah69","huzyefahplayboi@gmail.com", 50000, 'D');
+
+//        ArrayList<Employee> employees  = getEmployees();
+//        for (Employee emp: employees) {
+//            if (emp.getUsername().equalsIgnoreCase("eehab_saadat")) {
+//                emp.setEmail("eehab.saadat@gmail.com");
+//            }
+//            System.out.println(emp.toString());
+//            emp.setPhone("03011042544");
+//        }
+//        updateEmployees(employees);
+//        System.out.println("After updating");
+//        employees = getEmployees();
+//        for (Employee emp: employees) {
+//            System.out.println(emp.toString());
+//        }
+
     }
 }
