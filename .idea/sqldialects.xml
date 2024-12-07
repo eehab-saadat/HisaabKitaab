@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="SqlDialectMappings">
-    <file url="file://$PROJECT_DIR$/src/main/java/Services/BillManager.java" dialect="SQLite" />
-    <file url="file://$PROJECT_DIR$/src/main/java/Services/BranchManager.java" dialect="SQLite" />
     <file url="file://$PROJECT_DIR$/src/main/java/Services/EmployeeManager.java" dialect="SQLite" />
     <file url="file://$PROJECT_DIR$/src/main/java/Storage/schema.sql" dialect="SQLite" />
   </component>

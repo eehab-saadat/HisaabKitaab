@@ -1,12 +1,10 @@
 package Services;
 
-
 import Models.Employee;
 import Services.utils.DBManager;
 
 import java.sql.*;
 import java.util.ArrayList;
-import java.util.Objects;
 
 public class EmployeeManager {
     public static Employee pack(ResultSet rs) {
@@ -28,7 +26,7 @@ public class EmployeeManager {
         }
     }
 
-    public static boolean login(String username, String password, char type) {
+    public static Employee login(String username, String password, char type) {
         String query = "SELECT * FROM Employee WHERE username = ? AND password = ? AND type = ?";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
@@ -36,9 +34,9 @@ public class EmployeeManager {
             ps.setString(2, password);
             ps.setString(3, String.valueOf(type));
             ResultSet rs = ps.executeQuery();
-            return rs.next();
+            return pack(rs);
         } catch (SQLException e) {
-            return false;
+            return null;
         }
     }
 
@@ -52,6 +50,38 @@ public class EmployeeManager {
         } catch (SQLException e) {
             return null;
         }
+    }
+
+    public static void addEmployee(int branchId, String name, String address, String phone, String username, String email, int salary, char type) {
+        String query = "INSERT INTO Employee (branch_id, name, address, phone, username, email, salary, type) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement preparedStatement = DBManager.getConnection().prepareStatement(query);) {
+            preparedStatement.setInt(1, branchId);
+            preparedStatement.setString(2, name);
+            preparedStatement.setString(3, address);
+            preparedStatement.setString(4, phone);
+            preparedStatement.setString(5, username);
+            preparedStatement.setString(6, email);
+            preparedStatement.setInt(7, salary);
+            preparedStatement.setString(8, String.valueOf(type));
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("Error adding employee: " + e.getMessage());
+        }
+    }
+
+    public static Employee getEmployee(String username) {
+        String query = "SELECT * FROM Employee WHERE username = ?";
+        try (PreparedStatement preparedStatement = DBManager.prepareStatement(query);) {
+            assert preparedStatement != null;
+            preparedStatement.setString(1, username);
+            ResultSet resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                return pack(resultSet);
+            }
+        } catch (SQLException e) {
+            System.out.println("Error getting employee: " + e.getMessage());
+        }
+        return null;
     }
 
     public static ArrayList<Employee> getEmployees() {
@@ -87,7 +117,20 @@ public class EmployeeManager {
                 ps.executeUpdate();
             }
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            System.out.println("Error updating employees: " + e.getMessage());
+        }
+    }
+
+    public static void main(String[] args) {
+//        ArrayList<Employee> employees = EmployeeManager.getEmployees();
+//        for (Employee employee: employees) {
+//            System.out.println(employee.toString());
+//        }
+        Employee employee = EmployeeManager.login("eehab_saadat", "Password_123", 'B');
+        if (employee != null) {
+            System.out.printf("Employee %s successfully logged in.\n", employee.getName());
+        } else {
+            System.out.println("Invalid credentials");
         }
     }
 }
