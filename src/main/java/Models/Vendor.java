@@ -8,7 +8,7 @@ public class Vendor {
     private String name;
 
     // Constructor
-    public Vendor(int vendorId, String address, String phone, String name) {
+    public Vendor(int vendorId, String name, String address, String phone) {
         this.vendorId = vendorId;
         this.setAddress(address);
         this.setPhone(phone);
@@ -60,9 +60,14 @@ public class Vendor {
     }
 
     public void setPhone(String phone) {
-        if (!phone.matches("[0-9]*")) {
+        try {
+            Integer.parseInt(phone);
+        } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Phone must contain only numeric characters");
         }
+//        if (!phone.matches("\\d+")) {
+//            throw new IllegalArgumentException("Phone must contain only numeric characters");
+//        }
         this.phone = phone;
     }
 

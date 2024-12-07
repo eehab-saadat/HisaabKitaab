@@ -42,7 +42,7 @@ public class BillManager {
 
                     saleStmt.setTimestamp(1, new Timestamp(System.currentTimeMillis())); // done_at
                     saleStmt.setInt(2, product.getProductId()); // product_id
-                    saleStmt.setInt(3, product.getCategory()); // Assume category represents branch_id
+                    saleStmt.setInt(3, ProductManager.getCategoryId(product.getCategory())); // Assume category represents branch_id
                     saleStmt.setInt(4, unitsSold); // units_sold
                     saleStmt.setInt(5, billId); // bill_id
 

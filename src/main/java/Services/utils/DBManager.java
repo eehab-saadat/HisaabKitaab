@@ -1,5 +1,7 @@
 package Services.utils;
 
+import Common.Constants;
+
 import java.sql.*;
 import java.util.Objects;
 
@@ -10,7 +12,7 @@ public class DBManager {
 
     public static Connection getConnection() throws SQLException {
         if (connection == null || connection.isClosed()) {
-            connection = DriverManager.getConnection("jdbc:sqlite:C:/Users/Muhammad.eehab/IdeaProjects/HisaabKitaab/src/main/java/Storage/khaata.db", "", "");
+            connection = DriverManager.getConnection(Constants.DATABASE_URL, "", "");
         }
         return connection;
     }

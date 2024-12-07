@@ -1,5 +1,6 @@
 package Services;
 
+import Models.Product;
 import Models.Vendor;
 import Services.utils.DBManager;
 
@@ -16,6 +17,7 @@ public class VendorManager {
                     rs.getString("phone")
             );
         } catch (Exception e) {
+            System.out.println("Error creating Vendor object: " + e.getMessage());
             return null;
         }
     }
@@ -91,6 +93,56 @@ public class VendorManager {
             return vendors;
         } catch (SQLException e) {
             return null;
+        }
+    }
+
+    public static ArrayList<Product> getVendorProducts(String vendorName) {
+        String query = """
+                SELECT
+                    p.product_id,
+                    p.name AS name,
+                    pc.name AS category,
+                    m.name AS manufacturer,
+                    v.name AS vendor,
+                    p.cost_price,
+                    p.selling_price
+                FROM Vendor v
+                    JOIN ProductVendor pv ON v.vendor_id = pv.vendor_id
+                    JOIN Product p ON pv.product_id = p.product_id
+                    JOIN ProductCategory pc ON p.category_id = pc.category_id
+                    JOIN Manufacturer m ON m.manufacturer_id = p.manufacturer_id
+                WHERE v.name = ?;
+                """;
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setString(1, vendorName);
+            ResultSet rs = ps.executeQuery();
+            ArrayList<Product> products = new ArrayList<Product>();
+            while (rs.next()) {
+                products.add(ProductManager.pack(rs));
+            }
+            return products;
+        } catch (SQLException e) {
+            System.out.println("Error fetching Vendor Products of " + vendorName + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    public static void main(String[] args) {
+//        addVendor("Khan Phones", "Pakistan", "1234567890", 1);
+//        ArrayList<Vendor> vendors = getVendors();
+//        if (vendors == null) {
+//            return;
+//        }
+//        for (Vendor vendor : vendors) {
+//            System.out.println(vendor.getName());
+//        }
+        ArrayList<Product> products = getVendorProducts("Samsung");
+        if (products == null) {
+            return;
+        }
+        for (Product product : products) {
+            System.out.println(product.toString());
         }
     }
 }

@@ -12,12 +12,17 @@ public class ProductManager {
             return new Product(
                     rs.getInt("product_id"),
                     rs.getString("name"),
-                    rs.getInt("category_id"),
-                    rs.getInt("manufacturer_id"),
+                    rs.getString("category"),
+                    rs.getString("manufacturer"),
+                    rs.getString("vendor"),
                     rs.getDouble("cost_price"),
                     rs.getDouble("selling_price")
             );
         } catch (SQLException e) {
+            System.out.println("SQLError packing product: " + e.getMessage());
+            return null;
+        } catch (Exception e) {
+            System.out.println("Error packing product: " + e.getMessage());
             return null;
         }
     }
@@ -59,6 +64,22 @@ public class ProductManager {
             return products;
         } catch (SQLException e) {
             return null;
+        }
+    }
+
+    public static int getCategoryId(String category_name) {
+        String query = "SELECT category_id FROM ProductCategory WHERE name =?";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            ps.setString(1, category_name);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getInt("category_id");
+            } else {
+                return -1;
+            }
+        } catch (SQLException e) {
+            System.out.println("Error fetching Category ID for " + category_name + ": " + e.getMessage());
+            return -1;
         }
     }
 
