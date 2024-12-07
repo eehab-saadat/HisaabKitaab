@@ -1,13 +1,9 @@
 package Models;
 
-import java.util.ArrayList;
-
 public class Bill {
     // Attributes
     private int billId;
     private int cashierId;
-    ArrayList<Product> product_purchased;
-    int subtotal;
 
     // Constructor
     public Bill(int billId, int cashierId) {
