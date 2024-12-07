@@ -23,7 +23,7 @@ public class VendorManager {
     }
 
     public static Vendor getVendor(int vendor_id) {
-        String query = "SELECT * FROM Vendor WHERE vendor_id = ?";
+        String query = "SELECT * FROM Vendor WHERE vendor_id = ? AND is_deleted = FALSE";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
             ps.setInt(1, vendor_id);
@@ -35,7 +35,7 @@ public class VendorManager {
     }
 
     public static Vendor getVendor(String name) {
-        String query = "SELECT * FROM Vendor WHERE name = ?";
+        String query = "SELECT * FROM Vendor WHERE name = ? AND is_deleted = FALSE";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
             ps.setString(1, name);
@@ -62,7 +62,7 @@ public class VendorManager {
     }
 
     public static boolean updateVendor(Vendor vendor) {
-        String query = "UPDATE Vendor SET name = ?, address = ?, phone = ? WHERE vendor_id = ?";
+        String query = "UPDATE Vendor SET name = ?, address = ?, phone = ? WHERE vendor_id = ? AND is_deleted = FALSE";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
             ps.setString(1, vendor.getName());
@@ -85,7 +85,7 @@ public class VendorManager {
     }
 
     public static ArrayList<Vendor> getVendors() {
-        String query = "SELECT * FROM Vendor";
+        String query = "SELECT * FROM Vendor WHERE is_deleted = FALSE";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
             ResultSet rs = ps.executeQuery();
@@ -114,7 +114,7 @@ public class VendorManager {
                     JOIN Product p ON pv.product_id = p.product_id
                     JOIN ProductCategory pc ON p.category_id = pc.category_id
                     JOIN Manufacturer m ON m.manufacturer_id = p.manufacturer_id
-                WHERE v.name = ?;
+                WHERE v.name = ? AND p.is_deleted = FALSE;
                 """;
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
@@ -128,6 +128,25 @@ public class VendorManager {
         } catch (SQLException e) {
             System.out.println("Error fetching Vendor Products of " + vendorName + ": " + e.getMessage());
             return null;
+        }
+    }
+
+    public static boolean deleteVendor(int vendorId) {
+        String query = "UPDATE Vendor SET is_deleted = TRUE WHERE vendor_id = ?";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setInt(1, vendorId);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            return false;
+        }
+    }
+
+    public static void deleteVendors(ArrayList<Vendor> vendors) {
+        for (Vendor vendor : vendors) {
+            if (!deleteVendor(vendor.getVendorId())) {
+                System.out.println("Error deleting vendor: " + vendor.getVendorId());
+            }
         }
     }
 
@@ -152,7 +171,7 @@ public class VendorManager {
     }
 
     public static int getVendorId(String vendor) {
-        String query = "SELECT vendor_id FROM Vendor WHERE name = ?";
+        String query = "SELECT vendor_id FROM Vendor WHERE name = ? AND is_deleted = FALSE";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             ps.setString(1, vendor);
             ResultSet rs = ps.executeQuery();

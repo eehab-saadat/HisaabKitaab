@@ -27,15 +27,16 @@ public class EmployeeManager {
     }
 
     public static Employee login(String username, String password, char type) {
-        String query = "SELECT * FROM Employee WHERE username = ? AND password = ? AND type = ?";
+        String query = "SELECT * FROM Employee WHERE username = ? AND password = ? AND type = ? AND is_deleted = FALSE";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
             ps.setString(1, username);
             ps.setString(2, password);
             ps.setString(3, String.valueOf(type));
             ResultSet rs = ps.executeQuery();
-            return pack(rs);
+            return rs.next() ? pack(rs) : null;
         } catch (SQLException e) {
+            System.out.println("Error logging in: " + e.getMessage());
             return null;
         }
     }
@@ -85,7 +86,7 @@ public class EmployeeManager {
     }
 
     public static ArrayList<Employee> getEmployees() {
-        String query = "SELECT * FROM Employee";
+        String query = "SELECT * FROM Employee WHERE is_deleted = FALSE";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
             ResultSet rs = ps.executeQuery();
@@ -127,11 +128,33 @@ public class EmployeeManager {
         }
     }
 
+    public static boolean deleteEmployee(int employee_id) {
+        String query = "UPDATE Employee SET is_deleted = TRUE WHERE employee_id = ?";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setInt(1, employee_id);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            System.out.println("Error deleting employee: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean deleteEmployees(ArrayList<Integer> employeeIds) {
+        for (int employeeId : employeeIds) {
+            if (!deleteEmployee(employeeId)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static void main(String[] args) {
 //        ArrayList<Employee> employees = EmployeeManager.getEmployees();
 //        for (Employee employee: employees) {
 //            System.out.println(employee.toString());
 //        }
+//        deleteEmployee(1);
         Employee employee = EmployeeManager.login("eehab_saadat", "Password_123", 'B');
         if (employee != null) {
             System.out.printf("Employee %s successfully logged in.\n", employee.getName());
@@ -142,20 +165,20 @@ public class EmployeeManager {
 //        addEmployee(1, "Fayyez Farrukh", "Faisal Town, Lahore", "03001234567", "fayyez_farrukh", "fayyez2056@gmail.com", 50000, 'C');
 //        addEmployee(1, "Huzyefah", "DHA, Lahore", "03001234567", "huzyefah69","huzyefahplayboi@gmail.com", 50000, 'D');
 
-        ArrayList<Employee> employees  = getEmployees();
-        for (Employee emp: employees) {
-            if (emp.getUsername().equalsIgnoreCase("eehab_saadat")) {
-                emp.setEmail("eehab.saadat@gmail.com");
-            }
-            System.out.println(emp.toString());
-            emp.setPhone("03011042544");
-        }
-        updateEmployees(employees);
-        System.out.println("After updating");
-        employees = getEmployees();
-        for (Employee emp: employees) {
-            System.out.println(emp.toString());
-        }
+//        ArrayList<Employee> employees  = getEmployees();
+//        for (Employee emp: employees) {
+//            if (emp.getUsername().equalsIgnoreCase("eehab_saadat")) {
+//                emp.setEmail("eehab.saadat@gmail.com");
+//            }
+//            System.out.println(emp.toString());
+//            emp.setPhone("03011042544");
+//        }
+//        updateEmployees(employees);
+//        System.out.println("After updating");
+//        employees = getEmployees();
+//        for (Employee emp: employees) {
+//            System.out.println(emp.toString());
+//        }
 
     }
 }

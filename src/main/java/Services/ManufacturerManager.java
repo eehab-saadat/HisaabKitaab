@@ -21,7 +21,7 @@ public class ManufacturerManager {
     }
 
     public static int getManufacturerId(String manufacturer) {
-        String query = "SELECT manufacturer_id FROM Manufacturer WHERE name = ?";
+        String query = "SELECT manufacturer_id FROM Manufacturer WHERE name = ? AND is_deleted = FALSE";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             ps.setString(1, manufacturer);
             ResultSet rs = ps.executeQuery();
@@ -50,7 +50,7 @@ public class ManufacturerManager {
     }
 
     public static boolean updateManufacturer(Manufacturer manufacturer) {
-        String query = "UPDATE Manufacturer SET name = ?, address = ?, email = ? WHERE manufacturer_id = ?";
+        String query = "UPDATE Manufacturer SET name = ?, address = ?, email = ? WHERE manufacturer_id = ? AND is_deleted = FALSE";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
             ps.setString(1, manufacturer.getName());
@@ -64,7 +64,7 @@ public class ManufacturerManager {
     }
 
     public static ArrayList<Manufacturer> getManufacturers() {
-        String query = "SELECT * FROM Manufacturer";
+        String query = "SELECT * FROM Manufacturer WHERE is_deleted = FALSE";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
             ResultSet rs = ps.executeQuery();
@@ -76,5 +76,25 @@ public class ManufacturerManager {
         } catch (SQLException e) {
             return null;
         }
+    }
+
+    public static boolean deleteManufacturer(int manufacturerId) {
+        String query = "UPDATE Manufacturer SET is_deleted = TRUE WHERE manufacturer_id = ?";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setInt(1, manufacturerId);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            return false;
+        }
+    }
+
+    public static boolean deleteManufacturers(ArrayList<Integer> manufacturerIds) {
+        for (int manufacturerId : manufacturerIds) {
+            if (!deleteManufacturer(manufacturerId)) {
+                return false;
+            }
+        }
+        return true;
     }
 }

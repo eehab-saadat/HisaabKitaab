@@ -2,7 +2,8 @@
 CREATE TABLE Branch (
     branch_id INTEGER PRIMARY KEY AUTOINCREMENT,
     address VARCHAR(50) NOT NULL,
-    created_at DATETIME DEFAULT (CURRENT_TIMESTAMP)
+    created_at DATETIME DEFAULT (CURRENT_TIMESTAMP),
+    is_deleted BOOLEAN DEFAULT FALSE
 );
 
 -- Employee Table
@@ -18,6 +19,7 @@ CREATE TABLE Employee (
     salary INT DEFAULT 0,
     type CHAR(1) CHECK (type IN ('B', 'C', 'D')),
     created_at DATETIME DEFAULT (CURRENT_TIMESTAMP),
+    is_deleted BOOLEAN DEFAULT FALSE,
     FOREIGN KEY (branch_id) REFERENCES Branch(branch_id)
 );
 
@@ -25,36 +27,40 @@ CREATE TABLE Employee (
 CREATE TABLE ProductCategory (
     category_id INTEGER PRIMARY KEY AUTOINCREMENT,
     name VARCHAR(15) NOT NULL,
-    created_at DATETIME DEFAULT (CURRENT_TIMESTAMP)
+    created_at DATETIME DEFAULT (CURRENT_TIMESTAMP),
+    is_deleted BOOLEAN DEFAULT FALSE
 );
 
 -- Vendor Table
 CREATE TABLE Vendor (
     vendor_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name VARCHAR(15) NOT NULL,
     address VARCHAR(50) NOT NULL,
-    name VARCHAR(15) NOT NULL,
+    name VARCHAR(50) NOT NULL,
     phone TEXT NOT NULL CHECK (phone GLOB '[0-9]*'),
-    created_at DATETIME DEFAULT (CURRENT_TIMESTAMP)
+    created_at DATETIME DEFAULT (CURRENT_TIMESTAMP),
+    is_deleted BOOLEAN DEFAULT FALSE
 );
 
 -- Manufacturer Table
 CREATE TABLE Manufacturer (
     manufacturer_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name VARCHAR(15) NOT NULL,
+    name VARCHAR(50) NOT NULL,
     address VARCHAR(50),
     email VARCHAR(20) NOT NULL CHECK (email LIKE '%_@__%.__%'),
-    created_at DATETIME DEFAULT (CURRENT_TIMESTAMP)
+    created_at DATETIME DEFAULT (CURRENT_TIMESTAMP),
+    is_deleted BOOLEAN DEFAULT FALSE
 );
 
 -- Product Table
 CREATE TABLE Product (
     product_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name VARCHAR(15) NOT NULL,
+    name VARCHAR(50) NOT NULL,
     category_id INTEGER,
     manufacturer_id INTEGER,
     cost_price DECIMAL(10,2) NOT NULL,
     selling_price DECIMAL(10,2) NOT NULL,
+    created_at DATETIME DEFAULT (CURRENT_TIMESTAMP),
+    is_deleted BOOLEAN DEFAULT FALSE,
     FOREIGN KEY (category_id) REFERENCES ProductCategory(category_id),
     FOREIGN KEY (manufacturer_id) REFERENCES Manufacturer(manufacturer_id)
 );
@@ -81,6 +87,7 @@ CREATE TABLE ProductInventory (
 CREATE TABLE Bill (
     bill_id INTEGER PRIMARY KEY AUTOINCREMENT,
     cashier_id INTEGER NOT NULL,
+    generated_at DATETIME DEFAULT (CURRENT_TIMESTAMP),
     FOREIGN KEY (cashier_id) REFERENCES Employee(employee_id)
 );
 

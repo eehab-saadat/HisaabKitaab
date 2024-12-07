@@ -27,7 +27,7 @@ public class ProductManager {
         }
     }
     public static String getCategory(int category_id) {
-        String query = "SELECT name FROM ProductCategory WHERE category_id = ?";
+        String query = "SELECT name FROM ProductCategory WHERE category_id = ? AND is_deleted = FALSE";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
             ps.setInt(1, category_id);
@@ -63,9 +63,11 @@ public class ProductManager {
                     p.cost_price,
                     p.selling_price
                 FROM Product p
-                    JOIN Vendor v ON v.vendor_id = p.vendor_id
-                    JOIN Category pc ON pc.category_id = p.category_id
-                    JOIN Manufacturer m ON m.manufacturer_id = p.manufacturer_id
+                        JOIN ProductVendor pv ON p.product_id = pv.product_id
+                        JOIN Vendor v ON v.vendor_id = pv.vendor_id
+                        JOIN ProductCategory pc ON pc.category_id = p.category_id
+                        JOIN Manufacturer m ON m.manufacturer_id = p.manufacturer_id
+                WHERE p.is_deleted = FALSE
             """;
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
@@ -99,7 +101,7 @@ public class ProductManager {
     }
 
     private static int getProductId(String product) {
-        String query = "SELECT product_id FROM Product WHERE name = ?";
+        String query = "SELECT product_id FROM Product WHERE name = ? AND is_deleted = FALSE";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
             ps.setString(1, product);
@@ -128,7 +130,7 @@ public class ProductManager {
     }
 
     public static boolean updateProduct(Product product) {
-        String query = "UPDATE Product SET name = ?, category_id = ?, manufacturer_id = ?, cost_price = ?, selling_price = ? WHERE product_id = ?";
+        String query = "UPDATE Product SET name = ?, category_id = ?, manufacturer_id = ?, cost_price = ?, selling_price = ? WHERE product_id = ? AND is_deleted = FALSE";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
             ps.setString(1, product.getName());
@@ -147,6 +149,27 @@ public class ProductManager {
     public static boolean updateProducts(ArrayList<Product> products) {
         for (Product product : products) {
             if (!updateProduct(product)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static boolean deleteProduct(int product_id) {
+        String query = "UPDATE Product SET is_deleted = TRUE WHERE product_id = ?";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setInt(1, product_id);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            System.out.println("Error deleting product: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean deleteProducts(ArrayList<Integer> products) {
+        for (int product_id : products) {
+            if (!deleteProduct(product_id)) {
                 return false;
             }
         }

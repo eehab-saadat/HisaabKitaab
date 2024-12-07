@@ -77,4 +77,24 @@ public class BranchManager {
         }
         return true;
     }
+
+    public static boolean deleteBranch(int branchId) {
+        String query = "UPDATE Branch SET is_deleted = TRUE WHERE branch_id = ?";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setInt(1, branchId);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            return false;
+        }
+    }
+
+    public static boolean deleteBranches(ArrayList<Integer> branchIds) {
+        for (Integer branchId : branchIds) {
+            if (!deleteBranch(branchId)) {
+                return false;
+            }
+        }
+        return true;
+    }
 }
