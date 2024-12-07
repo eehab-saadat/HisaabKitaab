@@ -4,18 +4,20 @@ public class Product {
     // Attributes
     private int productId;
     private String name;
-    private int category;
-    private int manufacturer;
+    private String category;
+    private String vendor;
+    private String manufacturer;
     private double costPrice;
     private double sellingPrice;
 
     // Constructor
-    public Product(int productId, String name, int category, int manufacturer, double costPrice, double sellingPrice) {
+    public Product(int productId, String name, String category, String vendor, String manufacturer, double costPrice, double sellingPrice) {
         this.productId = productId;
         this.setName(name);
         this.setCategory(category);
         this.setManufacturer(manufacturer);
         this.setCostPrice(costPrice);
+        this.setVendor(vendor);
         this.setSellingPrice(sellingPrice);
     }
 
@@ -23,8 +25,8 @@ public class Product {
         String[] data = entry.split(",");
         this.setProductId(Integer.parseInt(data[0]));
         this.setName(data[1]);
-        this.setCategory(Integer.parseInt(data[2]));
-        this.setManufacturer(Integer.parseInt(data[3]));
+        this.setCategory(data[2]);
+        this.setManufacturer(data[3]);
         this.setCostPrice(Double.parseDouble(data[4]));
         this.setSellingPrice(Double.parseDouble(data[5]));
     }
@@ -38,11 +40,11 @@ public class Product {
         return name;
     }
 
-    public int getCategory() {
+    public String getCategory() {
         return category;
     }
 
-    public int getManufacturer() {
+    public String getManufacturer() {
         return manufacturer;
     }
 
@@ -54,24 +56,32 @@ public class Product {
         return sellingPrice;
     }
 
+    public String getVendor() {
+        return vendor;
+    }
+
     // Setters
     public void setProductId(int productId) {
         this.productId = productId;
     }
 
     public void setName(String name) {
-        if (name == null || name.length() > 15) {
-            throw new IllegalArgumentException("Name cannot be null or exceed 15 characters");
+        if (name == null || name.length() > 50) {
+            throw new IllegalArgumentException("Name cannot be null or exceed 50 characters");
         }
         this.name = name;
     }
 
-    public void setCategory(int category) {
+    public void setCategory(String category) {
         this.category = category;
     }
 
-    public void setManufacturer(int manufacturer) {
+    public void setManufacturer(String manufacturer) {
         this.manufacturer = manufacturer;
+    }
+
+    public void setVendor(String vendor) {
+        this.vendor = vendor;
     }
 
     public void setCostPrice(double costPrice) {
