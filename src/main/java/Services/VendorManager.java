@@ -44,14 +44,22 @@ public class VendorManager {
         }
     }
 
-    public static boolean addVendor(String name, String address, String phone) {
+    public static boolean addVendor(String name, String address, String phone, int product_id) {
         String query = "INSERT INTO Vendor (name, address, phone) VALUES (?, ?, ?)";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
             ps.setString(1, name);
             ps.setString(2, address);
             ps.setString(3, phone);
-            return ps.executeUpdate() == 1;
+            ps.executeUpdate();
+            query = "SELECT * FROM Vendor GROUP BY vendor_id DESC LIMIT 1";
+            ResultSet rs = ps.executeQuery(query);
+            query = "INSERT INTO ProductVendor (product_id, vendor_id) VALUES (?, ?)";
+            PreparedStatement ps2 = DBManager.prepareStatement(query);
+            assert ps2 != null;
+            ps2.setInt(1, product_id);
+            ps2.setInt(2, rs.getInt("vendor_id"));
+            return ps2.executeUpdate() == 1;
         } catch (SQLException e) {
             return false;
         }
