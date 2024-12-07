@@ -273,7 +273,7 @@ public class MainPanel extends JPanel {
                 currentPanel = panel;
                 highlightOption(temp, tempLabel);
                 setContentAction(text, panel);
-                //refreshTable.refreshTable();
+                refreshTable.refreshTable();
             }
         });
 

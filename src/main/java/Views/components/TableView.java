@@ -87,7 +87,8 @@ public class TableView extends JPanel {
     }
 
     public ArrayList<Integer> getDeletedRows() {
-        return (ArrayList<Integer>) deletedIds.stream().toList();
+        ArrayList<Integer> deletedRows = new ArrayList<>(deletedIds);
+        return deletedRows;
     }
 
 
@@ -134,6 +135,29 @@ public class TableView extends JPanel {
                 }
             }
         });
+
+//        tableModel.addTableModelListener(e -> {
+//            if (e.getType() == javax.swing.event.TableModelEvent.UPDATE) {
+//                int row = e.getFirstRow();
+//                int column = e.getColumn();
+//                if (row >= 0 && row < original.size() && column > 0) { // Skip updates for the first column
+//                    ArrayList<String> dataRow = original.get(row);
+//                    if (column < dataRow.size()) {
+//                        String newValue = (String) tableModel.getValueAt(row, column);
+//                        dataRow.set(column, newValue);
+//
+//                        if (!filteredIndices.isEmpty() && row < filteredIndices.size()) {
+//                            int originalIndex = filteredIndices.get(row);
+//                            if (originalIndex >= 0 && originalIndex < original.size()) {
+//                                ArrayList<String> originalRow = original.get(originalIndex);
+//                                originalRow.set(column, newValue);
+//                            }
+//                        }
+//                    }
+//                    handleSearchTextChange();
+//                }
+//            }
+//        });
 
 
 
@@ -184,6 +208,11 @@ public class TableView extends JPanel {
         createTable();
     }
 
+    public void refreshTablee(ArrayList<ArrayList<String>> data) {
+        this.data = data;
+        createTable();
+    }
+
     private void handleSearchTextChange() {
         String text = searchBar.getText().toLowerCase();
         data.clear();
@@ -196,7 +225,7 @@ public class TableView extends JPanel {
                 filteredIndices.add(i);
             }
         }
-        refreshTable(data);
+        refreshTablee(data);
     }
 
     class ButtonRenderer extends JButton implements TableCellRenderer {
