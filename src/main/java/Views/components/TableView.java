@@ -7,13 +7,10 @@ import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableCellRenderer;
 import java.awt.*;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.Objects;
+import java.util.*;
 
 public class TableView extends JPanel {
 
-    JPanel lastLinePanel;
     CustomJTable table;
     DefaultTableModel tableModel;
     JButton back, add;
@@ -29,8 +26,10 @@ public class TableView extends JPanel {
 
     private ArrayList<Integer> filteredIndices = new ArrayList<>();
 
+    Set<Integer> editedIds = new HashSet<>();
+    Set<Integer> deletedIds = new HashSet<>();
+
     ArrayList<ArrayList<String>> editedRows = new ArrayList<>();
-    ArrayList<ArrayList<String>> deletedRows = new ArrayList<>();
 
     public TableView(ArrayList<?> objects, ArrayList<String> columnNamesList, boolean isSearchable, boolean isFirstColumnEditable) {
         data = new ArrayList<>();
@@ -73,31 +72,22 @@ public class TableView extends JPanel {
         });
 
         createTable();
-        System.out.println("jj"+original);
     }
 
     public ArrayList<ArrayList<String>> getEditedRows() {
         editedRows = new ArrayList<>();
 
-        // Compare each row in 'original' with the current 'data' to identify changes
-        for (int i = 0; i < original.size(); i++) {
-            ArrayList<String> originalRow = original.get(i);
-            ArrayList<String> currentRow = data.get(i);
-
-            System.out.println("ll");
-            System.out.println(originalRow);
-            System.out.println(currentRow);
-
-            if (!originalRow.equals(currentRow)) {
-                editedRows.add(new ArrayList<>(currentRow)); // Add the updated row
+        for(ArrayList<String> arr : original){
+            if(editedIds.contains(Integer.parseInt(arr.get(0)))){
+                editedRows.add(arr);
             }
         }
 
         return editedRows;
     }
 
-    public ArrayList<ArrayList<String>> getDeletedRows() {
-        return deletedRows;
+    public ArrayList<Integer> getDeletedRows() {
+        return (ArrayList<Integer>) deletedIds.stream().toList();
     }
 
 
@@ -130,24 +120,22 @@ public class TableView extends JPanel {
             if (e.getType() == javax.swing.event.TableModelEvent.UPDATE) {
                 int row = e.getFirstRow();
                 int column = e.getColumn();
-                if (row >= 0 && row < original.size() && column > 0) { // Skip updates for the first column
-                    ArrayList<String> dataRow = original.get(row);
-                    if (column < dataRow.size()) {
-                        String newValue = (String) tableModel.getValueAt(row, column);
-                        dataRow.set(column, newValue);
 
-                        if (!filteredIndices.isEmpty() && row < filteredIndices.size()) {
-                            int originalIndex = filteredIndices.get(row);
-                            if (originalIndex >= 0 && originalIndex < original.size()) {
-                                ArrayList<String> originalRow = original.get(originalIndex);
-                                originalRow.set(column, newValue);
-                            }
-                        }
+                if (row >= 0 && column > 0 && row < filteredIndices.size()) {
+                    int originalIndex = filteredIndices.get(row);
+
+                    String newValue = (String) tableModel.getValueAt(row, column);
+                    ArrayList<String> originalRow = original.get(originalIndex);
+
+                    if (column < originalRow.size()) {
+                        originalRow.set(column, newValue);
+                        editedIds.add(Integer.parseInt(originalRow.get(0))); // Track edited IDs
                     }
-                    handleSearchTextChange();
                 }
             }
         });
+
+
 
         table = new CustomJTable(tableModel);
         setupButtonRenderersAndEditors();
@@ -182,8 +170,17 @@ public class TableView extends JPanel {
         }
     }
 
-    public void refreshTable(ArrayList<ArrayList<String>> newData) {
-        this.data = newData;
+    public void refreshTable(ArrayList<?> objects) {
+        data.clear();
+        for (Object object : objects) {
+            String[] arr = object.toString().split(",");
+            ArrayList<String> row = new ArrayList<>();
+            for (String s : arr) {
+                row.add(s);
+            }
+            data.add(row);
+        }
+        original = new ArrayList<>(data);
         createTable();
     }
 
@@ -254,26 +251,27 @@ public class TableView extends JPanel {
             if (row >= 0 && row < filteredIndices.size()) {
                 int originalIndex = filteredIndices.get(row);
 
-                // Add the deleted row to the deletedRows list
-                if (originalIndex >= 0 && originalIndex < original.size()) {
-                    deletedRows.add(original.get(originalIndex));
-                    original.remove(originalIndex);
+                // Mark the row as deleted by adding its ID to deletedIds
+                deletedIds.add(Integer.parseInt(original.get(originalIndex).get(0)));
 
-                    // Update the filteredIndices list
-                    filteredIndices.remove(row);
+                // Remove the row from the original data
+                original.remove(originalIndex);
 
-                    // Rebuild the filteredIndices to account for index shifts
-                    for (int i = 0; i < filteredIndices.size(); i++) {
-                        if (filteredIndices.get(i) > originalIndex) {
-                            filteredIndices.set(i, filteredIndices.get(i) - 1);
-                        }
+                // Remove the row's mapping from filteredIndices
+                filteredIndices.remove(row);
+
+                // Rebuild filteredIndices to reflect shifts in original list
+                for (int i = 0; i < filteredIndices.size(); i++) {
+                    if (filteredIndices.get(i) > originalIndex) {
+                        filteredIndices.set(i, filteredIndices.get(i) - 1);
                     }
-
-                    // Refresh the filtered data
-                    handleSearchTextChange();
                 }
+
+                // Refresh the table display
+                handleSearchTextChange();
             }
         }
+
     }
 
 

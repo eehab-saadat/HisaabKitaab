@@ -28,13 +28,13 @@ public class SuperAdminDashboard extends MainFrame{
 
         ArrayList<String> employeeColumns = new ArrayList<>(Arrays.asList("Employee ID", "Branch ID", "Name", "Address", "Phone", "Username", "Password", "Email", "Salary", "Type"));
 
-        ModelsView branchManagersView = new ModelsView("Branch Managers", branchManagers, employeeColumns, true, false);
-        ModelsView cashiersView = new ModelsView("Cashiers", cashiers, employeeColumns, true, false);
-        ModelsView dataLoggersView = new ModelsView("Data Loggers", dataLoggers, employeeColumns, true, false);
+        ModelsView branchManagersView = new ModelsView("Branch Managers", 'B', employeeColumns, true, false);
+        ModelsView cashiersView = new ModelsView("Cashiers", 'C', employeeColumns, true, false);
+        ModelsView dataLoggersView = new ModelsView("Data Loggers", 'D', employeeColumns, true, false);
 
-        mainPanel.addSideMenuOption("Branch Managers", branchManagersView);
-        mainPanel.addSideMenuOption("Cashiers", cashiersView);
-        mainPanel.addSideMenuOption("Data Logger", dataLoggersView);
+        mainPanel.addSideMenuOption("Branch Managers", branchManagersView, branchManagersView::refreshTable);
+        mainPanel.addSideMenuOption("Cashiers", cashiersView, cashiersView::refreshTable);
+        mainPanel.addSideMenuOption("Data Logger", dataLoggersView, dataLoggersView::refreshTable);
 
         mainPanel.setFirstPanel();
 

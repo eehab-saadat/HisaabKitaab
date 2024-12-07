@@ -33,4 +33,8 @@ public class BranchManagerDashboard extends MainFrame {
 
         mainPanel.setFirstPanel();
     }
+
+    public static void main(String[] args) {
+        new BranchManagerDashboard();
+    }
 }
