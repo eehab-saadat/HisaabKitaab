@@ -1,6 +1,7 @@
 package Views;
 
 import Common.Constants;
+import Services.ProductManager;
 import Views.components.*;
 
 import javax.swing.*;
@@ -13,8 +14,9 @@ public class CashierDashboard extends MainFrame {
 
     public CashierDashboard() {
         MainPanel cash_main_panel = new MainPanel();
-        cash_main_panel.addSideMenuOption("Dashobard", new CashierDashboardPanel());
+        cash_main_panel.addSideMenuOption("HISAAB KITAAB - Dashboard", new CashierDashboardPanel());
         this.setPanel(cash_main_panel);
+        cash_main_panel.setFirstPanel();
 
     }
 
@@ -48,9 +50,13 @@ class CashierDashboardPanel extends JPanel {
     String[] table_headers = new String[]{"ID", "Name", "Category", "Quantity", "Unit Price", "Total", "Remove"};
     Object[][] table_data = new Object[][]{};
     Font font = new Font("Arial", Font.PLAIN, 18);
+    String[] all_categories;
+    float total_session_sales;
 
     // Constructor
     public CashierDashboardPanel() {
+        all_categories = ProductManager.getAllCategories();
+        total_session_sales = 0;//should be incremented on every checkout
         this.init();
         this.setVisible(true);
     }
@@ -58,12 +64,11 @@ class CashierDashboardPanel extends JPanel {
     private void init() {
         setLayout(new BorderLayout());
         split_pane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
-        split_pane.setDividerLocation(0.9);
+        split_pane.setDividerLocation(0.8);
         split_pane.setEnabled(false);
 
         pnl_left = new JPanel(new BorderLayout());
-        pnl_right = new JPanel(new GridBagLayout());
-        pnl_right.setBackground(Color.LIGHT_GRAY);
+        pnl_right = new JPanel();
 
         setupLeftPanel();
         setupRightPanel();
@@ -81,8 +86,8 @@ class CashierDashboardPanel extends JPanel {
     }
 
     private void setupLeftPanel() {
-        pnl_left_top = new JPanel(new GridLayout(2, 6, 15, 10));
-        pnl_left_bottom = new JPanel(new BorderLayout());
+        pnl_left_top = new JPanel(new GridLayout(2, 6, 10, 15));
+        pnl_left_bottom = new JPanel(new BorderLayout(0,10));
         pnl_buttons_lower = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
 
         // Initialize search fields and labels in top left panel
@@ -101,13 +106,15 @@ class CashierDashboardPanel extends JPanel {
         cb_search_by_id = new AutoCompleteComboBox<>(new String[]{"101", "102", "103"});
         cb_search_by_id.setPreferredSize(new Dimension(300, 40));
         cb_search_by_name = new AutoCompleteComboBox<>(new String[]{"Apple", "Banana", "Carrot"});
-        cb_search_by_category = new RoundedComboBox<>(new String[]{"Fruits", "Vegetables", "Dairy"});
-        cb_search_by_category.setOpaque(true);
+        cb_search_by_category = new RoundedComboBox<>(all_categories);
         spn_quantity = new RoundedSpinner();
         unit_price = new RoundedTextField(200, 20);
         unit_price.setBackground(Constants.backgroundColor);
+        unit_price.setEnabled(false);
 
         btn_add_item = new RoundedButton("Add Item");
+        btn_add_item.setBackground(Constants.textColor);
+        btn_add_item.setVisible(true);
 
         pnl_left_top.add(lbl_id);
         pnl_left_top.add(cb_search_by_id);
@@ -122,74 +129,74 @@ class CashierDashboardPanel extends JPanel {
         pnl_left_top.add(new JLabel()); // Placeholder
         pnl_left_top.add(btn_add_item);
 
-        pnl_left_top.setBorder(BorderFactory.createEmptyBorder(5, 0, 0, 40));
+        pnl_left_top.setBorder(BorderFactory.createEmptyBorder(15, 0, 0, 40));
 
         // Initialize table
         tbl_items_added = new CustomJTable(table_data, table_headers);
         scroll_pane = new CustomJScrollPane(tbl_items_added);
         lbl_items_added = new JLabel("Items Added:");
+        lbl_items_added.setFont(new Font("Arial", Font.BOLD, 22));
         pnl_left_bottom.add(lbl_items_added, BorderLayout.NORTH);
         pnl_left_bottom.add(scroll_pane, BorderLayout.CENTER);
-
-        // Add checkout and clear buttons
-        btn_clear_all = new RoundedButton("Clear All");
-        btn_clear_all.setBackground(Color.RED);
-        btn_checkout = new RoundedButton("Checkout");
-        btn_checkout.setBackground(Color.GREEN);
-
-        pnl_buttons_lower.add(btn_clear_all);
-        pnl_buttons_lower.add(btn_checkout);
-        pnl_left_bottom.add(pnl_buttons_lower, BorderLayout.SOUTH);
+        pnl_left_bottom.setBorder(BorderFactory.createEmptyBorder(30, 40, 0, 40));
 
         pnl_left.add(pnl_left_top, BorderLayout.NORTH);
         pnl_left.add(pnl_left_bottom, BorderLayout.CENTER);
-
-        // Add listeners
-        btn_add_item.addActionListener(this::onAddItem);
-        btn_clear_all.addActionListener(e -> clearTable());
-        btn_checkout.addActionListener(this::onCheckout);
     }
 
     private void setupRightPanel() {
-        GridBagConstraints gbc = new GridBagConstraints();
 
-        // Added padding to elements on the right panel
-        gbc.insets = new Insets(20, 20, 20, 20); // Top, Left, Bottom, Right
+        pnl_right.setLayout(new FlowLayout());
+        pnl_right.setBorder(BorderFactory.createEmptyBorder(0,0,10, 3));
+        pnl_right.setBackground(Constants.backgroundColor);
 
-        lbl_bill_summary_heading = new JLabel("Bill Summary", JLabel.LEFT);
-        lbl_bill_summary_heading.setFont(new Font("Arial", Font.BOLD, 20));
+        lbl_bill_summary_heading = new JLabel("Bill Summary:", JLabel.LEFT);
+        lbl_bill_summary_heading.setFont(new Font("Arial", Font.BOLD, 22));
+        lbl_bill_summary_heading.setForeground(Constants.textColor);
+        lbl_bill_summary_heading.setHorizontalTextPosition(JLabel.LEFT);
 
         lbl_subtotal_heading = new JLabel("Subtotal:");
         lbl_tax_heading = new JLabel("Tax:");
         lbl_total_heading = new JLabel("Total:");
+        lbl_subtotal_heading.setFont(font);
+        lbl_tax_heading.setFont(font);
+        lbl_total_heading.setFont(font);
+        lbl_subtotal_heading.setForeground(Constants.textColor);
+        lbl_tax_heading.setForeground(Constants.textColor);
+        lbl_total_heading.setForeground(Constants.textColor);
 
-        lbl_subtotal = new JLabel("0.00");
-        lbl_tax = new JLabel("0.00");
-        lbl_total = new JLabel("0.00");
+        lbl_subtotal = new JLabel(" 0.00/-");
+        lbl_tax = new JLabel("+0.00/-");
+        lbl_total = new JLabel(" 0.00/-");
+        lbl_subtotal.setFont(font);
+        lbl_tax.setFont(font);
+        lbl_total.setFont(font);
+        lbl_subtotal.setForeground(Constants.textColor);
+        lbl_tax.setForeground(Color.red);
+        lbl_total.setForeground(Constants.textColor);
 
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.gridwidth = 2;
-        pnl_right.add(lbl_bill_summary_heading, gbc);
+        JPanel pnl_right_bill_info = new JPanel(new GridLayout(3, 2, 25, 5));
+        pnl_right_bill_info.setBackground(Constants.backgroundColor);
+        pnl_right_bill_info.add(lbl_subtotal_heading);
+        pnl_right_bill_info.add(lbl_subtotal);
+        pnl_right_bill_info.add(lbl_tax_heading);
+        pnl_right_bill_info.add(lbl_tax);
+        pnl_right_bill_info.add(lbl_total_heading);
+        pnl_right_bill_info.add(lbl_total);
 
-        gbc.gridwidth = 1;
-        gbc.gridy = 1;
-        gbc.gridx = 0;
-        pnl_right.add(lbl_subtotal_heading, gbc);
-        gbc.gridx = 1;
-        pnl_right.add(lbl_subtotal, gbc);
 
-        gbc.gridx = 0;
-        gbc.gridy = 2;
-        pnl_right.add(lbl_tax_heading, gbc);
-        gbc.gridx = 1;
-        pnl_right.add(lbl_tax, gbc);
+        pnl_right.add(lbl_bill_summary_heading);
+        pnl_right.add(Box.createRigidArea(new Dimension(0, 60)));
+        pnl_right.add(pnl_right_bill_info);
 
-        gbc.gridx = 0;
-        gbc.gridy = 3;
-        pnl_right.add(lbl_total_heading, gbc);
-        gbc.gridx = 1;
-        pnl_right.add(lbl_total, gbc);
+        // TODO: add the chekout and clear all buttons here if not appearing on the south panle in left pane
+//        pnl_left_bottom.add(pnl_buttons_lower, BorderLayout.SOUTH);
+//        // TODO: Add listeners on left anel items
+//        btn_add_item.addActionListener(this::onAddItem);
+//        btn_clear_all.addActionListener(e -> clearTable());
+//        btn_checkout.addActionListener(this::onCheckout);
+
+
     }
 
     private void onAddItem(ActionEvent e) {
@@ -225,12 +232,12 @@ class CashierDashboardPanel extends JPanel {
             subtotal += (double) tbl_items_added.getValueAt(i, 5);
         }
 
-        double tax = subtotal * 0.1; // Example tax rate of 10%
+        double tax = subtotal * Constants.tax_rate; // Example tax rate of 10%
         double total = subtotal + tax;
 
-        lbl_subtotal.setText(String.format("%.2f", subtotal));
-        lbl_tax.setText(String.format("%.2f", tax));
-        lbl_total.setText(String.format("%.2f", total));
+        lbl_subtotal.setText(String.format(" %.2f/-", subtotal));
+        lbl_tax.setText(String.format("+%.2f/-", tax));
+        lbl_total.setText(String.format(" %.2f/-", total));
     }
 
 }

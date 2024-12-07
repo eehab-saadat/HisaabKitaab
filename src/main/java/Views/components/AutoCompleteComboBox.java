@@ -35,7 +35,7 @@ public class AutoCompleteComboBox<E> extends JComboBox<E> {
         setEditable(true);
         setUI(new RoundedComboBox.RoundedComboBoxUI());
         //setBackground(Constants.fadedColor);
-        setForeground(Constants.backgroundColor);
+        //setForeground(Constants.backgroundColor);
         setFont(new Font("Arial", Font.PLAIN, 16));
         setPreferredSize(new Dimension(200, 40));
         setMaximumSize(new Dimension(200, 40));

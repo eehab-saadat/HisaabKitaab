@@ -26,6 +26,7 @@ public class Constants {
     };
 
     public static boolean isDarkMode = true;
+    public static double tax_rate = 1.6;
 
     public static String getPath(String path){
 

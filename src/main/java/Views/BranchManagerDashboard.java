@@ -20,8 +20,8 @@ public class BranchManagerDashboard extends MainFrame {
         MainPanel mainPanel = new MainPanel();
         setPanel(mainPanel);
 
-        ArrayList<Employee> cashiers = employeeManager.getEmployees('C');
-        ArrayList<Employee> dataLoggers = employeeManager.getEmployees('D');
+        ArrayList<Employee> cashiers = EmployeeManager.getEmployees('C');
+        ArrayList<Employee> dataLoggers = EmployeeManager.getEmployees('D');
 
         ArrayList<String> employeeColumns = new ArrayList<>(Arrays.asList("Employee ID", "Branch ID", "Name", "Address", "Phone", "Username", "Password", "Email", "Salary", "Type"));
 

@@ -17,7 +17,7 @@ public class RoundedComboBox<E> extends JComboBox<E> {
         setPreferredSize(new Dimension(200, 40));
         setMaximumSize(new Dimension(200, 40));
         setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
-        setOpaque(false);
+        //setOpaque(false);
     }
 
     public RoundedComboBox(E[] items) {
@@ -29,7 +29,7 @@ public class RoundedComboBox<E> extends JComboBox<E> {
         setPreferredSize(new Dimension(200, 40));
         setMaximumSize(new Dimension(200, 40));
         setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
-        setOpaque(false);
+        //setOpaque(false);
     }
 
     public static class RoundedComboBoxUI extends BasicComboBoxUI {
@@ -48,7 +48,7 @@ public class RoundedComboBox<E> extends JComboBox<E> {
         public void paintCurrentValueBackground(Graphics g, Rectangle bounds, boolean hasFocus) {
             Graphics2D g2 = (Graphics2D) g;
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(Constants.fadedColor); // Highlight background color for the selected item
+            g2.setColor(Constants.backgroundColor); // Highlight background color for the selected item
             g2.fillRoundRect(bounds.x, bounds.y, bounds.width, bounds.height, 20, 20);
         }
 

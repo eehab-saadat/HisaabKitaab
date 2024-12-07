@@ -68,4 +68,21 @@ public class ProductManager {
             System.out.println(product.getName());
         }
     }
+
+    public static String[] getAllCategories() {
+//        String query = "SELECT name FROM ProductCategory";
+//        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+//            assert ps != null;
+//            ResultSet rs = ps.executeQuery();
+//            ArrayList<String> categories = new ArrayList<>();
+//            while (rs.next()) {
+//                categories.add(rs.getString("name"));
+//            }
+//            return categories.toArray(new String[0]);
+//        } catch (SQLException e) {
+//            return null;
+//        }
+
+        return new String[]{"Electronics", "Clothing", "Groceries", "Stationery"};
+    }
 }
