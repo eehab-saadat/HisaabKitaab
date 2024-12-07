@@ -1,0 +1,36 @@
+package Views;
+
+import Models.Employee;
+import Services.EmployeeManager;
+import Views.components.MainFrame;
+import Views.components.MainPanel;
+import Views.components.ModelsView;
+import Views.components.RoundedTextField;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+
+public class BranchManagerDashboard extends MainFrame {
+
+    EmployeeManager employeeManager;
+
+    public BranchManagerDashboard(){
+        employeeManager = new EmployeeManager();
+
+        MainPanel mainPanel = new MainPanel();
+        setPanel(mainPanel);
+
+        ArrayList<Employee> cashiers = employeeManager.getEmployees('C');
+        ArrayList<Employee> dataLoggers = employeeManager.getEmployees('D');
+
+        ArrayList<String> employeeColumns = new ArrayList<>(Arrays.asList("Employee ID", "Branch ID", "Name", "Address", "Phone", "Username", "Password", "Email", "Salary", "Type"));
+
+        ModelsView cashiersView = new ModelsView("Cashiers", cashiers, employeeColumns, true, false);
+        ModelsView dataLoggersView = new ModelsView("Data Loggers", dataLoggers, employeeColumns, true, false);
+
+        mainPanel.addSideMenuOption("Cashiers", cashiersView);
+        mainPanel.addSideMenuOption("Data Logger", dataLoggersView);
+
+        mainPanel.setFirstPanel();
+    }
+}

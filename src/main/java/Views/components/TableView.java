@@ -7,8 +7,6 @@ import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableCellRenderer;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Objects;
@@ -16,7 +14,7 @@ import java.util.Objects;
 public class TableView extends JPanel {
 
     JPanel lastLinePanel;
-    static CustomJTable table;
+    CustomJTable table;
     DefaultTableModel tableModel;
     JButton back, add;
     RoundedTextField searchBar;
@@ -26,9 +24,15 @@ public class TableView extends JPanel {
     ArrayList<ArrayList<String>> original;
     String[] columnNames;
 
+    boolean isFirstColumnEditable = false;
+    boolean isSearchable = false;
+
     private ArrayList<Integer> filteredIndices = new ArrayList<>();
 
-    public TableView(ArrayList<?> objects, String[] columnNames, boolean isSearchable) {
+    ArrayList<ArrayList<String>> editedRows = new ArrayList<>();
+    ArrayList<ArrayList<String>> deletedRows = new ArrayList<>();
+
+    public TableView(ArrayList<?> objects, ArrayList<String> columnNamesList, boolean isSearchable, boolean isFirstColumnEditable) {
         data = new ArrayList<>();
         for (Object object : objects) {
             String[] arr = object.toString().split(",");
@@ -38,23 +42,17 @@ public class TableView extends JPanel {
             }
             data.add(row);
         }
+        columnNames = new String[columnNamesList.size()];
+        columnNames = columnNamesList.toArray(columnNames);
         setBackground(Constants.backgroundColor);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        setBorder(BorderFactory.createEmptyBorder(50, 50, 50, 50));
+        setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
 
         this.data = data;
         original = new ArrayList<>(data);
         this.columnNames = columnNames;
-
-        back = new JButton("Back");
-        back.setMaximumSize(new Dimension(200, 35));
-        back.setPreferredSize(new Dimension(200, 35));
-        back.addActionListener(e -> System.out.println("Back button clicked!"));
-
-        add = new JButton("Add");
-        add.setMaximumSize(new Dimension(200, 35));
-        add.setPreferredSize(new Dimension(200, 35));
-        add.addActionListener(e -> System.out.println("Add button clicked!"));
+        this.isFirstColumnEditable = isFirstColumnEditable;
+        this.isSearchable = isSearchable;
 
         searchBar = new RoundedTextField();
         searchBar.getDocument().addDocumentListener(new DocumentListener() {
@@ -75,33 +73,64 @@ public class TableView extends JPanel {
         });
 
         createTable();
+        System.out.println("jj"+original);
     }
 
-    public static ArrayList<ArrayList<String>> getTableData() {
-        ArrayList<ArrayList<String>> tableData = new ArrayList<>();
-        for (int row = 0; row < table.getRowCount(); row++) {
-            ArrayList<String> rowData = new ArrayList<>();
-            for (int col = 0; col < table.getColumnCount(); col++) {
-                rowData.add(String.valueOf(table.getValueAt(row, col)));
+    public ArrayList<ArrayList<String>> getEditedRows() {
+        editedRows = new ArrayList<>();
+
+        // Compare each row in 'original' with the current 'data' to identify changes
+        for (int i = 0; i < original.size(); i++) {
+            ArrayList<String> originalRow = original.get(i);
+            ArrayList<String> currentRow = data.get(i);
+
+            System.out.println("ll");
+            System.out.println(originalRow);
+            System.out.println(currentRow);
+
+            if (!originalRow.equals(currentRow)) {
+                editedRows.add(new ArrayList<>(currentRow)); // Add the updated row
             }
-            tableData.add(rowData);
         }
-        return tableData;
+
+        return editedRows;
     }
+
+    public ArrayList<ArrayList<String>> getDeletedRows() {
+        return deletedRows;
+    }
+
 
     private void createTable() {
         data.sort(Comparator.comparing(a -> a.get(0)));
 
+        // Initialize filteredIndices to map directly to the original dataset
+        filteredIndices.clear();
+        for (int i = 0; i < original.size(); i++) {
+            filteredIndices.add(i);
+        }
+
+        // Override the DefaultTableModel to make the first column uneditable
         tableModel = new DefaultTableModel(
                 data.stream().map(u -> u.toArray(new String[0])).toArray(String[][]::new),
                 columnNames
-        );
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                if(isFirstColumnEditable){
+                    return true;
+                }
+                else{
+                    return column != 0;
+                }
+            }
+        };
 
         tableModel.addTableModelListener(e -> {
             if (e.getType() == javax.swing.event.TableModelEvent.UPDATE) {
                 int row = e.getFirstRow();
                 int column = e.getColumn();
-                if (row >= 0 && row < original.size() && column >= 0) {
+                if (row >= 0 && row < original.size() && column > 0) { // Skip updates for the first column
                     ArrayList<String> dataRow = original.get(row);
                     if (column < dataRow.size()) {
                         String newValue = (String) tableModel.getValueAt(row, column);
@@ -115,8 +144,8 @@ public class TableView extends JPanel {
                             }
                         }
                     }
+                    handleSearchTextChange();
                 }
-                handleSearchTextChange();
             }
         });
 
@@ -133,17 +162,24 @@ public class TableView extends JPanel {
         searchBarPanel.setBackground(Constants.backgroundColor);
 
         removeAll();
-        add(searchBarPanel);
-        add(Box.createRigidArea(new Dimension(0, 20)));
+        if (isSearchable){
+            add(searchBarPanel);
+            add(Box.createRigidArea(new Dimension(0, 20)));
+        }
         add(scrollPane);
 
         revalidate();
         repaint();
     }
 
+
     private void setupButtonRenderersAndEditors() {
-        table.getColumn("Delete").setCellRenderer(new ButtonRenderer("Delete"));
-        table.getColumn("Delete").setCellEditor(new ButtonEditor(new JCheckBox(), table, "Delete"));
+        try {
+            table.getColumn("").setCellRenderer(new ButtonRenderer("Delete"));
+            table.getColumn("").setCellEditor(new ButtonEditor(new JCheckBox(), table, "Delete"));
+        } catch(Exception e){
+
+        }
     }
 
     public void refreshTable(ArrayList<ArrayList<String>> newData) {
@@ -183,55 +219,62 @@ public class TableView extends JPanel {
 
     class ButtonEditor extends DefaultCellEditor {
         private final JButton button;
-        private boolean isPushed;
+        private int clickedRow = -1; // To track the clicked row
 
         public ButtonEditor(JCheckBox checkBox, JTable table, String label) {
             super(checkBox);
             button = new JButton(label);
             button.setOpaque(true);
-            button.addActionListener(e -> fireEditingStopped());
-        }
-
-        @Override
-        public Object getCellEditorValue() {
-            if (isPushed) {
-                int row = table.getEditingRow();
-                if (row >= 0 && row < filteredIndices.size()) {
-                    int originalIndex = filteredIndices.get(row);
-
-                    // Remove the data from both the original and filtered data sets
-                    if (originalIndex >= 0 && originalIndex < original.size()) {
-                        original.remove(originalIndex);
-
-                        // Update the filteredIndices list
-                        filteredIndices.remove(row);
-
-                        // Rebuild the filteredIndices to account for index shifts
-                        for (int i = 0; i < filteredIndices.size(); i++) {
-                            if (filteredIndices.get(i) > originalIndex) {
-                                filteredIndices.set(i, filteredIndices.get(i) - 1);
-                            }
-                        }
-
-                        // Refresh the filtered data
-                        handleSearchTextChange();
-                    }
+            button.addActionListener(e -> {
+                if (clickedRow >= 0 && clickedRow < filteredIndices.size()) {
+                    handleDeleteAction(table, clickedRow);
                 }
-            }
-            return button.getText();
-        }
-
-
-        @Override
-        public boolean stopCellEditing() {
-            isPushed = false;
-            return super.stopCellEditing();
+                fireEditingStopped(); // End editing after handling the delete action
+            });
         }
 
         @Override
         public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
-            isPushed = true;
+            clickedRow = row; // Capture the clicked row here
             return button;
         }
+
+        @Override
+        public Object getCellEditorValue() {
+            return button.getText();
+        }
+
+        @Override
+        public boolean stopCellEditing() {
+            clickedRow = -1; // Reset clickedRow when editing stops
+            return super.stopCellEditing();
+        }
+
+        private void handleDeleteAction(JTable table, int row) {
+            if (row >= 0 && row < filteredIndices.size()) {
+                int originalIndex = filteredIndices.get(row);
+
+                // Add the deleted row to the deletedRows list
+                if (originalIndex >= 0 && originalIndex < original.size()) {
+                    deletedRows.add(original.get(originalIndex));
+                    original.remove(originalIndex);
+
+                    // Update the filteredIndices list
+                    filteredIndices.remove(row);
+
+                    // Rebuild the filteredIndices to account for index shifts
+                    for (int i = 0; i < filteredIndices.size(); i++) {
+                        if (filteredIndices.get(i) > originalIndex) {
+                            filteredIndices.set(i, filteredIndices.get(i) - 1);
+                        }
+                    }
+
+                    // Refresh the filtered data
+                    handleSearchTextChange();
+                }
+            }
+        }
     }
+
+
 }

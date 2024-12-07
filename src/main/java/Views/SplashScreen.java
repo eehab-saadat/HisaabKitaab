@@ -1,4 +1,4 @@
-package Views.components;
+package Views;
 
 import Common.Constants;
 
@@ -61,6 +61,7 @@ public class SplashScreen extends JFrame {
         }
 
         dispose();
+        new LoginPage();
     }
 
     public static void main(String[] args) {

@@ -5,6 +5,8 @@ import Common.Constants;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
@@ -13,17 +15,28 @@ import java.awt.image.ConvolveOp;
 import java.awt.image.Kernel;
 import java.io.File;
 import java.io.IOException;
+import java.util.Objects;
 
 public class MainPanel extends JPanel {
 
     int maxWidth = Toolkit.getDefaultToolkit().getScreenSize().width;
     int maxHeight = Toolkit.getDefaultToolkit().getScreenSize().height;
 
-    JPanel headerPanel, logoPanel, hamburgerPanel, sidePanel, rightPanel, contentPanel;
+    JPanel headerPanel, logoPanel, hamburgerPanel, sidePanel, rightPanel, overlayPanel, insideContentPanel, insideInsideContentPanel, contentTitlePanel;
     CircularProfilePicture profilePicture;
-    BufferedImage logo, hamburger, cross, wifiOn, wifiOff;
-    JLabel crossLabel, hamburgerLabel, wifiLabel;
+    ImageIcon logo, hamburger, cross, wifiOn, wifiOff;
+    JLabel crossLabel, hamburgerLabel, wifiLabel, contentTitleLabel;
+    JLayeredPane contentPanel;
     boolean isSidePanelVisible = false;
+    boolean isFirst = true;
+
+    JPanel currentPanel = null;
+    JPanel highlightedPanel = null;
+    JLabel highlightedLabel = null;
+    JPanel firstPanel = null;
+    JPanel firstOptionPanel = null;
+    JLabel firstOptionLabel = null;
+    String firstPanelText = null;
 
     public MainPanel() {
         super(null);
@@ -54,61 +67,42 @@ public class MainPanel extends JPanel {
 
         ////// Wifi Logo
 
-        try{
-            wifiOn = ImageIO.read(new File("src/main/resources/images/wifi-on-"+(Constants.isDarkMode?"dark":"light")+".png"));
-            wifiOff = ImageIO.read(new File("src/main/resources/images/wifi-off-"+(Constants.isDarkMode?"dark":"light")+".png"));
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        wifiOn = ImageResizer.resizeImage(wifiOn, 40, 30);
-        wifiOff = ImageResizer.resizeImage(wifiOff, 40, 30);
+        wifiOn = new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/wifi-on.png")))).getImage().getScaledInstance(40, 40, Image.SCALE_SMOOTH));;
+        wifiOff = new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/wifi-off.png")))).getImage().getScaledInstance(40, 40, Image.SCALE_SMOOTH));
 
-        wifiLabel = new JLabel(new ImageIcon(wifiOn));
+        wifiLabel = new JLabel(wifiOn);
 
         rightPanel.add(wifiLabel, BorderLayout.WEST);
         rightPanel.add(profilePicture, BorderLayout.EAST);
 
         //// Logo
 
-        try {
-            logo = ImageIO.read(new File("src/main/resources/images/logo-"+(Constants.isDarkMode?"dark":"light")+".png"));
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        logo = ImageResizer.resizeImage(logo, 60, 60);
+        logo = new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/logo.png")))).getImage().getScaledInstance(60, 60, Image.SCALE_SMOOTH));
 
         logoPanel = new JPanel();
         logoPanel.setBackground(Constants.backgroundColor);
         logoPanel.setPreferredSize(new Dimension(60, 60));
-        logoPanel.add(new JLabel(new ImageIcon(logo)));
+        logoPanel.add(new JLabel(logo));
 
         //// Hamburger/Cross Menu
 
-        try {
-            hamburger = ImageIO.read(new File("src/main/resources/images/hamburger-"+(Constants.isDarkMode?"dark":"light")+".png"));
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        hamburger = ImageResizer.resizeImage(hamburger, 35, 30);
+        hamburger =new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/hamburger.png")))).getImage().getScaledInstance(35, 30, Image.SCALE_SMOOTH));
 
-        try {
-            cross = ImageIO.read(new File("src/main/resources/images/cross-"+(Constants.isDarkMode?"dark":"light")+".png"));
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        cross = ImageResizer.resizeImage(cross, 35, 35);
-        crossLabel = new JLabel(new ImageIcon(cross));
+        cross = new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/cross.png")))).getImage().getScaledInstance(35, 35, Image.SCALE_SMOOTH));
+
+        crossLabel = new JLabel(cross);
 
         hamburgerPanel = new JPanel(new BorderLayout());
         hamburgerPanel.setBackground(Constants.backgroundColor);
         hamburgerPanel.setPreferredSize(new Dimension(110, 60));
-        hamburgerLabel = new JLabel(new ImageIcon(hamburger));
+        hamburgerLabel = new JLabel(hamburger);
         hamburgerPanel.add(hamburgerLabel, BorderLayout.WEST);
 
         hamburgerLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 toggleSidePanel();
+                overlayPanel.setVisible(true);
             }
         });
 
@@ -116,6 +110,7 @@ public class MainPanel extends JPanel {
             @Override
             public void mouseClicked(MouseEvent e) {
                 toggleSidePanel();
+                overlayPanel.setVisible(false);
             }
         });
 
@@ -125,7 +120,7 @@ public class MainPanel extends JPanel {
         sidePanel.setLayout(new BoxLayout(sidePanel, BoxLayout.Y_AXIS));
         sidePanel.setAlignmentY(Component.TOP_ALIGNMENT);
         sidePanel.setBackground(Constants.backgroundColor);
-        sidePanel.setBounds(-200, 60, 200, maxHeight-60); // Initially hidden (off-screen)
+        sidePanel.setBounds(-200, 60, 200, maxHeight - 60); // Initially hidden (off-screen)
         sidePanel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 0, 2, Constants.textColor), // Right border
                 BorderFactory.createEmptyBorder(0, 0, 0, 0) // Padding
@@ -135,9 +130,75 @@ public class MainPanel extends JPanel {
         headerPanel.add(rightPanel, BorderLayout.EAST);
         headerPanel.add(hamburgerPanel, BorderLayout.WEST);
 
-        contentPanel = new JPanel(new BorderLayout());
-        contentPanel.setBounds(0, 60, maxWidth, maxHeight-60);
+        // Replace contentPanel with JLayeredPane
+        contentPanel = new JLayeredPane();
+        contentPanel.setBounds(0, 60, maxWidth, maxHeight - 60);
         contentPanel.setBackground(Constants.backgroundColor);
+        contentPanel.setLayout(null); // Absolute layout for JLayeredPane
+
+        contentTitleLabel = new JLabel("");
+        contentTitleLabel.setFont(new Font("Arial", Font.BOLD, 30));
+        contentTitleLabel.setForeground(Constants.textColor);
+        contentTitleLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
+        contentTitleLabel.setPreferredSize(new Dimension(maxWidth, 60));
+        contentTitleLabel.setMaximumSize(contentTitleLabel.getPreferredSize());
+        contentTitleLabel.setHorizontalAlignment(SwingConstants.CENTER);
+
+        contentTitlePanel = new JPanel();
+        contentTitlePanel.setLayout(new BorderLayout());
+        contentTitlePanel.add(contentTitleLabel, BorderLayout.CENTER);
+        contentTitlePanel.setBackground(Constants.backgroundColor);
+        contentTitlePanel.setMaximumSize(contentTitlePanel.getPreferredSize());
+
+        insideInsideContentPanel = new JPanel();
+        insideInsideContentPanel.setLayout(new BorderLayout());
+        insideInsideContentPanel.setBackground(Constants.backgroundColor);
+
+// Base layer for main content
+        insideContentPanel = new JPanel();
+        insideContentPanel.setLayout(new BoxLayout(insideContentPanel, BoxLayout.Y_AXIS));
+        insideContentPanel.setBounds(0, 0, maxWidth, maxHeight - 60);
+        insideContentPanel.setBackground(Constants.backgroundColor);
+
+        insideContentPanel.add(contentTitlePanel);
+        insideContentPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        insideContentPanel.add(insideInsideContentPanel);
+
+// Add insideContentPanel to contentPanel at the default layer
+        contentPanel.add(insideContentPanel, JLayeredPane.DEFAULT_LAYER);
+
+// Overlay Panel
+        overlayPanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                g.setColor(new Color(0, 0, 0, 100)); // Semi-transparent black
+                g.fillRect(0, 0, getWidth(), getHeight());
+            }
+        };
+        overlayPanel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                toggleSidePanel();
+                overlayPanel.setVisible(false);
+            }
+        });
+        overlayPanel.setBounds(0, 0, maxWidth, maxHeight - 60);
+        overlayPanel.setOpaque(false);
+        overlayPanel.setVisible(false);
+
+// Add overlayPanel to contentPanel at the popup layer
+        contentPanel.add(overlayPanel, JLayeredPane.POPUP_LAYER);
+
+// Handle resizing
+        contentPanel.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                insideContentPanel.setBounds(0, 0, contentPanel.getWidth(), contentPanel.getHeight());
+                overlayPanel.setBounds(0, 0, contentPanel.getWidth(), contentPanel.getHeight());
+            }
+        });
+
 
         add(headerPanel);
         add(sidePanel);
@@ -162,21 +223,70 @@ public class MainPanel extends JPanel {
         temp.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                setContent(panel);
-                System.out.println("ooo");
+                if (currentPanel == panel) {
+                    System.out.println("Already selected");
+                    return;
+                }
+                currentPanel = panel;
+                highlightOption(temp, tempLabel);
+                setContentAction(text, panel);
             }
         });
+
+        if(isFirst){
+            firstPanel = panel;
+            firstOptionPanel = temp;
+            firstOptionLabel = tempLabel;
+            firstPanelText = text;
+            isFirst = false;
+        }
+
 
         sidePanel.add(temp);
         sidePanel.repaint();
         sidePanel.revalidate();
     }
 
-    public void setContent(JPanel panel) {
-        contentPanel.add(panel, BorderLayout.CENTER);
+    private void highlightOption(JPanel panel, JLabel label) {
+        if (highlightedPanel != null) {
+            highlightedPanel.setBackground(Constants.backgroundColor);
+            highlightedLabel.setForeground(Constants.textColor);
+        }
+        highlightedPanel = panel;
+        highlightedLabel = label;
+        highlightedPanel.setBackground(Constants.textColor);
+        highlightedLabel.setForeground(Constants.backgroundColor);
+    }
+
+    private void setContentAction(String text,JPanel panel) {
+        System.out.println("Setting content action");
+        insideInsideContentPanel.removeAll();
+        insideInsideContentPanel.add(panel, BorderLayout.CENTER);
+        contentTitleLabel.setText(text);
+        overlayPanel.setVisible(false);
+        toggleSidePanel();
         repaint();
         revalidate();
     }
+
+
+    public void setFirstPanel() {
+        if (firstPanel == null || firstOptionPanel == null || firstOptionLabel == null) {
+            return; // Safeguard if no first panel is set
+        }
+        currentPanel = firstPanel; // Set the current panel to the first panel
+        highlightOption(firstOptionPanel, firstOptionLabel);
+
+        System.out.println("Setting content action");
+        insideInsideContentPanel.removeAll();
+        insideInsideContentPanel.add(firstPanel, BorderLayout.CENTER);
+        contentTitleLabel.setText(firstPanelText);
+        repaint();
+        revalidate();
+        repaint();
+        revalidate();
+    }
+
 
     private void toggleSidePanel() {
         if (isSidePanelVisible) {
@@ -213,18 +323,6 @@ public class MainPanel extends JPanel {
                 hamburgerPanel.revalidate();
             }).start();
         }
-    }
-
-    public static void main(String[] args) {
-        JFrame frame = new JFrame();
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(Toolkit.getDefaultToolkit().getScreenSize());
-        MainPanel mm = new MainPanel();
-        mm.addSideMenuOption("Home", new JPanel());
-        mm.addSideMenuOption("Profile", new JPanel());
-        mm.addSideMenuOption("Settings", new JPanel());
-        frame.add(mm);
-        frame.setVisible(true);
     }
 }
 
@@ -314,48 +412,49 @@ class CircularProfilePicture extends JPanel {
     private void changePassword() {
 
     }
-}
-class ImageResizer {
 
-    public static BufferedImage resizeImage(BufferedImage originalImage, int width, int height) {
-        // Multi-step scaling
-        BufferedImage tempImage = originalImage;
-        int currentWidth = originalImage.getWidth();
-        int currentHeight = originalImage.getHeight();
+    static class ImageResizer {
 
-        while (currentWidth > width * 2 || currentHeight > height * 2) {
-            currentWidth /= 2;
-            currentHeight /= 2;
-            tempImage = scale(tempImage, currentWidth, currentHeight, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        public static BufferedImage resizeImage(BufferedImage originalImage, int width, int height) {
+            // Multi-step scaling
+            BufferedImage tempImage = originalImage;
+            int currentWidth = originalImage.getWidth();
+            int currentHeight = originalImage.getHeight();
+
+            while (currentWidth > width * 2 || currentHeight > height * 2) {
+                currentWidth /= 2;
+                currentHeight /= 2;
+                tempImage = scale(tempImage, currentWidth, currentHeight, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            }
+
+            // Final scale to target size
+            BufferedImage resizedImage = scale(tempImage, width, height, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+
+            // Apply sharpening filter
+            return applySharpeningFilter(resizedImage);
         }
 
-        // Final scale to target size
-        BufferedImage resizedImage = scale(tempImage, width, height, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        private static BufferedImage scale(BufferedImage image, int width, int height, Object interpolationHint) {
+            BufferedImage scaledImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g2d = scaledImage.createGraphics();
+            g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, interpolationHint);
+            g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2d.drawImage(image, 0, 0, width, height, null);
+            g2d.dispose();
+            return scaledImage;
+        }
 
-        // Apply sharpening filter
-        return applySharpeningFilter(resizedImage);
-    }
-
-    private static BufferedImage scale(BufferedImage image, int width, int height, Object interpolationHint) {
-        BufferedImage scaledImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g2d = scaledImage.createGraphics();
-        g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, interpolationHint);
-        g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g2d.drawImage(image, 0, 0, width, height, null);
-        g2d.dispose();
-        return scaledImage;
-    }
-
-    private static BufferedImage applySharpeningFilter(BufferedImage image) {
-        // Sharpening kernel
-        float[] sharpenKernel = {
-                0f, -1f, 0f,
-                -1f, 5f, -1f,
-                0f, -1f, 0f
-        };
-        Kernel kernel = new Kernel(3, 3, sharpenKernel);
-        ConvolveOp op = new ConvolveOp(kernel, ConvolveOp.EDGE_NO_OP, null);
-        return op.filter(image, null);
+        private static BufferedImage applySharpeningFilter(BufferedImage image) {
+            // Sharpening kernel
+            float[] sharpenKernel = {
+                    0f, -1f, 0f,
+                    -1f, 5f, -1f,
+                    0f, -1f, 0f
+            };
+            Kernel kernel = new Kernel(3, 3, sharpenKernel);
+            ConvolveOp op = new ConvolveOp(kernel, ConvolveOp.EDGE_NO_OP, null);
+            return op.filter(image, null);
+        }
     }
 }
