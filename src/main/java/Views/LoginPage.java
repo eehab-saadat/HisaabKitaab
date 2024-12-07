@@ -1,6 +1,7 @@
 package Views;
 
 import Common.Constants;
+import Services.EmployeeManager;
 import Views.components.*;
 
 import javax.swing.*;
@@ -8,43 +9,46 @@ import java.awt.*;
 
 public class LoginPage extends MainFrame {
 
+    private JPanel loginPanel;
+    private JLabel loginLabel, usernameLabel, passwordLabel, roleLabel;
+    private RoundedTextField usernameField;
+    private RoundedPasswordField passwordField;
+
+    EmployeeManager employeeManager = new EmployeeManager();
+
     public LoginPage() {
-        setPanel(new LoginPagePanel());
+
+        // Initialize and add the login panel
+        loginPanel = createLoginPanel();
+        add(loginPanel);
+
+        loginPanel.setVisible(true);
+        setVisible(true);
     }
-}
 
-
-class LoginPagePanel extends JPanel {
-
-    JPanel mainPanel, loginPanel;
-    JLabel loginLabel, usernameLabel, passwordLabel, roleLabel; // Added roleLabel
-    RoundedTextField usernameField;
-    RoundedPasswordField passwordField;
-
-    public LoginPagePanel() {
-        setBackground(Constants.backgroundColor);
-        setLayout(new BorderLayout());
-        setBorder(BorderFactory.createEmptyBorder(0, 250, 0, 200));
+    private JPanel createLoginPanel() {
+        // Main Panel
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBackground(Constants.backgroundColor);
+        panel.setBorder(BorderFactory.createEmptyBorder(0, 250, 0, 200));
 
         // Left Panel: Login Form
-        loginPanel = new JPanel(new BorderLayout());
-        loginPanel.setBackground(Constants.backgroundColor);
-        loginPanel.setPreferredSize(new Dimension(300, 500));
-        loginPanel.setMaximumSize(new Dimension(300, 500));
-        loginPanel.setBorder(BorderFactory.createEmptyBorder(180, 0, 180, 0));
+        JPanel loginFormPanel = new JPanel(new BorderLayout());
+        loginFormPanel.setBackground(Constants.backgroundColor);
+        loginFormPanel.setPreferredSize(new Dimension(300, 500));
+        loginFormPanel.setMaximumSize(new Dimension(300, 500));
+        loginFormPanel.setBorder(BorderFactory.createEmptyBorder(180, 0, 180, 0));
 
-        // Panel to center-align the login label
+        // Login Label
         JPanel labelPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        labelPanel.setBackground(Constants.backgroundColor); // Match background color
+        labelPanel.setBackground(Constants.backgroundColor);
         loginLabel = new JLabel("Login");
         loginLabel.setFont(new Font("Arial", Font.BOLD, 50));
         loginLabel.setForeground(Constants.textColor);
         labelPanel.add(loginLabel);
+        loginFormPanel.add(labelPanel, BorderLayout.NORTH);
 
-        // Adding labelPanel to the NORTH of loginPanel
-        loginPanel.add(labelPanel, BorderLayout.NORTH);
-
-        // Center Panel for fields
+        // Center Panel for Fields
         JPanel allFieldsPanel = new JPanel();
         allFieldsPanel.setBackground(Constants.backgroundColor);
         allFieldsPanel.setLayout(new BoxLayout(allFieldsPanel, BoxLayout.Y_AXIS));
@@ -54,12 +58,12 @@ class LoginPagePanel extends JPanel {
         usernameLabel = new JLabel("Username");
         usernameLabel.setFont(new Font("Arial", Font.PLAIN, 18));
         usernameLabel.setForeground(Constants.textColor);
-        usernameLabel.setAlignmentX(Component.LEFT_ALIGNMENT); // Left alignment
+        usernameLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         allFieldsPanel.add(usernameLabel);
         allFieldsPanel.add(Box.createVerticalStrut(5));
 
         usernameField = new RoundedTextField(600, 40);
-        usernameField.setAlignmentX(Component.LEFT_ALIGNMENT); // Align the text field
+        usernameField.setAlignmentX(Component.LEFT_ALIGNMENT);
         allFieldsPanel.add(usernameField);
         allFieldsPanel.add(Box.createVerticalStrut(20));
 
@@ -67,12 +71,12 @@ class LoginPagePanel extends JPanel {
         passwordLabel = new JLabel("Password");
         passwordLabel.setFont(new Font("Arial", Font.PLAIN, 18));
         passwordLabel.setForeground(Constants.textColor);
-        passwordLabel.setAlignmentX(Component.LEFT_ALIGNMENT); // Left alignment
+        passwordLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         allFieldsPanel.add(passwordLabel);
         allFieldsPanel.add(Box.createVerticalStrut(5));
 
         passwordField = new RoundedPasswordField(600, 40);
-        passwordField.setAlignmentX(Component.LEFT_ALIGNMENT); // Align the password field
+        passwordField.setAlignmentX(Component.LEFT_ALIGNMENT);
         allFieldsPanel.add(passwordField);
 
         // Role Selection (ComboBox)
@@ -81,7 +85,7 @@ class LoginPagePanel extends JPanel {
         roleLabel = new JLabel("Role");
         roleLabel.setFont(new Font("Arial", Font.PLAIN, 18));
         roleLabel.setForeground(Constants.textColor);
-        roleLabel.setAlignmentX(Component.LEFT_ALIGNMENT); // Left alignment
+        roleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         allFieldsPanel.add(roleLabel);
         allFieldsPanel.add(Box.createVerticalStrut(5));
 
@@ -93,33 +97,69 @@ class LoginPagePanel extends JPanel {
 
         comboBox.setPreferredSize(new Dimension(600, 40));
         comboBox.setMaximumSize(new Dimension(600, 40));
-
-        comboBox.setSelectedIndex(2);
-        comboBox.setAlignmentX(Component.LEFT_ALIGNMENT); // Align the combo box
+        comboBox.setAlignmentX(Component.LEFT_ALIGNMENT);
         allFieldsPanel.add(comboBox);
 
-        loginPanel.add(allFieldsPanel, BorderLayout.CENTER);
+        loginFormPanel.add(allFieldsPanel, BorderLayout.CENTER);
 
         // Buttons Panel
         JPanel buttonPanel = new JPanel(new BorderLayout());
         buttonPanel.setPreferredSize(new Dimension(400, 40));
         buttonPanel.setBackground(Constants.backgroundColor);
-        RoundedButton backButton = new RoundedButton("Back");
+        RoundedButton clearButton = new RoundedButton("Clear");
         RoundedButton loginButton = new RoundedButton("Log In");
-        buttonPanel.add(backButton, BorderLayout.WEST);
+        buttonPanel.add(clearButton, BorderLayout.WEST);
         buttonPanel.add(loginButton, BorderLayout.EAST);
 
-        loginPanel.add(buttonPanel, BorderLayout.SOUTH);
+        clearButton.addActionListener(e -> {
+            usernameField.setText("");
+            passwordField.setText("");
+        });
+
+        loginButton.addActionListener(e -> {
+            String username = usernameField.getText();
+            String password = passwordField.getText();
+            String role = (String) comboBox.getSelectedItem();
+            char roleChar = role.charAt(0);
+
+            System.out.println(username+password+roleChar);
+
+            if(employeeManager.login(username, password, roleChar) == null) {
+                JOptionPane.showMessageDialog(null, "Invalid Credentials", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            if ("Super Admin".equals(role)) {
+                dispose(); // Close the login frame
+                new SuperAdminDashboard();
+            } else if ("Branch Manager".equals(role)) {
+                dispose();
+                //new BranchManagerDashboard();
+            } else if ("Cashier".equals(role)) {
+                dispose();
+                //new CashierDashboard();
+            } else if ("Data Logger".equals(role)) {
+                dispose();
+                //new DataLoggerDashboard();
+            }
+        });
+
+        loginFormPanel.add(buttonPanel, BorderLayout.SOUTH);
 
         // Right Panel: Logo
         JPanel logoPanel = new JPanel(new BorderLayout());
         logoPanel.setBackground(Constants.backgroundColor);
         JLabel logoLabel = new JLabel();
-        logoLabel.setIcon(new ImageIcon("src/main/resources/images/splash-screen-logo-dark.png")); // Update with your logo path
+        logoLabel.setIcon(new ImageIcon("src/main/resources/images/splash-screen-logo-dark.png"));
         logoPanel.add(logoLabel, BorderLayout.CENTER);
 
-        add(loginPanel, BorderLayout.WEST);
-        add(logoPanel, BorderLayout.EAST);
+        panel.add(loginFormPanel, BorderLayout.WEST);
+        panel.add(logoPanel, BorderLayout.EAST);
+
+        return panel;
+    }
+
+    public static void main(String[] args) {
+        new LoginPage();
     }
 }
-
