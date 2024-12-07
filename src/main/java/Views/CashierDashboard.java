@@ -1,5 +1,6 @@
 package Views;
 
+import Common.Constants;
 import Views.components.*;
 
 import javax.swing.*;
@@ -26,7 +27,7 @@ class CashierDashboardPanel extends JPanel {
     // GUI components
     AutoCompleteComboBox<String> cb_search_by_id;
     AutoCompleteComboBox<String> cb_search_by_name;
-    AutoCompleteComboBox<String> cb_search_by_category;
+    RoundedComboBox<String> cb_search_by_category;
     RoundedSpinner spn_quantity;
     RoundedTextField unit_price;
     CustomJTable tbl_items_added;
@@ -46,6 +47,7 @@ class CashierDashboardPanel extends JPanel {
     // Other data members
     String[] table_headers = new String[]{"ID", "Name", "Category", "Quantity", "Unit Price", "Total", "Remove"};
     Object[][] table_data = new Object[][]{};
+    Font font = new Font("Arial", Font.PLAIN, 18);
 
     // Constructor
     public CashierDashboardPanel() {
@@ -56,6 +58,8 @@ class CashierDashboardPanel extends JPanel {
     private void init() {
         setLayout(new BorderLayout());
         split_pane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
+        split_pane.setDividerLocation(0.9);
+        split_pane.setEnabled(false);
 
         pnl_left = new JPanel(new BorderLayout());
         pnl_right = new JPanel(new GridBagLayout());
@@ -81,18 +85,28 @@ class CashierDashboardPanel extends JPanel {
         pnl_left_bottom = new JPanel(new BorderLayout());
         pnl_buttons_lower = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
 
-        // Initialize search fields and labels
-        lbl_id = new JLabel("Product ID:");
-        lbl_id.setHorizontalTextPosition(SwingConstants.RIGHT);
-        lbl_name = new JLabel("Product Name:");
-        lbl_category = new JLabel("Category:");
-        lbl_quantity = new JLabel("Quantity:");
-        lbl_unit_price = new JLabel("Unit Price:");
-        cb_search_by_id = new AutoCompleteComboBox(new String[]{"101", "102", "103"});
-        cb_search_by_name = new AutoCompleteComboBox(new String[]{"Apple", "Banana", "Carrot"});
-        cb_search_by_category = new AutoCompleteComboBox(new String[]{"Fruits", "Vegetables", "Dairy"});
+        // Initialize search fields and labels in top left panel
+        lbl_id = new JLabel("Add By Product ID:", JLabel.TRAILING);
+        lbl_name = new JLabel("Add By Product Name:", JLabel.TRAILING);
+        lbl_category = new JLabel("Filter By Category:", JLabel.TRAILING);
+        lbl_quantity = new JLabel("Set Quantity:", JLabel.TRAILING);
+        lbl_unit_price = new JLabel("Current Unit Price:", JLabel.TRAILING);
+        // setting fonts of labels
+        lbl_name.setFont(font);
+        lbl_category.setFont(font);
+        lbl_id.setFont(font);
+        lbl_quantity.setFont(font);
+        lbl_unit_price.setFont(font);
+
+        cb_search_by_id = new AutoCompleteComboBox<>(new String[]{"101", "102", "103"});
+        cb_search_by_id.setPreferredSize(new Dimension(300, 40));
+        cb_search_by_name = new AutoCompleteComboBox<>(new String[]{"Apple", "Banana", "Carrot"});
+        cb_search_by_category = new RoundedComboBox<>(new String[]{"Fruits", "Vegetables", "Dairy"});
+        cb_search_by_category.setOpaque(true);
         spn_quantity = new RoundedSpinner();
-        unit_price = new RoundedTextField(200, 30);
+        unit_price = new RoundedTextField(200, 20);
+        unit_price.setBackground(Constants.backgroundColor);
+
         btn_add_item = new RoundedButton("Add Item");
 
         pnl_left_top.add(lbl_id);
@@ -107,6 +121,8 @@ class CashierDashboardPanel extends JPanel {
         pnl_left_top.add(unit_price);
         pnl_left_top.add(new JLabel()); // Placeholder
         pnl_left_top.add(btn_add_item);
+
+        pnl_left_top.setBorder(BorderFactory.createEmptyBorder(5, 0, 0, 40));
 
         // Initialize table
         tbl_items_added = new CustomJTable(table_data, table_headers);
@@ -140,7 +156,7 @@ class CashierDashboardPanel extends JPanel {
         // Added padding to elements on the right panel
         gbc.insets = new Insets(20, 20, 20, 20); // Top, Left, Bottom, Right
 
-        lbl_bill_summary_heading = new JLabel("Bill Summary", JLabel.CENTER);
+        lbl_bill_summary_heading = new JLabel("Bill Summary", JLabel.LEFT);
         lbl_bill_summary_heading.setFont(new Font("Arial", Font.BOLD, 20));
 
         lbl_subtotal_heading = new JLabel("Subtotal:");

@@ -11,7 +11,7 @@ public class RoundedComboBox<E> extends JComboBox<E> {
     public RoundedComboBox() {
         super();
         setUI(new RoundedComboBoxUI());
-        setBackground(Constants.fadedColor);
+        setBackground(Constants.backgroundColor);
         setForeground(Constants.backgroundColor);
         setFont(new Font("Arial", Font.PLAIN, 16));
         setPreferredSize(new Dimension(200, 40));
@@ -23,7 +23,7 @@ public class RoundedComboBox<E> extends JComboBox<E> {
     public RoundedComboBox(E[] items) {
         super(items);
         setUI(new RoundedComboBoxUI());
-        setBackground(Constants.fadedColor);
+        setBackground(Constants.backgroundColor);
         setForeground(Constants.backgroundColor);
         setFont(new Font("Arial", Font.PLAIN, 16));
         setPreferredSize(new Dimension(200, 40));
@@ -38,9 +38,9 @@ public class RoundedComboBox<E> extends JComboBox<E> {
             JButton arrowButton = new JButton("▼");
             arrowButton.setBorder(BorderFactory.createEmptyBorder());
             arrowButton.setContentAreaFilled(false);
-            arrowButton.setForeground(Constants.textColor);
+            arrowButton.setForeground(Constants.backgroundColor);
             arrowButton.setFont(new Font("Arial", Font.BOLD, 12));
-            arrowButton.setBackground(Constants.textColor);
+            arrowButton.setBackground(Constants.fadedColor);
             return arrowButton;
         }
 
@@ -56,7 +56,7 @@ public class RoundedComboBox<E> extends JComboBox<E> {
         public void paintCurrentValue(Graphics g, Rectangle bounds, boolean hasFocus) {
             Graphics2D g2 = (Graphics2D) g;
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(Constants.textColor); // Text color for selected item
+            g2.setColor(Constants.textColor); // Text color for selected item in field currently
             FontMetrics fm = g2.getFontMetrics();
             String text = getDisplayValue();
             int textX = bounds.x + 10; // Add padding to the left
@@ -101,20 +101,28 @@ public class RoundedComboBox<E> extends JComboBox<E> {
         }
     }
 
+    public void setWidth(int width) {
+        Dimension size = new Dimension(width, getPreferredSize().height);
+        setPreferredSize(size);
+        setMaximumSize(size);
+        setMinimumSize(size);
+        revalidate();
+    }
+
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("Custom Rounded JComboBox");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setSize(400, 300);
-            frame.setLayout(new FlowLayout());
+        JFrame frame = new JFrame("Custom Rounded JComboBox");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(400, 300);
+        frame.setLayout(new FlowLayout());
 
-            String[] items = {"Option 1", "Option 2", "Option 3", "Option 4"};
-            RoundedComboBox<String> comboBox = new RoundedComboBox<>();
-            comboBox.setModel(new DefaultComboBoxModel<>(items));
+        String[] items = {"Option 1", "Option 2", "Option 3", "Option 4"};
+        RoundedComboBox<String> comboBox = new RoundedComboBox<>();
+        comboBox.setModel(new DefaultComboBoxModel<>(items));
 
-            frame.add(comboBox);
-            frame.getContentPane().setBackground(Constants.fadedColor);
-            frame.setVisible(true);
-        });
+        frame.add(comboBox);
+        comboBox.setBackground(Constants.backgroundColor);
+        comboBox.setOpaque(true);
+        //frame.getContentPane().setBackground(Constants.backgroundColor);
+        frame.setVisible(true);
     }
 }

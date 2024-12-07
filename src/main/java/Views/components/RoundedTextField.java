@@ -3,6 +3,8 @@ package Views.components;
 import Common.Constants;
 
 import javax.swing.*;
+import javax.swing.plaf.basic.BasicComboBoxEditor;
+import javax.swing.plaf.basic.BasicComboBoxUI;
 import java.awt.*;
 
 public class RoundedTextField extends JTextField {
