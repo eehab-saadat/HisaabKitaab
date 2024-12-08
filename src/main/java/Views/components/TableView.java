@@ -228,6 +228,12 @@ public class TableView extends JPanel {
         refreshTablee(data);
     }
 
+    public void addRow(ArrayList<String> arr){
+        original.add(arr);
+        data.add(arr);
+        handleSearchTextChange();
+    }
+
     public static class ButtonRenderer extends JButton implements TableCellRenderer {
         public ButtonRenderer(String label) {
             setOpaque(true);
