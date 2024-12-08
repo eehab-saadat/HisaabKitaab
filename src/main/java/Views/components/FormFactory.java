@@ -1,6 +1,7 @@
 package Views.components;
 
 import Common.Constants;
+import Services.EmployeeManager;
 
 import javax.swing.*;
 import java.awt.*;
@@ -28,7 +29,7 @@ import java.util.LinkedHashMap;
  */
 public class FormFactory {
 
-    public static CustomForm createAddEmployeeForm(ArrayList<String> emp_types, ArrayList<String> branched) {
+    public static CustomForm createAddEmployeeForm(ArrayList<String> emp_types, ArrayList<String> branches) {
 
         LinkedHashMap<String, Component> form_elements = new LinkedHashMap<>();
 
@@ -39,24 +40,45 @@ public class FormFactory {
         RoundedTextField txt_emp_phone = new RoundedTextField(150, 30);
         RoundedTextField txt_emp_email = new RoundedTextField(150, 30);
         JSpinner spn_emp_salary = new RoundedSpinner(new SpinnerNumberModel(0, 0, 100000, 1000));
-        String[] dummy_types = new String[Constants.EMPLOYEE_TYPES.size()];
-        Constants.EMPLOYEE_TYPES.toArray(dummy_types);
-        RoundedComboBox<String> cb_employee_type = new RoundedComboBox<String>(dummy_types);
-        String[] dummy_branches = new String[]{"Branch 1", "Branch 2", "Branch 3", "Branch 4"};
-        RoundedComboBox<String> cb_emp_branch = new RoundedComboBox<>(dummy_branches);
+        RoundedComboBox<String> cb_employee_type = new RoundedComboBox<String>(emp_types.toArray( new String[0]));;
+        RoundedComboBox<String> cb_emp_branch = new RoundedComboBox<>(branches.toArray(new String[0]));
 
         // putting elements in the form
-        form_elements.put("name", txt_emp_name);
-        form_elements.put("username", txt_emp_username);
-        form_elements.put("address", txt_emp_address);
-        form_elements.put("phone", txt_emp_phone);
-        form_elements.put("email", txt_emp_email);
-        form_elements.put("salary", spn_emp_salary);
-        form_elements.put("type", cb_employee_type);
-        form_elements.put("branch", cb_emp_branch);
-        // return the form
-        return new CustomForm("New Employee", "addEmployee", form_elements);
+        form_elements.put("Name:", txt_emp_name);
+        form_elements.put("Username:", txt_emp_username);
+        form_elements.put("Address:", txt_emp_address);
+        form_elements.put("Phone:", txt_emp_phone);
+        form_elements.put("Email:", txt_emp_email);
+        form_elements.put("Salary:", spn_emp_salary);
+        form_elements.put("Tyoe:", cb_employee_type);
+        form_elements.put("Branch:", cb_emp_branch);
+
+        // adding actions
+        CustomForm form = new CustomForm("New Employee", "addEmployee", form_elements);
+        RoundedButton btn_submit = form.getSubmitButton();
+        btn_submit.addActionListener(e -> {
+            try {
+                EmployeeManager.addEmployee(
+                        Integer.parseInt((String) cb_emp_branch.getSelectedItem()),
+                        txt_emp_name.getText(),
+                        txt_emp_address.getText(),
+                        txt_emp_phone.getText(),
+                        txt_emp_username.getText(),
+                        txt_emp_email.getText(),
+                        (int) spn_emp_salary.getValue(),
+                        Constants.EMPLOYEE_TYPE_CODES.get((String) cb_employee_type.getSelectedItem())
+                );
+                form.clearForm();
+                CustomPopup.showPopup(null, "Employee added successfully!!", "OK", false);
+
+            } catch (Exception ex) {
+                CustomPopup.showPopup(null, "Error: Could not add employee", "OK", true);
+            }
+        });
+
+        return form;
     }
+    public static CustomForm
     public static CustomForm createForm(String type) {
         LinkedHashMap<String, Component> form_elements = new LinkedHashMap<>();
         switch (type) {
