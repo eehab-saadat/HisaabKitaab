@@ -127,7 +127,7 @@ public class ModelsView extends JPanel {
         else if(title.equals("Branches")){
             tableView.refreshTable(BranchManager.getBranches());
         }
-        else if(title.equals("Bills")){
+        else if(title.equals("Bills") || title.equals("Bills History")){
             tableView.refreshTable(BillManager.getAllBills(emp.getBranchId(), "branch"));
         }
         else{
