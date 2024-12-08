@@ -18,13 +18,19 @@ import java.util.HashMap;
 import java.util.Objects;
 
 public class CashierDashboard extends MainFrame {
-
     public CashierDashboard(Employee emp) {
         MainPanel cash_main_panel = new MainPanel(this, emp);
+    }
+    public CashierDashboard() {
+        MainPanel cash_main_panel = new MainPanel();
         cash_main_panel.addSideMenuOption("HISAAB KITAAB - Dashboard", new CashierDashboardPanel());
         this.setPanel(cash_main_panel);
         cash_main_panel.setFirstPanel();
 
+    }
+  
+    public static void main(String[] args) {
+        new CashierDashboard();
     }
 }
 
