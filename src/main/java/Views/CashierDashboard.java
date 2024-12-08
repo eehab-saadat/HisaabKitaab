@@ -1,6 +1,7 @@
 package Views;
 
 import Common.Constants;
+import Models.Bill;
 import Models.Employee;
 import Models.Product;
 import Services.*;
@@ -455,8 +456,12 @@ class CashierDashboardPanel extends JPanel {
             CustomPopup.showPopup((JFrame) SwingUtilities.getWindowAncestor(this), "An error occurred while checking out. Apologies for the inconvenience.", "OK", true);
             return;
         }
-
         setCurrentCashInCounterLabel();
+
+        // bill preview
+        ReceiptManager.generateBill(new Bill(1,current_cashier.getEmployeeId(),cart));
+        ReceiptManager.printReceipt();
+
         clearTable();
         cart.clear();
         updateCartProductsArray();
@@ -583,6 +588,32 @@ class CashierDashboardPanel extends JPanel {
                     scannedId.replace("#", "");
                     barcodeField.setText("");
                     // TODO: Add logic to search for product by id
+                    Product new_product = null;
+                    for (Product product : allProducts) {
+                        if(product != null && product.getProductId() == Integer.parseInt(scannedId)){
+                            new_product = product;
+                            break;
+                        }
+                    }
+                    if(new_product == null){
+                        CustomPopup.showPopup(null, "Product requested not found.", "OK", true);
+                        return;
+                    }
+                    int quantity = 1;
+
+                    // validate if input is correct
+                    if(quantity>InventoryManager.getStockedUnits(new_product.getProductId(), current_cashier.getBranchId())) {// wrong quantity entered
+                        CustomPopup.showPopup(null, "Invalid quantity entered.", "OK", true);
+                        return;
+                    }
+
+                    double total = quantity * new_product.getSellingPrice();
+                    boolean already_added = cart.containsKey(new_product);// check in cart
+                    cart.put(new_product, quantity);
+
+                    // update the cartProducts array from the cart map
+                    updateCartProductsArray();
+                    updateBillSummary();
                 }
             }
         }
