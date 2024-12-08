@@ -1,8 +1,9 @@
 package Models;
 
+import java.io.Serializable;
 import java.util.HashMap;
 
-public class Bill {
+public class Bill implements Serializable {
     // Attributes
     private int billId;
     private int cashierId;
