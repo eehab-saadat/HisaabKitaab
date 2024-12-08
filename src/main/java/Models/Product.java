@@ -114,4 +114,8 @@ public class Product {
                 ", sellingPrice=" + sellingPrice +
                 '}';
     }
+
+    public String getProductIdStr() {
+        return String.valueOf(this.productId);
+    }
 }

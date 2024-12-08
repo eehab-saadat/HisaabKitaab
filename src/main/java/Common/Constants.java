@@ -11,6 +11,7 @@ public class Constants {
     public static Color textColor = new Color(0xFFf0ebd8);
     public static Color fadedColor = new Color(217, 217, 217, 14);
     public static Color errorColor = new Color(0xFFff0000);
+    public static Color successColor = new Color(0xFF00ff00);
 
     public static String CASHIER = "cashier";
     public static String MANAGER = "manager";
