@@ -2,6 +2,7 @@ package Common;
 
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class Constants {
     public static Color backgroundColor = new Color(0xFF0d1321);
@@ -31,6 +32,14 @@ public class Constants {
         }
     };
 
+    public static HashMap<String, Character> EMPLOYEE_TYPE_CODES = new HashMap<String, Character>(){
+        {
+            put(CASHIER, 'C');
+            put(MANAGER, 'M');
+            put(DATALOGGER, 'D');
+            put(SUPERADMIN, 'S');
+        }
+    };
     public static boolean isDarkMode = true;
 
     public static String getPath(String path){
