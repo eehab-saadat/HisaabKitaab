@@ -56,7 +56,7 @@ public class MainPanel extends JPanel {
         headerPanel.setBounds(0, 0, maxWidth, 60);
         headerPanel.setBackground(Constants.backgroundColor);
         headerPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(2, 0, 2, 0, Constants.textColor), // Bottom border
+                BorderFactory.createMatteBorder(0, 0, 2, 0, Constants.textColor), // Bottom border
                 BorderFactory.createEmptyBorder(0, 30, 0, 30) // Padding
         ));
 
@@ -406,12 +406,21 @@ public class MainPanel extends JPanel {
                         BorderFactory.createMatteBorder(2, 2, 2, 2, Constants.textColor),
                         BorderFactory.createEmptyBorder(10, 10, 10, 10)
                 ));
+                JMenuItem changeModeMenuItem = new JMenuItem("Logout");
+                changeModeMenuItem.setBackground(Constants.backgroundColor);
+                changeModeMenuItem.setForeground(Constants.textColor);
+                changeModeMenuItem.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(2, 2, 2, 2, Constants.textColor),
+                        BorderFactory.createEmptyBorder(10, 10, 10, 10)
+                ));
 
                 logoutMenuItem.addActionListener(e -> logout());
                 changePasswordMenuItem.addActionListener(e -> changePassword());
+                changeModeMenuItem.addActionListener(e -> changeMode());
 
                 profileMenu.add(changePasswordMenuItem);
                 profileMenu.add(logoutMenuItem);
+                profileMenu.add(changeModeMenuItem);
 
                 this.addMouseListener(new java.awt.event.MouseAdapter() {
                     @Override
@@ -464,6 +473,12 @@ public class MainPanel extends JPanel {
 
         private void changePassword() {
             ChangePasswordPopup.showChangePasswordPopup(owner, "Change Password", emp);
+        }
+
+        private void changeMode() {
+            Constants.toggleColorMode();
+            owner.repaint();
+            owner.revalidate();
         }
 
         static class ImageResizer {
