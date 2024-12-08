@@ -39,7 +39,7 @@ public class MainPanel extends JPanel {
     JLabel firstOptionLabel = null;
     String firstPanelText = null;
 
-    public MainPanel() {
+    public MainPanel(Frame owner) {
         super(null);
         setSize(Toolkit.getDefaultToolkit().getScreenSize());
         setBackground(Constants.backgroundColor);
@@ -62,13 +62,13 @@ public class MainPanel extends JPanel {
 
         ////// Profile Picture
 
-        profilePicture = new CircularProfilePicture("src/main/resources/images/defaultProfileImage.png");
+        profilePicture = new CircularProfilePicture("src/main/resources/images/defaultProfileImage.png", owner);
         profilePicture.setBackground(Constants.backgroundColor);
         profilePicture.setPreferredSize(new Dimension(50, 50));
 
         ////// Wifi Logo
 
-        wifiOn = new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/wifi-on.png")))).getImage().getScaledInstance(40, 35, Image.SCALE_SMOOTH));;
+        wifiOn = new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/wifi-on.png")))).getImage().getScaledInstance(40, 35, Image.SCALE_SMOOTH));
         wifiOff = new ImageIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource(Constants.getPath("/images/wifi-off.png")))).getImage().getScaledInstance(40, 35, Image.SCALE_SMOOTH));
 
         wifiLabel = new JLabel(wifiOn);
@@ -374,8 +374,10 @@ class CircularProfilePicture extends JPanel {
 
     private BufferedImage circularImage;
     private JPopupMenu profileMenu;
+    Frame owner;
 
-    public CircularProfilePicture(String imagePath) {
+    public CircularProfilePicture(String imagePath, Frame owner) {
+        this.owner = owner;
         try {
             BufferedImage originalImage = ImageIO.read(new File(imagePath));
             originalImage = ImageResizer.resizeImage(originalImage, 50, 50);
@@ -454,7 +456,7 @@ class CircularProfilePicture extends JPanel {
     }
 
     private void changePassword() {
-
+        ChangePasswordPopup.showChangePasswordPopup(owner, "Password_123", "Change Password");
     }
 
     static class ImageResizer {

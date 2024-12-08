@@ -17,7 +17,7 @@ public class SuperAdminDashboard extends MainFrame{
 
         employeeManager = new EmployeeManager();
 
-        MainPanel mainPanel = new MainPanel();
+        MainPanel mainPanel = new MainPanel(this);
         setPanel(mainPanel);
 
         ArrayList<Employee> branchManagers = employeeManager.getEmployees('B');
