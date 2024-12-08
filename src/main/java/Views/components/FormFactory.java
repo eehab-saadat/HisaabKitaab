@@ -201,6 +201,7 @@ public class FormFactory {
             try {
                 // add product to the database
                 InventoryManager.addProduct(
+                        ProductManager. ((String) cb_products.getSelectedItem()),
                         VendorManager.getVendorId((String) cb_vendors.getSelectedItem()),
                         ManufacturerManager.getManufacturerId((String) cb_manufacturer.getSelectedItem()),
                         (int) spn_quantity_perCarton.getValue(),
