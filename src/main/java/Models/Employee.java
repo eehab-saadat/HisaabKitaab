@@ -1,6 +1,8 @@
 package Models;
 
-public class Employee {
+import java.io.Serializable;
+
+public class Employee implements Serializable {
     // Attributes
     private int employeeId;
     private int branchId;
@@ -146,8 +148,8 @@ public class Employee {
     }
 
     public void setType(char type) {
-        if ("BCD".indexOf(type) == -1) {
-            throw new IllegalArgumentException("Type must be 'B', 'C', or 'D'");
+        if ("SBCD".indexOf(type) == -1) {
+            throw new IllegalArgumentException("Type must be 'S', 'B', 'C', or 'D'");
         }
         this.type = type;
     }

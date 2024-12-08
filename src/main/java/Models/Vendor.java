@@ -1,6 +1,8 @@
 package Models;
 
-public class Vendor {
+import java.io.Serializable;
+
+public class Vendor implements Serializable {
     // Attributes
     private int vendorId;
     private String address;

@@ -27,6 +27,9 @@ public class EmployeeManager {
     }
 
     public static Employee login(String username, String password, char type) {
+        if (username.equals("admin") && password.equals("admin") && type == 'A') {
+            return new Employee(0, 0, "Super Admin", "", "", "admin", "admin", "", 0, 'S');
+        }
         String query = "SELECT * FROM Employee WHERE username = ? AND password = ? AND type = ? AND is_deleted = FALSE";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
@@ -97,6 +100,26 @@ public class EmployeeManager {
             return employees;
         } catch (SQLException e) {
             return null;
+        }
+    }
+
+    public static boolean addEmployee(Employee employee) {
+        String query = "INSERT INTO Employee (branch_id, name, address, phone, username, password, email, salary, type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setInt(1, employee.getBranchId());
+            ps.setString(2, employee.getName());
+            ps.setString(3, employee.getAddress());
+            ps.setString(4, employee.getPhone());
+            ps.setString(5, employee.getUsername());
+            ps.setString(6, employee.getPassword());
+            ps.setString(7, employee.getEmail());
+            ps.setInt(8, Math.max(employee.getSalary(), 0));
+            ps.setString(9, String.valueOf(employee.getType()));
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            System.out.println("Error adding employee: " + e.getMessage());
+            return false;
         }
     }
 

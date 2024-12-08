@@ -88,7 +88,8 @@ CREATE TABLE Bill (
     bill_id INTEGER PRIMARY KEY AUTOINCREMENT,
     cashier_id INTEGER NOT NULL,
     generated_at DATETIME DEFAULT (CURRENT_TIMESTAMP),
-    FOREIGN KEY (cashier_id) REFERENCES Employee(employee_id)
+    FOREIGN KEY (cashier_id) REFERENCES Employee(employee_id),
+    is_deleted BOOLEAN DEFAULT FALSE
 );
 
 -- ProductSale Table
