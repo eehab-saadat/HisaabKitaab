@@ -1,8 +1,11 @@
 package Views.components;
 
 import Common.Constants;
+import Models.Employee;
+import Services.EmployeeManager;
 
 import javax.swing.*;
+import javax.swing.border.AbstractBorder;
 import java.awt.*;
 
 public class ChangePasswordPopup extends JDialog {
@@ -10,20 +13,42 @@ public class ChangePasswordPopup extends JDialog {
     private RoundedPasswordField oldPasswordField;
     private RoundedPasswordField newPasswordField;
     private RoundedPasswordField confirmPasswordField;
-    private String oldPassword; // This could be fetched from the backend for validation
+    private String oldPassword;
+    Employee emp;
 
-    public ChangePasswordPopup(Frame owner, String oldPassword) {
+    public ChangePasswordPopup(Frame owner, String title, Employee emp) {
         super(owner, true); // Set modal
-        this.oldPassword = oldPassword;
+        oldPassword = emp.getPassword();
+        this.emp = emp;
         setUndecorated(true); // Remove the title bar
-        initComponents(owner);
+        initComponents(owner, title);
     }
 
-    private void initComponents(Frame owner) {
+    private void initComponents(Frame owner, String title) {
         setLayout(new BorderLayout());
         setBackground(Constants.backgroundColor);
-        setSize(500, 300);
+        setSize(500, 350); // Increased height for title
         setLocationRelativeTo(null);
+
+        // Shadow panel for drop shadow effect
+        JPanel shadowPanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2d = (Graphics2D) g.create();
+                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+                int shadowGap = 5;
+                int x = shadowGap, y = shadowGap, width = getWidth() - 2 * shadowGap, height = getHeight() - 2 * shadowGap;
+
+                g2d.setColor(new Color(0, 0, 0, 50)); // Semi-transparent black
+                g2d.fillRoundRect(x, y, width, height, 20, 20);
+                g2d.dispose();
+            }
+        };
+        shadowPanel.setOpaque(false);
+        shadowPanel.setLayout(new BorderLayout());
+        add(shadowPanel);
 
         // Outer panel with rounded borders
         JPanel outerPanel = new JPanel() {
@@ -38,8 +63,20 @@ public class ChangePasswordPopup extends JDialog {
         };
         outerPanel.setBackground(Constants.backgroundColor);
         outerPanel.setLayout(new BoxLayout(outerPanel, BoxLayout.Y_AXIS));
-        outerPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        add(outerPanel);
+        outerPanel.setBorder(BorderFactory.createCompoundBorder(
+                new RoundedBorder(20, Constants.textColor), // Outer rounded border
+                BorderFactory.createEmptyBorder(20, 20, 20, 20) // Inner padding
+        ));
+        shadowPanel.add(outerPanel, BorderLayout.CENTER);
+
+        // Title Panel
+        JLabel titleLabel = new JLabel(title, SwingConstants.CENTER);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
+        titleLabel.setForeground(Constants.textColor);
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        outerPanel.add(titleLabel);
+
+        outerPanel.add(Box.createRigidArea(new Dimension(0, 20))); // Add spacing below the title
 
         // Add panels for each input
         outerPanel.add(createFieldPanel("Old Password:       ", oldPasswordField = new RoundedPasswordField()));
@@ -64,10 +101,6 @@ public class ChangePasswordPopup extends JDialog {
         buttonPanel.add(cancelButton);
 
         outerPanel.add(buttonPanel);
-
-        // Apply rounded corners to the dialog
-        getRootPane().setWindowDecorationStyle(JRootPane.NONE);
-        setShape(new java.awt.geom.RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 20, 20));
     }
 
     private JPanel createFieldPanel(String labelText, JTextField textField) {
@@ -119,17 +152,57 @@ public class ChangePasswordPopup extends JDialog {
             return;
         }
 
+        if(newPasswordInput.equals(Constants.DEFAULT_PASSWORD)){
+            CustomPopup.showPopup(owner, "Password cannot be the default password!", "OK", true);
+            return;
+        }
+
+        try {
+            emp.setPassword(newPasswordInput);
+        } catch (IllegalArgumentException e) {
+            CustomPopup.showPopup(owner, "Password should be 8 characters long", "OK", true);
+            return;
+        }
+        EmployeeManager.updateEmployee((emp));
+
         // Add logic to update the password (e.g., call a service or backend API)
         CustomPopup.showPopup(owner, "Password changed successfully!", "OK", false);
         dispose();
     }
 
-    public static void showChangePasswordPopup(Frame owner, String oldPassword) {
-        ChangePasswordPopup popup = new ChangePasswordPopup(owner, oldPassword);
+    public static void showChangePasswordPopup(Frame owner, String title, Employee emp) {
+        ChangePasswordPopup popup = new ChangePasswordPopup(owner, title, emp);
         popup.setVisible(true);
     }
+}
 
-    public static void main(String[] args) {
-        ChangePasswordPopup.showChangePasswordPopup(null, Constants.DEFAULT_PASSWORD);
+// RoundedBorder Class
+class RoundedBorder extends AbstractBorder {
+    private int radius;
+    private Color borderColor;
+
+    public RoundedBorder(int radius, Color borderColor) {
+        this.radius = radius;
+        this.borderColor = borderColor;
+    }
+
+    @Override
+    public void paintBorder(Component c, Graphics g, int x, int y, int width, int height) {
+        Graphics2D g2d = (Graphics2D) g.create();
+        g2d.setColor(borderColor);
+        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2d.drawRoundRect(x, y, width - 1, height - 1, radius, radius);
+        g2d.dispose();
+    }
+
+    @Override
+    public Insets getBorderInsets(Component c) {
+        return new Insets(radius / 2, radius / 2, radius / 2, radius / 2);
+    }
+
+    @Override
+    public Insets getBorderInsets(Component c, Insets insets) {
+        insets.left = insets.right = insets.top = insets.bottom = radius / 2;
+        return insets;
     }
 }

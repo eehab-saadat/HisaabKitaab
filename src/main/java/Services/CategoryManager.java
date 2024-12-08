@@ -69,4 +69,19 @@ public class CategoryManager {
             System.out.println(product);
         }
     }
+
+    public static ArrayList<String> getCategories() {
+        String query = "SELECT name FROM ProductCategory";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            ResultSet rs = ps.executeQuery();
+            ArrayList<String> categories = new ArrayList<>();
+            while (rs.next()) {
+                categories.add(rs.getString("name"));
+            }
+            return categories;
+        } catch (SQLException e) {
+            System.out.println("Error fetching categories: " + e.getMessage());
+            return null;
+        }
+    }
 }

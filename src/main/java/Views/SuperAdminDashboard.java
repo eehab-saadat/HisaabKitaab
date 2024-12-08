@@ -13,11 +13,11 @@ public class SuperAdminDashboard extends MainFrame{
 
     EmployeeManager employeeManager;
 
-    public SuperAdminDashboard() {
+    public SuperAdminDashboard(Employee emp) {
 
         employeeManager = new EmployeeManager();
 
-        MainPanel mainPanel = new MainPanel();
+        MainPanel mainPanel = new MainPanel(this, emp);
         setPanel(mainPanel);
 
         ArrayList<Employee> branchManagers = employeeManager.getEmployees('B');
@@ -34,10 +34,14 @@ public class SuperAdminDashboard extends MainFrame{
         mainPanel.addSideMenuOption("Cashiers", cashiersView, cashiersView::refreshTable);
         mainPanel.addSideMenuOption("Data Logger", dataLoggersView, dataLoggersView::refreshTable);
 
+        if(emp.isFirstTime()){
+            ChangePasswordPopup.showChangePasswordPopup(this, "Change Default Password", emp);
+        }
+
         mainPanel.setFirstPanel();
     }
 
     public static void main(String[] args) {
-        new SuperAdminDashboard();
+        //new SuperAdminDashboard();
     }
 }
