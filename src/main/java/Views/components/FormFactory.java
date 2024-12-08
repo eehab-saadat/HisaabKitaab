@@ -1,7 +1,7 @@
 package Views.components;
 
 import Common.Constants;
-import Services.EmployeeManager;
+import Services.*;
 
 import javax.swing.*;
 import java.awt.*;
@@ -78,7 +78,126 @@ public class FormFactory {
 
         return form;
     }
-    public static CustomForm
+    public static CustomForm createAddVendorForm() {
+        LinkedHashMap<String, Component> form_elements = new LinkedHashMap<>();
+        // creating elements
+        RoundedTextField vendor_name = new RoundedTextField(150, 30);
+        vendor_name.setPreferredSize(new Dimension(150, 30));
+        RoundedTextField vendor_address = new RoundedTextField(150, 30);
+        vendor_address.setPreferredSize(new Dimension(150, 30));
+        RoundedTextField vendor_phone = new RoundedTextField(150, 30);
+        vendor_phone.setPreferredSize(new Dimension(150, 30));
+        // putting elements in the form
+        form_elements.put("Name:", vendor_name);
+        form_elements.put("Address:", vendor_address);
+        form_elements.put("Phone:", vendor_phone);
+        // adding actions
+        CustomForm form = new CustomForm("New Vendor", "addVendor", form_elements);
+        RoundedButton btn_submit = form.getSubmitButton();
+        btn_submit.addActionListener(e -> {
+            try {
+                VendorManager.addVendor(
+                        vendor_name.getText(),
+                        vendor_address.getText(),
+                        vendor_phone.getText()
+                );
+                form.clearForm();
+                CustomPopup.showPopup(null, "Vendor added successfully!!", "OK", false);
+            } catch (Exception ex) {
+                CustomPopup.showPopup(null, "Error: Could not add vendor", "OK", true);
+            }
+        });
+        return form;
+    }
+    public static void createAddManufacturerForm() {
+        LinkedHashMap<String, Component> form_elements = new LinkedHashMap<>();
+        // creating elements
+        RoundedTextField txt_manufacturer_name = new RoundedTextField(150, 30);
+        RoundedTextField txt_manufacturer_address = new RoundedTextField(150, 30);
+        RoundedTextField txt_manufacturer_email = new RoundedTextField(150, 30);
+        // putting elements in the form
+        form_elements.put("Name:", txt_manufacturer_name);
+        form_elements.put("Address:", txt_manufacturer_address);
+        form_elements.put("Email:", txt_manufacturer_email);
+        // adding actions
+        CustomForm form = new CustomForm("New Manufacturer", "addManufacturer", form_elements);
+        RoundedButton btn_submit = form.getSubmitButton();
+        btn_submit.addActionListener(e -> {
+            try {
+                ManufacturerManager.addManufacturer(
+                        txt_manufacturer_name.getText(),
+                        txt_manufacturer_address.getText(),
+                        txt_manufacturer_email.getText()
+                );
+                form.clearForm();
+                CustomPopup.showPopup(null, "Manufacturer added successfully!!", "OK", false);
+            } catch (Exception ex) {
+                form.clearForm();
+                CustomPopup.showPopup(null, "Error: Could not add manufacturer", "OK", true);
+            }
+        });
+    }
+    public static void createAddProductForm(ArrayList<String> vendors, ArrayList<String> categories, ArrayList<String> manufacturers) {
+        LinkedHashMap<String, Component> form_elements = new LinkedHashMap<>();
+        // creating elements
+        RoundedTextField txt_name = new RoundedTextField(100, 25);
+        RoundedComboBox cb_category = new RoundedComboBox(categories.toArray(new String[0]));
+        RoundedComboBox cb_vendors = new RoundedComboBox(vendors.toArray(new String[0]));
+        JSpinner spn_cost_price = new RoundedSpinner(new SpinnerNumberModel(0.0, 0.0, 100000.0, 1));
+        JSpinner spn_sell_price = new RoundedSpinner(new SpinnerNumberModel(0.0, 0.0, 100000.0, 1));
+        RoundedComboBox cb_manufacturer = new RoundedComboBox(manufacturers.toArray(new String[0]));
+        // putting elements in the form
+        form_elements.put("Name:", txt_name);
+        form_elements.put("Category:", cb_category);
+        form_elements.put("Vendor:", cb_vendors);
+        form_elements.put("Cost Price:", spn_cost_price);
+        form_elements.put("Selling Price:", spn_sell_price);
+        form_elements.put("Manufacturer:", cb_manufacturer);
+        // adding actions
+        CustomForm form = new CustomForm("New Product", "addProduct", form_elements);
+        RoundedButton btn_submit = form.getSubmitButton();
+        btn_submit.addActionListener(e -> {
+            try {
+                // add product to the database
+                 ProductManager.addProduct(
+                         txt_name.getText(),
+                         CategoryManager.getCategoryId((String) cb_category.getSelectedItem()),
+                         VendorManager.getVendorId((String) cb_vendors.getSelectedItem()),
+                         (double) spn_cost_price.getValue(),
+                         (double) spn_sell_price.getValue()
+                 );
+                form.clearForm();
+                CustomPopup.showPopup(null, "Product added successfully!!", "OK", false);
+            } catch (Exception ex) {
+                form.clearForm();
+                CustomPopup.showPopup(null, "Error: Could not add product", "OK", true);
+            }
+        });
+    }
+    public static CustomForm createAddBranchForm() {
+        LinkedHashMap<String, Component> form_elements = new LinkedHashMap<>();
+        // creating elements
+        RoundedTextField txt_branch_address = new RoundedTextField(150, 30);
+        // putting elements in the form
+        form_elements.put("Address:", txt_branch_address);
+        // adding actions
+        CustomForm form = new CustomForm("New Branch", "addBranch", form_elements);
+        RoundedButton btn_submit = form.getSubmitButton();
+        btn_submit.addActionListener(e -> {
+            try {
+                // add branch to the database
+                BranchManager.addBranch(
+                        txt_branch_address.getText()
+                );
+                form.clearForm();
+                CustomPopup.showPopup(null, "Branch added successfully!!", "OK", false);
+            } catch (Exception ex) {
+                form.clearForm();
+                CustomPopup.showPopup(null, "Error: Could not add branch", "OK", true);
+            }
+        });
+        return form;
+    }
     public static CustomForm createForm(String type) {
         LinkedHashMap<String, Component> form_elements = new LinkedHashMap<>();
         switch (type) {
