@@ -1,6 +1,9 @@
 package Views.components;
 
 import Common.Constants;
+import Models.Manufacturer;
+import Models.Product;
+import Models.Vendor;
 import Services.*;
 
 import javax.swing.*;
@@ -161,8 +164,56 @@ public class FormFactory {
         // select branch
         // enter quantity
         // slect manufacturer
-
         LinkedHashMap<String, Component> form_elements = new LinkedHashMap<>();
+        // creating elements
+        ArrayList<Product> products = ProductManager.getProducts();
+        ArrayList<String> product_names = new ArrayList<>();
+        for (Product product: products) {
+            if(product!=null) product_names.add(product.getName());
+        }
+        RoundedComboBox<String> cb_products = new RoundedComboBox<>(product_names.toArray(new String[0]));
+        ArrayList<Vendor> vendors = VendorManager.getVendors();
+        for(Vendor vendor: vendors) {
+            if(vendor!=null) product_names.add(vendor.getName());
+        }
+        RoundedComboBox<String> cb_vendors = new RoundedComboBox<>(product_names.toArray(new String[0]));
+        ArrayList<Manufacturer> manufacturers = ManufacturerManager.getManufacturers();
+        ArrayList<String> manufacturer_names = new ArrayList<>();
+        for(Manufacturer manufacturer: manufacturers) {
+            if (manufacturer != null) manufacturer_names.add(manufacturer.getName());
+        }
+        RoundedComboBox<String> cb_manufacturer = new RoundedComboBox<>(manufacturer_names.toArray(new String[0]));
+        RoundedSpinner spn_quantity_perCarton = new RoundedSpinner(new SpinnerNumberModel(0, 0, 1000, 1));
+        RoundedSpinner spn_cartons = new RoundedSpinner(new SpinnerNumberModel(0, 0, 10000, 1));
+        RoundedComboBox<String> cb_branch = new RoundedComboBox<>(branches.toArray(new String[0]));
+
+        // putting elements in the form
+        form_elements.put("Product:", cb_products);
+        form_elements.put("Vendor:", cb_vendors);
+        form_elements.put("Manufacturer:", cb_manufacturer);
+        form_elements.put("Units per Carton:", spn_quantity_perCarton);
+        form_elements.put("Cartons:", spn_cartons);
+        form_elements.put("Branch:", cb_branch);
+        // adding actions
+        CustomForm form = new CustomForm("Update Inventory", "updateInventory", form_elements);
+        RoundedButton btn_submit = form.getSubmitButton();
+        btn_submit.addActionListener(e -> {
+            try {
+                // add product to the database
+                InventoryManager.addProduct(
+                        VendorManager.getVendorId((String) cb_vendors.getSelectedItem()),
+                        ManufacturerManager.getManufacturerId((String) cb_manufacturer.getSelectedItem()),
+                        (int) spn_quantity_perCarton.getValue(),
+                        (int) spn_cartons.getValue(),
+                        Integer.parseInt((String) cb_branch.getSelectedItem())
+                );
+                form.clearForm();
+                CustomPopup.showPopup(null, "Inventory updated successfully!!", "OK", false);
+            } catch (Exception ex) {
+                form.clearForm();
+                CustomPopup.showPopup(null, "Error: Could not update inventory", "OK", true);
+            }
+        });
 
     }
     public static CustomForm createAddBranchForm() {
@@ -276,15 +327,13 @@ public class FormFactory {
 
     public static void main(String[] args) {
         // crete fummy form to testproduct
-        ArrayList<String> employee_types = new ArrayList<>();
-        employee_types.add("Manager");
-        employee_types.add("Sales Person");
-        employee_types.add("Accountant");
+        // deep dopy into employee type
+        ArrayList<String> employee_types = new ArrayList<>(Constants.EMPLOYEE_TYPES);
 
         ArrayList<String> branches = new ArrayList<>();
-        branches.add("Branch 1");
-        branches.add("Branch 2");
-        branches.add("Branch 3");
+        branches.add("1");
+        branches.add("2");
+        branches.add("3");
 
 
         CustomForm form = FormFactory.createAddEmployeeForm(employee_types, branches);
