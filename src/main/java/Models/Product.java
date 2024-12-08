@@ -1,6 +1,8 @@
 package Models;
 
-public class Product {
+import java.io.Serializable;
+
+public class Product implements Serializable {
     // Attributes
     private int productId;
     private String name;

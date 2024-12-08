@@ -71,6 +71,58 @@ public class BillManager {
         }
     }
 
+    public static boolean updateBill(Bill bill) {
+        HashMap<Product, Integer> items = bill.getItems();
+        String query = "UPDATE Bill SET cashier_id = ? WHERE bill_id = ?";
+
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setInt(1, bill.getCashierId());
+            ps.setInt(2, bill.getBillId());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("Error updating bill: " + e.getMessage());
+            return false;
+        }
+
+        query = "UPDATE ProductSale SET units_sold = ? WHERE bill_id = ? AND product_id = ?";
+        for (Map.Entry<Product, Integer> item: items.entrySet()) {
+            try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+                assert ps != null;
+                ps.setInt(1, item.getValue());
+                ps.setInt(2, bill.getBillId());
+                ps.setInt(3, item.getKey().getProductId());
+                ps.executeUpdate();
+            } catch (SQLException e) {
+                System.out.println("Error updating product sale: " + e.getMessage());
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public static boolean updateBills(ArrayList<Bill> bills) {
+        for (Bill bill: bills) {
+            if (!updateBill(bill)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static boolean deleteBill(int bill_id) {
+        String query = "UPDATE Bill SET is_deleted = TRUE WHERE bill_id = ?";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setInt(1, bill_id);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            System.out.println("Error deleting bill: " + e.getMessage());
+            return false;
+        }
+    }
+
     public static int generateBill(int cashier_id) {
         String query = "INSERT INTO Bill (cashier_id) VALUES (?)";
         try (PreparedStatement ps = DBManager.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
