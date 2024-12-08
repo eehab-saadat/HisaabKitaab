@@ -177,6 +177,35 @@ public class BillManager {
         }
     }
 
+    public static HashMap<Integer, Integer> getBillMetaData(int id, String type) {
+        String query;
+        if (type.equalsIgnoreCase("cashier"))
+            query = "SELECT bill_id, cashier_id FROM Bill WHERE cashier_id = ?";
+        else if (type.equalsIgnoreCase("branch"))
+            query = """
+                SELECT bill_id, cashier_id FROM Bill
+                JOIN Employee e ON e.employee_id = cashier_id
+                WHERE e.branch_id = ?;
+                """;
+        else {
+            throw new IllegalArgumentException("Invalid Type Entered.");
+        }
+
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+            HashMap<Integer, Integer> bills = new HashMap<>();
+            while (rs.next()) {
+                bills.put(rs.getInt("bill_id"), rs.getInt("cashier_id"));
+            }
+            return bills;
+        } catch (SQLException e) {
+            System.out.println("Error fetching bill metadata: " + e.getMessage());
+            return null;
+        }
+    }
+
     public static ArrayList<Bill> getAllBills() {
         HashMap<Integer, Integer> meta_data = getBillMetaData();
         ArrayList<Bill> bills = new ArrayList<>();
