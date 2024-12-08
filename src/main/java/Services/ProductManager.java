@@ -113,28 +113,12 @@ public class ProductManager {
         }
     }
 
-    public static int getCategoryId(String category_name) {
-        String query = "SELECT category_id FROM ProductCategory WHERE name =?";
-        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
-            ps.setString(1, category_name);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                return rs.getInt("category_id");
-            } else {
-                return -1;
-            }
-        } catch (SQLException e) {
-            System.out.println("Error fetching Category ID for " + category_name + ": " + e.getMessage());
-            return -1;
-        }
-    }
-
     public static boolean updateProduct(Product product) {
         String query = "UPDATE Product SET name = ?, category_id = ?, manufacturer_id = ?, cost_price = ?, selling_price = ? WHERE product_id = ? AND is_deleted = FALSE";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
             ps.setString(1, product.getName());
-            ps.setInt(2, getCategoryId(product.getCategory()));
+            ps.setInt(2, CategoryManager.getCategoryId(product.getCategory()));
             ps.setInt(3, ManufacturerManager.getManufacturerId(product.getManufacturer()));
             ps.setDouble(4, product.getCostPrice());
             ps.setDouble(5, product.getSellingPrice());
