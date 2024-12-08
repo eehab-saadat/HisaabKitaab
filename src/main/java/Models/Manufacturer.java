@@ -66,6 +66,15 @@ public class Manufacturer {
         this.email = email;
     }
 
+    public String repr() {
+        return "Manufacturer{" +
+                "manufacturerId=" + manufacturerId +
+                ", name='" + name + '\'' +
+                ", address='" + address + '\'' +
+                ", email='" + email + '\'' +
+                '}';
+    }
+
     @Override
     public String toString() {
         return this.manufacturerId + "," + this.name + "," + this.address + "," + this.email;
