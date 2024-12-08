@@ -2,10 +2,7 @@ package Views;
 
 import Models.Employee;
 import Services.EmployeeManager;
-import Views.components.MainFrame;
-import Views.components.MainPanel;
-import Views.components.ModelsView;
-import Views.components.RoundedTextField;
+import Views.components.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -17,6 +14,7 @@ public class SuperAdminDashboard extends MainFrame{
     EmployeeManager employeeManager;
 
     public SuperAdminDashboard() {
+
         employeeManager = new EmployeeManager();
 
         MainPanel mainPanel = new MainPanel();
@@ -32,14 +30,11 @@ public class SuperAdminDashboard extends MainFrame{
         ModelsView cashiersView = new ModelsView("Cashiers", 'C', employeeColumns, true, false);
         ModelsView dataLoggersView = new ModelsView("Data Loggers", 'D', employeeColumns, true, false);
 
-
-
         mainPanel.addSideMenuOption("Branch Managers", branchManagersView, branchManagersView::refreshTable);
         mainPanel.addSideMenuOption("Cashiers", cashiersView, cashiersView::refreshTable);
         mainPanel.addSideMenuOption("Data Logger", dataLoggersView, dataLoggersView::refreshTable);
 
         mainPanel.setFirstPanel();
-
     }
 
     public static void main(String[] args) {

@@ -1,6 +1,7 @@
 package Views;
 
 import Common.Constants;
+import Models.Employee;
 import Services.EmployeeManager;
 import Views.components.*;
 
@@ -122,10 +123,10 @@ public class LoginPage extends MainFrame {
             String role = (String) comboBox.getSelectedItem();
             char roleChar = role.charAt(0);
 
-            System.out.println(username+password+roleChar);
+            Employee emp = employeeManager.login(username, password, roleChar);
 
-            if(employeeManager.login(username, password, roleChar) == null) {
-                JOptionPane.showMessageDialog(null, "Invalid Credentials", "Error", JOptionPane.ERROR_MESSAGE);
+            if(emp == null) {
+                CustomPopup.showPopup(this,  "Invalid Credentials", "OK", true);
                 return;
             }
 
@@ -134,13 +135,13 @@ public class LoginPage extends MainFrame {
                 new SuperAdminDashboard();
             } else if ("Branch Manager".equals(role)) {
                 dispose();
-                //new BranchManagerDashboard();
+                new BranchManagerDashboard(emp);
             } else if ("Cashier".equals(role)) {
                 dispose();
-                //new CashierDashboard();
+                //new CashierDashboard(emp);
             } else if ("Data Logger".equals(role)) {
                 dispose();
-                //new DataLoggerDashboard();
+                //new DataLoggerDashboard(emp);
             }
         });
 
