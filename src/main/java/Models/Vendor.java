@@ -71,6 +71,15 @@ public class Vendor {
         this.phone = phone;
     }
 
+    public String repr() {
+        return "Vendor{" +
+                "vendorId=" + vendorId +
+                ", address='" + address + '\'' +
+                ", phone='" + phone + '\'' +
+                ", name='" + name + '\'' +
+                '}';
+    }
+
     @Override
     public String toString() {
         return this.name + "," + this.vendorId + "," + this.address + "," + this.phone;

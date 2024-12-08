@@ -1,7 +1,9 @@
 package Models;
 
 
-public class Branch {
+import java.io.Serializable;
+
+public class Branch implements Serializable {
     // Attributes
     private int branchId;
     private String address;
@@ -37,6 +39,13 @@ public class Branch {
             throw new IllegalArgumentException("Address cannot be null or empty");
         }
         this.address = address;
+    }
+
+    public String repr() {
+        return "Branch{" +
+                "branchId=" + branchId +
+                ", address='" + address + '\'' +
+                '}';
     }
 
     @Override

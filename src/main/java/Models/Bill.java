@@ -1,14 +1,19 @@
 package Models;
 
-public class Bill {
+import java.io.Serializable;
+import java.util.HashMap;
+
+public class Bill implements Serializable {
     // Attributes
     private int billId;
     private int cashierId;
+    private HashMap<Product, Integer> items;
 
     // Constructor
-    public Bill(int billId, int cashierId) {
+    public Bill(int billId, int cashierId, HashMap<Product, Integer> items) {
         this.billId = billId;
         this.setCashierId(cashierId);
+        this.setItems(items);
     }
 
     public Bill(String entry) throws IllegalArgumentException {
@@ -26,6 +31,10 @@ public class Bill {
         return cashierId;
     }
 
+    public HashMap<Product, Integer> getItems() {
+        return items;
+    }
+
     // Setters
     public void setBillId(int billId) {
         this.billId = billId;
@@ -35,8 +44,29 @@ public class Bill {
         this.cashierId = cashierId;
     }
 
+    public void setItems(HashMap<Product, Integer> items) {
+        this.items = items;
+    }
+
     @Override
     public String toString() {
-        return this.billId + "," + this.cashierId;
+        return billId + "," + cashierId + "\n" + items;
+    }
+
+    public String repr() {
+        return "Bill{" +
+                "billId=" + billId +
+                ", cashierId=" + cashierId +
+                ", items=" + items +
+                '}';
+
+        // build string from items
+//        StringBuilder sb = new StringBuilder();
+//        sb.append(this.billId).append(",").append(this.cashierId).append("\n");
+//        for (Product product : items.keySet()) {
+//            sb.append(product.toString()).append(" x").append(items.get(product)).append("\n");
+//        }
+//        sb.append("\n");
+//        return sb.toString();
     }
 }

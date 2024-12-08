@@ -1,5 +1,6 @@
 package Services;
 
+import Models.Bill;
 import Models.Product;
 import Services.utils.DBManager;
 
@@ -9,6 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class BillManager {
+
 
     // Method to add a bill and update ProductSale table
     public static void addBillAndProductSales(int cashierId, HashMap<Product, Integer> productPurchasedMap) {
@@ -103,6 +105,10 @@ public class BillManager {
     }
 
     public static boolean checkout(HashMap<Product,Integer> product_cart, int cashier_id, int branch_id) {
+        if (!InventoryManager.isQuantityAvailable(product_cart, branch_id)) {
+            return false;
+        }
+
         int bill_id = generateBill(cashier_id);
         if (bill_id == -1) {
             return false;
@@ -118,18 +124,138 @@ public class BillManager {
         return true;
     }
 
+    public static HashMap<Product, Integer> getBillItems(int bill_id) {
+        String query = """
+                SELECT
+                        p.product_id,
+                        p.name AS name,
+                        pc.name AS category,
+                        m.name AS manufacturer,
+                        v.name AS vendor,
+                        p.cost_price,
+                        p.selling_price,
+                        ps.units_sold AS quantity
+                    FROM Product p
+                             JOIN ProductSale ps ON ps.product_id = p.product_id
+                             JOIN Bill b ON b.bill_id = ps.bill_id
+                             JOIN ProductVendor pv ON p.product_id = pv.product_id
+                             JOIN Vendor v ON v.vendor_id = pv.vendor_id
+                             JOIN ProductCategory pc ON pc.category_id = p.category_id
+                             JOIN Manufacturer m ON m.manufacturer_id = p.manufacturer_id
+                    WHERE b.bill_id = ?;
+            """;
+
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setInt(1, bill_id);
+            ResultSet rs = ps.executeQuery();
+            HashMap<Product, Integer> items = new HashMap<>();
+            while (rs.next()) {
+                Product product = ProductManager.pack(rs);
+                items.put(product, rs.getInt("quantity"));
+            }
+            return items;
+        } catch (SQLException e) {
+            System.out.println("Error fetching bill items: " + e.getMessage());
+            return null;
+        }
+    }
+
+    public static HashMap<Integer, Integer> getBillMetaData() {
+        String query = "SELECT bill_id, cashier_id FROM Bill";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ResultSet rs = ps.executeQuery();
+            HashMap<Integer, Integer> bills = new HashMap<>();
+            while (rs.next()) {
+                bills.put(rs.getInt("bill_id"), rs.getInt("cashier_id"));
+            }
+            return bills;
+        } catch (SQLException e) {
+            System.out.println("Error fetching bill metadata: " + e.getMessage());
+            return null;
+        }
+    }
+
+    public static HashMap<Integer, Integer> getBillMetaData(int id, String type) {
+        String query;
+        if (type.equalsIgnoreCase("cashier"))
+            query = "SELECT bill_id, cashier_id FROM Bill WHERE cashier_id = ?";
+        else if (type.equalsIgnoreCase("branch"))
+            query = """
+                SELECT bill_id, cashier_id FROM Bill
+                JOIN Employee e ON e.employee_id = cashier_id
+                WHERE e.branch_id = ?;
+                """;
+        else {
+            throw new IllegalArgumentException("Invalid Type Entered.");
+        }
+
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+            HashMap<Integer, Integer> bills = new HashMap<>();
+            while (rs.next()) {
+                bills.put(rs.getInt("bill_id"), rs.getInt("cashier_id"));
+            }
+            return bills;
+        } catch (SQLException e) {
+            System.out.println("Error fetching bill metadata: " + e.getMessage());
+            return null;
+        }
+    }
+
+    public static ArrayList<Bill> getAllBills() {
+        HashMap<Integer, Integer> meta_data = getBillMetaData();
+        ArrayList<Bill> bills = new ArrayList<>();
+        assert meta_data != null;
+        for (Map.Entry<Integer, Integer> entry : meta_data.entrySet()) {
+            HashMap<Product, Integer> items = getBillItems(entry.getKey());
+            if (items != null) {
+                bills.add(new Bill(entry.getKey(), entry.getValue(), items));
+            }
+        }
+        if (bills.isEmpty()) {
+            return null;
+        }
+        return bills;
+    }
+
+    public static ArrayList<Bill> getAllBills(int id, String type) {
+        HashMap<Integer, Integer> meta_data = getBillMetaData(id, type);
+        ArrayList<Bill> bills = new ArrayList<>();
+        assert meta_data != null;
+        for (Map.Entry<Integer, Integer> entry : meta_data.entrySet()) {
+            HashMap<Product, Integer> items = getBillItems(entry.getKey());
+            if (items != null) {
+                bills.add(new Bill(entry.getKey(), entry.getValue(), items));
+            }
+        }
+        if (bills.isEmpty()) {
+            return null;
+        }
+        return bills;
+    }
+
     public static void main(String[] args) {
 //        InventoryManager.addProduct()
-        ArrayList<Product> products = ProductManager.getProducts();
-        HashMap<Product, Integer> cart = new HashMap<>();
-        cart.put(products.get(0), 5);
-        cart.put(products.get(1), 10);
-        if (InventoryManager.isQuantityAvailable(cart, 1)) {
-            System.out.println("Quantity available");
-            System.out.println(checkout(cart, 2, 1));
-            System.out.println("Products checked out.");
-        } else {
-            System.out.println("Quantity not available");
+//        System.out.println(getBillItems(1));
+        ArrayList<Bill> bills = getAllBills();
+        System.out.println("Printing Bills");
+        for (Bill bill : bills) {
+            System.out.println(bill);
         }
+//        ArrayList<Product> products = ProductManager.getProducts();
+//        HashMap<Product, Integer> cart = new HashMap<>();
+//        cart.put(products.get(0), 5);
+//        cart.put(products.get(1), 10);
+//        if (InventoryManager.isQuantityAvailable(cart, 1)) {
+//            System.out.println("Quantity available");
+//            System.out.println(checkout(cart, 2, 1));
+//            System.out.println("Products checked out.");
+//        } else {
+//            System.out.println("Quantity not available");
+//        }
     }
 }
