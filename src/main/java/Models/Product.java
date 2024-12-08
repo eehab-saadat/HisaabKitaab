@@ -98,12 +98,12 @@ public class Product {
         this.sellingPrice = sellingPrice;
     }
 
-    public String toCSV() {
+    @Override
+    public String toString() {
         return this.productId + "," + this.name + "," + this.category + "," + this.manufacturer + "," + this.costPrice + "," + this.sellingPrice;
     }
 
-    @Override
-    public String toString() {
+    public String repr() {
         return "Product{" +
                 "productId=" + productId +
                 ", name='" + name + '\'' +

@@ -71,8 +71,7 @@ public class Vendor {
         this.phone = phone;
     }
 
-    @Override
-    public String toString() {
+    public String repr() {
         return "Vendor{" +
                 "vendorId=" + vendorId +
                 ", address='" + address + '\'' +
@@ -81,7 +80,8 @@ public class Vendor {
                 '}';
     }
 
-    public String toCSV() {
+    @Override
+    public String toString() {
         return this.name + "," + this.vendorId + "," + this.address + "," + this.phone;
     }
 }
