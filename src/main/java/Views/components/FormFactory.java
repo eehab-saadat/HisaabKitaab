@@ -200,13 +200,17 @@ public class FormFactory {
         btn_submit.addActionListener(e -> {
             try {
                 // add product to the database
+                int productId = -1;
+                for(Product product: products) {
+                    if(product.getName().equals((String) cb_products.getSelectedItem())) {
+                        productId = product.getProductId();
+                        break;
+                    }
+                }
                 InventoryManager.addProduct(
-                        ProductManager. ((String) cb_products.getSelectedItem()),
-                        VendorManager.getVendorId((String) cb_vendors.getSelectedItem()),
-                        ManufacturerManager.getManufacturerId((String) cb_manufacturer.getSelectedItem()),
-                        (int) spn_quantity_perCarton.getValue(),
-                        (int) spn_cartons.getValue(),
-                        Integer.parseInt((String) cb_branch.getSelectedItem())
+                        productId,
+                        Integer.parseInt(cb_branch.getSelectedItem().toString()),
+                        Integer.parseInt(spn_quantity_perCarton.getValue().toString()) * Integer.parseInt(spn_cartons.getValue().toString())
                 );
                 form.clearForm();
                 CustomPopup.showPopup(null, "Inventory updated successfully!!", "OK", false);

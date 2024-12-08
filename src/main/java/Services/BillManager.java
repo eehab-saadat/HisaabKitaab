@@ -222,6 +222,22 @@ public class BillManager {
         return bills;
     }
 
+    public static ArrayList<Bill> getAllBills(int id, String type) {
+        HashMap<Integer, Integer> meta_data = getBillMetaData(id, type);
+        ArrayList<Bill> bills = new ArrayList<>();
+        assert meta_data != null;
+        for (Map.Entry<Integer, Integer> entry : meta_data.entrySet()) {
+            HashMap<Product, Integer> items = getBillItems(entry.getKey());
+            if (items != null) {
+                bills.add(new Bill(entry.getKey(), entry.getValue(), items));
+            }
+        }
+        if (bills.isEmpty()) {
+            return null;
+        }
+        return bills;
+    }
+
     public static void main(String[] args) {
 //        InventoryManager.addProduct()
 //        System.out.println(getBillItems(1));
