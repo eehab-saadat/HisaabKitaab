@@ -138,7 +138,7 @@ public class LoginPage extends MainFrame {
                 new BranchManagerDashboard(emp);
             } else if ("Cashier".equals(role)) {
                 dispose();
-                //new CashierDashboard(emp);
+                new CashierDashboard(emp);
             } else if ("Data Logger".equals(role)) {
                 dispose();
                 //new DataLoggerDashboard(emp);
