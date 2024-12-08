@@ -1,6 +1,10 @@
 package Views.components;
 
 import Common.*;
+import Models.Bill;
+import Services.BillManager;
+import Services.ReceiptManager;
+
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -37,6 +41,9 @@ public class TableView extends JPanel {
 
     public TableView(ArrayList<?> objects, ArrayList<String> columnNamesList, boolean isSearchable, boolean isFirstColumnEditable) {
         data = new ArrayList<>();
+        if(objects==null){
+            objects = new ArrayList<>();
+        }
         for (Object object : objects) {
             String[] arr = object.toString().split(",");
             ArrayList<String> row = new ArrayList<>();
@@ -123,10 +130,9 @@ public class TableView extends JPanel {
         ) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                if(isFirstColumnEditable){
+                if (isFirstColumnEditable) {
                     return true;
-                }
-                else{
+                } else {
                     return column != 0;
                 }
             }
@@ -151,31 +157,6 @@ public class TableView extends JPanel {
             }
         });
 
-//        tableModel.addTableModelListener(e -> {
-//            if (e.getType() == javax.swing.event.TableModelEvent.UPDATE) {
-//                int row = e.getFirstRow();
-//                int column = e.getColumn();
-//                if (row >= 0 && row < original.size() && column > 0) { // Skip updates for the first column
-//                    ArrayList<String> dataRow = original.get(row);
-//                    if (column < dataRow.size()) {
-//                        String newValue = (String) tableModel.getValueAt(row, column);
-//                        dataRow.set(column, newValue);
-//
-//                        if (!filteredIndices.isEmpty() && row < filteredIndices.size()) {
-//                            int originalIndex = filteredIndices.get(row);
-//                            if (originalIndex >= 0 && originalIndex < original.size()) {
-//                                ArrayList<String> originalRow = original.get(originalIndex);
-//                                originalRow.set(column, newValue);
-//                            }
-//                        }
-//                    }
-//                    handleSearchTextChange();
-//                }
-//            }
-//        });
-
-
-
         table = new CustomJTable(tableModel);
         setupButtonRenderersAndEditors();
         scrollPane = new CustomJScrollPane(table);
@@ -189,7 +170,7 @@ public class TableView extends JPanel {
         searchBarPanel.setBackground(Constants.backgroundColor);
 
         removeAll();
-        if (isSearchable){
+        if (isSearchable) {
             add(searchBarPanel);
             add(Box.createRigidArea(new Dimension(0, 20)));
         }
@@ -201,12 +182,36 @@ public class TableView extends JPanel {
 
     private void setupButtonRenderersAndEditors() {
         try {
+            // Set up Delete button
             table.getColumn("").setCellRenderer(new ButtonRenderer("Delete"));
             table.getColumn("").setCellEditor(new ButtonEditor(new JCheckBox(), table, "Delete"));
-        } catch(Exception e){
 
+            // Set up Preview button
+            if (Arrays.asList(columnNames).contains("Preview")) {
+                table.getColumn("Preview").setCellRenderer(new ButtonRenderer("Preview"));
+                table.getColumn("Preview").setCellEditor(new ButtonEditor(new JCheckBox(), table, "Preview"));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
+
+    private ImageIcon getImageFromRowData(ArrayList<String> rowData) {
+        int billImageId = Integer.parseInt(rowData.get(0));
+        int cashierImageId = Integer.parseInt(rowData.get(1));
+        ReceiptManager.generateBill(new Bill(billImageId, cashierImageId, BillManager.getBillItems(billImageId)));
+        //ReceiptManager.printReceipt();
+        return ReceiptManager.getImage();
+    }
+
+    private void showImagePopup(ImageIcon image) {
+        // Display the image in a popup
+        JLabel label = new JLabel(image);
+        JScrollPane scrollPane = new JScrollPane(label);
+        scrollPane.setPreferredSize(new Dimension(500, 500));
+        JOptionPane.showMessageDialog(this, scrollPane, "Image Preview", JOptionPane.PLAIN_MESSAGE);
+    }
+
 
     public void refreshTable(ArrayList<?> objects) {
         data.clear();
@@ -269,17 +274,24 @@ public class TableView extends JPanel {
 
     public class ButtonEditor extends DefaultCellEditor {
         private final JButton button;
+        private final String actionType; // To differentiate between "Delete" and "Preview"
         private int clickedRow = -1; // To track the clicked row
 
-        public ButtonEditor(JCheckBox checkBox, JTable table, String label) {
+        public ButtonEditor(JCheckBox checkBox, JTable table, String actionType) {
             super(checkBox);
-            button = new JButton(label);
+            this.actionType = actionType;
+            button = new JButton(actionType);
             button.setOpaque(true);
+
             button.addActionListener(e -> {
                 if (clickedRow >= 0 && clickedRow < filteredIndices.size()) {
-                    handleDeleteAction(table, clickedRow);
+                    if ("Delete".equals(actionType)) {
+                        handleDeleteAction(table, clickedRow);
+                    } else if ("Preview".equals(actionType)) {
+                        handlePreviewAction(table, clickedRow);
+                    }
                 }
-                fireEditingStopped(); // End editing after handling the delete action
+                fireEditingStopped(); // End editing after handling the action
             });
         }
 
@@ -300,6 +312,17 @@ public class TableView extends JPanel {
             return super.stopCellEditing();
         }
 
+        private void handlePreviewAction(JTable table, int row) {
+            ArrayList<String> rowData = original.get(filteredIndices.get(row));
+            ImageIcon image = getImageFromRowData(rowData);
+            if (image != null) {
+                showImagePopup(image);
+            } else {
+                System.out.println("null");
+                //JOptionPane.showMessageDialog(this, "No image available for preview.", "Preview Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+
         private void handleDeleteAction(JTable table, int row) {
             if (row >= 0 && row < filteredIndices.size()) {
                 int originalIndex = filteredIndices.get(row);
@@ -313,14 +336,14 @@ public class TableView extends JPanel {
                 // Remove the row's mapping from filteredIndices
                 filteredIndices.remove(row);
 
-                // Rebuild filteredIndices to reflect shifts in original list
+                // Rebuild filteredIndices to reflect shifts in the original list
                 for (int i = 0; i < filteredIndices.size(); i++) {
                     if (filteredIndices.get(i) > originalIndex) {
                         filteredIndices.set(i, filteredIndices.get(i) - 1);
                     }
                 }
 
-                if(delete_callback != null){
+                if (delete_callback != null) {
                     delete_callback.accept(originalIndex);
                 }
 
@@ -328,8 +351,8 @@ public class TableView extends JPanel {
                 handleSearchTextChange();
             }
         }
-
     }
+
 
 
 }

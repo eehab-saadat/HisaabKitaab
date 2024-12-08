@@ -303,14 +303,14 @@ public class ReportsPanel extends JPanel {
 
         // Convert data from util to sql Date
 
-        //totalSales = StatsManager.calculateTotalSales(branch_id, new java.sql.Date(startDate.getTime()), new java.sql.Date(endDate.getTime()));
+        totalSales = StatsManager.calculateTotalSales(branch_id, new java.sql.Date(startDate.getTime()), new java.sql.Date(endDate.getTime()));
         soldCosts = StatsManager.calculateSoldCosts(branch_id, new java.sql.Date(startDate.getTime()), new java.sql.Date(endDate.getTime()));
         inventoryCosts = StatsManager.calculateInventoryCosts(branch_id);
         //inventoryCosts = 0;
-        salaryCosts = StatsManager.calculateSalaries();
+        salaryCosts = StatsManager.calculateSalaries(branch_id);
         //salaryCosts = 0;
         totalCosts = StatsManager.calculateTotalCosts(branch_id, new java.sql.Date(startDate.getTime()), new java.sql.Date(endDate.getTime()));
-        //totalProfit = StatsManager.calculateTotalProfit(branch_id, new java.sql.Date(startDate.getTime()), new java.sql.Date(endDate.getTime()));
+        totalProfit = StatsManager.calculateTotalProfit(branch_id, new java.sql.Date(startDate.getTime()), new java.sql.Date(endDate.getTime()));
 
         lbl_total_sales_value.setText("Total Sales: $" + totalSales);
         lbl_total_costs_value.setText("Total Costs: $" + totalCosts);

@@ -119,6 +119,7 @@ public class BillManager {
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             System.out.println("Error deleting bill: " + e.getMessage());
+            e.printStackTrace();
             return false;
         }
     }

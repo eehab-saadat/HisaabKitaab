@@ -109,6 +109,7 @@ public class FormFactory {
 
                 } catch (Exception ex) {
                     CustomPopup.showPopup(null, "Error: Could not add employee. Details: " + ex.getMessage(), "OK", true);
+                    System.out.println("Error: " + ex.getMessage());
                 }
             }).start();
         });
