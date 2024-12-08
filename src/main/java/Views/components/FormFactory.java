@@ -70,7 +70,6 @@ public class FormFactory {
                 // double costPrice, double sellingPrice
                 JSpinner spn_cost_price = new JSpinner(new SpinnerNumberModel(0.0, 0.0, 100000.0, 1));
                 JSpinner spn_sell_price = new JSpinner(new SpinnerNumberModel(0.0, 0.0, 100000.0, 1));
-
                 form_elements.put("txt_name", txt_name);
                 form_elements.put("category", cb_category);
                 form_elements.put("vendor", cb_vendors);

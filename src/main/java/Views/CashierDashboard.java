@@ -27,7 +27,7 @@ public class CashierDashboard extends MainFrame {
     }
   
     public static void main(String[] args) {
-        new CashierDashboard(EmployeeManager.getEmployee(2));
+        //new CashierDashboard();
     }
 }
 
