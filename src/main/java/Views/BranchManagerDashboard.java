@@ -2,11 +2,13 @@ package Views;
 
 import Common.Constants;
 import Models.Employee;
+import Models.Manufacturer;
 import Models.Product;
-import Services.EmployeeManager;
-import Services.ProductManager;
+import Models.Vendor;
+import Services.*;
 import Views.components.*;
 
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 
@@ -33,9 +35,37 @@ public class BranchManagerDashboard extends MainFrame {
         ModelsView dataLoggersView = new ModelsView("Data Loggers", 'D', employeeColumns, true, false);
         ModelsView productsView = new ModelsView("Products", products, productColumns, true, false);
 
+        // getting forms from the form factory
+        ArrayList<String> employee_types = new ArrayList<>(Arrays.asList(Constants.CASHIER, Constants.DATALOGGER));
+        ArrayList<String> branch_ids = new ArrayList<>(Arrays.asList(String.valueOf(emp.getBranchId())));
+        ArrayList<Vendor> vendors = VendorManager.getVendors();
+        ArrayList<String> vendorNames = new ArrayList<>();
+        for(Vendor vendor : vendors){
+            if(vendor!=null) vendorNames.add(vendor.getName());
+        }
+
+        ArrayList<String> categories = CategoryManager.getCategories();
+
+        ArrayList<Manufacturer> manufacturers =  ManufacturerManager.getManufacturers();
+        ArrayList<String> manufacturerNames = new ArrayList<>();
+        for(Manufacturer manufacturer : manufacturers){
+            if(manufacturer!=null) manufacturerNames.add(manufacturer.getName());
+        }
+
+
+        CustomForm newEmployeeForm = FormFactory.createAddEmployeeForm(employee_types, branch_ids);
+        CustomForm newProductForm = FormFactory.createAddProductForm(vendorNames, categories, manufacturerNames);
+        CustomForm newManufacturerForm = FormFactory.createAddManufacturerForm();
+        CustomForm newVendorForm = FormFactory.createAddVendorForm();
+
         mainPanel.addSideMenuOption("Cashiers", cashiersView, cashiersView::refreshTable);
         mainPanel.addSideMenuOption("Data Logger", dataLoggersView, dataLoggersView::refreshTable);
         mainPanel.addSideMenuOption("Products", productsView, productsView::refreshTable);
+        mainPanel.addSideMenuOption("New Employee", newEmployeeForm);
+        mainPanel.addSideMenuOption("New Product", newProductForm);
+        mainPanel.addSideMenuOption("New Manufacturer", newManufacturerForm);
+        mainPanel.addSideMenuOption("New Vendor", newVendorForm);
+
 
         if(emp.isFirstTime()){
             ChangePasswordPopup.showChangePasswordPopup(this, "Change Default Password", emp);

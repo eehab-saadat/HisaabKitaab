@@ -93,7 +93,7 @@ public class FormFactory {
         });
         return form;
     }
-    public static void createAddManufacturerForm() {
+    public static CustomForm createAddManufacturerForm() {
         LinkedHashMap<String, Component> form_elements = new LinkedHashMap<>();
         // creating elements
         RoundedTextField txt_manufacturer_name = new RoundedTextField(150, 30);
@@ -120,8 +120,9 @@ public class FormFactory {
                 CustomPopup.showPopup(null, "Error: Could not add manufacturer", "OK", true);
             }
         });
+        return form;
     }
-    public static void createAddProductForm(ArrayList<String> vendors, ArrayList<String> categories, ArrayList<String> manufacturers) {
+    public static CustomForm createAddProductForm(ArrayList<String> vendors, ArrayList<String> categories, ArrayList<String> manufacturers) {
         LinkedHashMap<String, Component> form_elements = new LinkedHashMap<>();
         // creating elements
         RoundedTextField txt_name = new RoundedTextField(100, 25);
@@ -157,8 +158,9 @@ public class FormFactory {
                 CustomPopup.showPopup(null, "Error: Could not add product", "OK", true);
             }
         });
+        return form;
     }
-    public static void createUpdateInventoryForm(ArrayList<String> branches) {
+    public static CustomForm createUpdateInventoryForm(ArrayList<Integer> branches) {
         // select a product
         // select vendor
         // select branch
@@ -185,7 +187,7 @@ public class FormFactory {
         RoundedComboBox<String> cb_manufacturer = new RoundedComboBox<>(manufacturer_names.toArray(new String[0]));
         RoundedSpinner spn_quantity_perCarton = new RoundedSpinner(new SpinnerNumberModel(0, 0, 1000, 1));
         RoundedSpinner spn_cartons = new RoundedSpinner(new SpinnerNumberModel(0, 0, 10000, 1));
-        RoundedComboBox<String> cb_branch = new RoundedComboBox<>(branches.toArray(new String[0]));
+        RoundedComboBox<Integer> cb_branch = new RoundedComboBox<>(branches.toArray(new Integer[0]));
 
         // putting elements in the form
         form_elements.put("Product:", cb_products);
@@ -209,7 +211,7 @@ public class FormFactory {
                 }
                 InventoryManager.addProduct(
                         productId,
-                        Integer.parseInt(cb_branch.getSelectedItem().toString()),
+                        (int) cb_branch.getSelectedItem(),
                         Integer.parseInt(spn_quantity_perCarton.getValue().toString()) * Integer.parseInt(spn_cartons.getValue().toString())
                 );
                 form.clearForm();
@@ -220,6 +222,7 @@ public class FormFactory {
             }
         });
 
+        return form;
     }
     public static CustomForm createAddBranchForm() {
         LinkedHashMap<String, Component> form_elements = new LinkedHashMap<>();
