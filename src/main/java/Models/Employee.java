@@ -152,8 +152,7 @@ public class Employee {
         this.type = type;
     }
 
-    @Override
-    public String toString() {
+    public String repr() {
         return "Employee{" +
                 "employeeId=" + employeeId +
                 ", branchId=" + branchId +
@@ -168,7 +167,8 @@ public class Employee {
                 '}';
     }
 
-    public String toCSV() {
+    @Override
+    public String toString() {
         return this.employeeId + "," + this.branchId + "," + this.name + "," + this.address + "," + this.phone + "," + this.username + "," + this.password + "," + this.email + "," + this.salary + "," + this.type;
     }
 }

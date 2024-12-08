@@ -49,6 +49,10 @@ public class Bill {
 
     @Override
     public String toString() {
+        return billId + "," + cashierId + "\n" + items;
+    }
+
+    public String repr() {
         return "Bill{" +
                 "billId=" + billId +
                 ", cashierId=" + cashierId +

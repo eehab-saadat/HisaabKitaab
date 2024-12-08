@@ -39,15 +39,15 @@ public class Branch {
         this.address = address;
     }
 
-    @Override
-    public String toString() {
+    public String repr() {
         return "Branch{" +
                 "branchId=" + branchId +
                 ", address='" + address + '\'' +
                 '}';
     }
 
-    public String toCSV() {
+    @Override
+    public String toString() {
         return this.branchId + "," + this.address;
     }
 }
