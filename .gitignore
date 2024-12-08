@@ -37,8 +37,4 @@ build/
 ### Mac OS ###
 .DS_Store
 
-<<<<<<< HEAD
 /src/main/java/Storage/khaata.db
-=======
-src/main/java/Storage/khaata.db
->>>>>>> 114cfaf87f198879319bd8e06f285f9056a17016
