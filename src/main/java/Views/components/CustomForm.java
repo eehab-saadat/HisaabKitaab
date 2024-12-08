@@ -28,6 +28,10 @@ public class CustomForm extends JPanel {
         init(title);
     }
 
+    public LinkedHashMap<String, Component> getForm_elements() {
+        return form_elements;
+    }
+
     public void init(String title) {
         // main leyout of the form
         this.setLayout(new BorderLayout());
