@@ -41,6 +41,13 @@ public class Branch {
 
     @Override
     public String toString() {
+        return "Branch{" +
+                "branchId=" + branchId +
+                ", address='" + address + '\'' +
+                '}';
+    }
+
+    public String toCSV() {
         return this.branchId + "," + this.address;
     }
 }

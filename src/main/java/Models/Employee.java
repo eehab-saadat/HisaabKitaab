@@ -154,7 +154,21 @@ public class Employee {
 
     @Override
     public String toString() {
-        return this.employeeId + "," + this.branchId + "," + this.name + "," + this.address + "," + this.phone + "," +
-                this.username + "," + this.password + "," + this.email + "," + this.salary + "," + this.type;
+        return "Employee{" +
+                "employeeId=" + employeeId +
+                ", branchId=" + branchId +
+                ", name='" + name + '\'' +
+                ", address='" + address + '\'' +
+                ", phone='" + phone + '\'' +
+                ", username='" + username + '\'' +
+                ", password='" + password + '\'' +
+                ", email='" + email + '\'' +
+                ", salary=" + salary +
+                ", type=" + type +
+                '}';
+    }
+
+    public String toCSV() {
+        return this.employeeId + "," + this.branchId + "," + this.name + "," + this.address + "," + this.phone + "," + this.username + "," + this.password + "," + this.email + "," + this.salary + "," + this.type;
     }
 }

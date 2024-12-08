@@ -11,13 +11,13 @@ public class Product {
     private double sellingPrice;
 
     // Constructor
-    public Product(int productId, String name, String category, String vendor, String manufacturer, double costPrice, double sellingPrice) {
+    public Product(int productId, String name, String category, String manufacturer, String vendor, double costPrice, double sellingPrice) {
         this.productId = productId;
         this.setName(name);
         this.setCategory(category);
         this.setManufacturer(manufacturer);
-        this.setCostPrice(costPrice);
         this.setVendor(vendor);
+        this.setCostPrice(costPrice);
         this.setSellingPrice(sellingPrice);
     }
 
@@ -98,9 +98,20 @@ public class Product {
         this.sellingPrice = sellingPrice;
     }
 
+    public String toCSV() {
+        return this.productId + "," + this.name + "," + this.category + "," + this.manufacturer + "," + this.costPrice + "," + this.sellingPrice;
+    }
+
     @Override
     public String toString() {
-        return this.productId + "," + this.name + "," + this.category + "," + this.manufacturer + "," +
-                this.costPrice + "," + this.sellingPrice;
+        return "Product{" +
+                "productId=" + productId +
+                ", name='" + name + '\'' +
+                ", category='" + category + '\'' +
+                ", vendor='" + vendor + '\'' +
+                ", manufacturer='" + manufacturer + '\'' +
+                ", costPrice=" + costPrice +
+                ", sellingPrice=" + sellingPrice +
+                '}';
     }
 }
