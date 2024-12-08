@@ -37,4 +37,8 @@ public class DataLoggerDashboard extends MainFrame {
         mainPanel.setFirstPanel();
     }
 
+    public static void main(String[] args) {
+        new DataLoggerDashboard(EmployeeManager.getEmployee(3));
+    }
+
 }

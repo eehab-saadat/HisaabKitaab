@@ -14,7 +14,7 @@ public class MainFrame extends JFrame {
         setLocationRelativeTo(null);
         setUndecorated(true);
         setVisible(true);
-        setBackground(Constants.fadedColor);
+        setBackground(Constants.backgroundColor);
         setResizable(false);
 
         // Add custom header
@@ -23,11 +23,11 @@ public class MainFrame extends JFrame {
 
     private void addCustomHeader() {
         JPanel headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setPreferredSize(new Dimension(getWidth(), 50));
-        headerPanel.setBackground(Constants.backgroundColor);
+        headerPanel.setPreferredSize(new Dimension(getWidth(), 35));
+        headerPanel.setBackground(Constants.textColor);
 
         // Buttons panel
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10));
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
         buttonPanel.setOpaque(false);
 
         // Close button with image icon
