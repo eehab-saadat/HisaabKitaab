@@ -103,6 +103,10 @@ public class BillManager {
     }
 
     public static boolean checkout(HashMap<Product,Integer> product_cart, int cashier_id, int branch_id) {
+        if (!InventoryManager.isQuantityAvailable(product_cart, branch_id)) {
+            return false;
+        }
+
         int bill_id = generateBill(cashier_id);
         if (bill_id == -1) {
             return false;
