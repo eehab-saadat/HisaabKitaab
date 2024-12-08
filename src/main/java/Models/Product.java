@@ -102,7 +102,7 @@ public class Product implements Serializable {
 
     @Override
     public String toString() {
-        return this.productId + "," + this.name + "," + this.category + "," + this.manufacturer + "," + this.costPrice + "," + this.sellingPrice;
+        return this.productId + "," + this.name + "," + this.category + "," + this.manufacturer + "," + this.vendor + "," + this.costPrice + "," + this.sellingPrice;
     }
 
     public String repr() {
