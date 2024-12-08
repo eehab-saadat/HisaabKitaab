@@ -112,7 +112,7 @@ class CashierDashboardPanel extends JPanel {
         // Reduced the width of the right panel
         //divider location should be screen width minus 200
         int screen_width = Toolkit.getDefaultToolkit().getScreenSize().width;
-        split_pane.setDividerLocation(screen_width - 230); // Adjusted to make the right panel narrower
+        split_pane.setDividerLocation(screen_width - 260); // Adjusted to make the right panel narrower
         split_pane.setResizeWeight(0.75);
 
         add(split_pane, BorderLayout.CENTER);
@@ -377,7 +377,11 @@ class CashierDashboardPanel extends JPanel {
         if(JOptionPane.showConfirmDialog(this, "Are you sure you want to clear all items from cart?") != JOptionPane.YES_OPTION) {
             cart.clear();// remove all items from cart
             DefaultTableModel model = (DefaultTableModel) tbl_items_added.getModel();
-            model.setRowCount(0);
+            int size= model.getRowCount();
+            for(int i=0; i<size; i++){
+                model.removeRow(i);
+            }
+
             updateBillSummary();
         }
     }
@@ -385,11 +389,12 @@ class CashierDashboardPanel extends JPanel {
     private void onCheckout(ActionEvent e) {
         /* TODO: how popup asking for cash or card. If cash, then ask for amount and calculate change and show and add to current session cash in counter
         */
-        if(cart.size() == 0 ) {
+        if(cart.isEmpty()) {
             JOptionPane.showMessageDialog(this, "No items in cart to checkout");
             return;
         }
         JOptionPane.showMessageDialog(this, "Checkout complete!");
+        setCurrentCashInCounterLabel();
     }
 
     private void updateBillSummary() {
@@ -408,7 +413,6 @@ class CashierDashboardPanel extends JPanel {
         lbl_tax.setText("+Rs. %.2f".formatted(tax));
         lbl_total.setText("Rs. %.2f".formatted(total));
         total_session_sales = (float) total; // Update session sales
-        setCurrentCashInCounterLabel();
     }
 
     public void setIdsCB(ArrayList<String> ids) {
