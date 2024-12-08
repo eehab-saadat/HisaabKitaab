@@ -83,6 +83,10 @@ public class Employee {
         return type;
     }
 
+    public boolean isFirstTime() {
+        return this.password.equals("Password_123");
+    }
+
     // Setters
     public void setEmployeeId(int employeeId) {
         this.employeeId = employeeId;
