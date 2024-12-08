@@ -2,7 +2,11 @@ package Views.components;
 
 import Common.Constants;
 import Models.Employee;
+import Models.Vendor;
+import Services.BranchManager;
 import Services.EmployeeManager;
+import Services.ProductManager;
+import Services.VendorManager;
 
 import javax.swing.*;
 import java.awt.*;
@@ -14,6 +18,7 @@ public class ModelsView extends JPanel {
     TableView tableView;
     char type;
     Method method = null;
+    String title;
 
     public ModelsView(String title, ArrayList<?> array, ArrayList<String> names, boolean isSearchable, boolean isFirstColumnEditable) {
 
@@ -22,6 +27,7 @@ public class ModelsView extends JPanel {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBorder(BorderFactory.createEmptyBorder(0, 50, 0, 50));
 
+        this.title = title;
         ArrayList<String> newNames = new ArrayList<>();
         newNames.addAll(names);
         newNames.add("");
@@ -54,23 +60,24 @@ public class ModelsView extends JPanel {
     }
 
     public ModelsView(String title, char type, ArrayList<String> names, boolean isSearchable, boolean isFirstColumnEditable) {
-        this(title, new EmployeeManager().getEmployees(type), names, isSearchable, isFirstColumnEditable);
+        this(title, EmployeeManager.getEmployees(type), names, isSearchable, isFirstColumnEditable);
         this.type = type;
     }
 
     public void refreshTable() {
-        tableView.refreshTable(new EmployeeManager().getEmployees(type));
-    }
-
-    public void refreshTable(String name){
-        switch(name){
-            case "Products":
-                tableView.refreshTable(new EmployeeManager().getEmployees('C'));
-                break;
-            case "Bills":
-                tableView.refreshTable(new EmployeeManager().getEmployees('D'));
-                break;
+        if(title.equals("Products")) {
+            tableView.refreshTable(ProductManager.getProducts());
         }
+        else if(title.equals("Vendors")){
+            tableView.refreshTable(VendorManager.getVendors());
+        }
+        else if(title.equals("Branches")){
+            tableView.refreshTable(BranchManager.getBranches());
+        }
+        else{
+            tableView.refreshTable(EmployeeManager.getEmployees(type));
+        }
+
     }
 
 

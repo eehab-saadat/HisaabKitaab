@@ -29,12 +29,13 @@ public class BranchManagerDashboard extends MainFrame {
         ArrayList<String> employeeColumns = new ArrayList<>(Arrays.asList("Employee ID", "Branch ID", "Name", "Address", "Phone", "Username", "Password", "Email", "Salary", "Type"));
         ArrayList<String> productColumns = new ArrayList<>(Arrays.asList("Product ID", "Name", "Category", "Manufacturer", "Vendor", "Cost Price", "Selling Price"));
 
-        ModelsView cashiersView = new ModelsView("Cashiers", cashiers, employeeColumns, true, false);
-        ModelsView dataLoggersView = new ModelsView("Data Loggers", dataLoggers, employeeColumns, true, false);
+        ModelsView cashiersView = new ModelsView("Cashiers", 'C', employeeColumns, true, false);
+        ModelsView dataLoggersView = new ModelsView("Data Loggers", 'D', employeeColumns, true, false);
         ModelsView productsView = new ModelsView("Products", products, productColumns, true, false);
 
         mainPanel.addSideMenuOption("Cashiers", cashiersView, cashiersView::refreshTable);
         mainPanel.addSideMenuOption("Data Logger", dataLoggersView, dataLoggersView::refreshTable);
+        mainPanel.addSideMenuOption("Products", productsView, productsView::refreshTable);
 
         if(emp.isFirstTime()){
             ChangePasswordPopup.showChangePasswordPopup(this, "Change Default Password", emp);
@@ -44,6 +45,6 @@ public class BranchManagerDashboard extends MainFrame {
     }
 
     public static void main(String[] args) {
-        //new BranchManagerDashboard();
+        new BranchManagerDashboard(EmployeeManager.getEmployee(1));
     }
 }

@@ -14,7 +14,7 @@ public class MainFrame extends JFrame {
         setLocationRelativeTo(null);
         setUndecorated(true);
         setVisible(true);
-        setBackground(Constants.backgroundColor);
+        setBackground(Constants.fadedColor);
         setResizable(false);
 
         // Add custom header
