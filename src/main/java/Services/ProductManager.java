@@ -160,6 +160,22 @@ public class ProductManager {
         return true;
     }
 
+    public static boolean addProduct(Product product) {
+        String query = "INSERT INTO Product (name, category_id, manufacturer_id, cost_price, selling_price) VALUES (?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setString(1, product.getName());
+            ps.setInt(2, CategoryManager.getCategoryId(product.getCategory()));
+            ps.setInt(3, ManufacturerManager.getManufacturerId(product.getManufacturer()));
+            ps.setDouble(4, product.getCostPrice());
+            ps.setDouble(5, product.getSellingPrice());
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            System.out.println("Error adding product: " + e.getMessage());
+            return false;
+        }
+    }
+
     public static void main(String[] args) {
 //        addProductVendor("Galaxy S21", "Samsung");
 //        addProductVendor("iPhone 12", "Apple");

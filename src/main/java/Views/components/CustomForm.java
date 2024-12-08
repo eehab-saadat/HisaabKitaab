@@ -82,37 +82,10 @@ public class CustomForm extends JPanel {
         btn_clear.addActionListener(e -> {
            clearForm();
         });
-        // getting all info and adding to DB
-        btn_submit.addActionListener(e -> {
-            // TODO: pack the object and save to DB
-            switch (this.formType) {
-                case "addProduct":
-                    // construct a project and request add to Db using product manager
-//                    ProductManager.addProduct(
-//                            ((RoundedTextField) form_elements.get("txt_name")).getText(),
-//                            ((RoundedComboBox<String>) form_elements.get("category")).getSelectedItem().toString(),
-//                            ((RoundedComboBox<String>) form_elements.get("vendor")).getSelectedItem().toString(),
-//                            (double) ((JSpinner) form_elements.get("cost price")).getValue(),
-//                            (double) ((JSpinner) form_elements.get("selling price")).getValue()
-//                    );
-                    break;
-                case "addVendor":
-                    // construct a vendor and request add to Db using vendor manager
-                    break;
-                case "addBranch":
-                    // construct a branch and request add to Db using branch manager
-                    break;
-                case "addEmployee":
-                    // construct a employee and request add to Db using employee manager
-                    break;
-                case "addManufacturer":
-                    // construct a manufacturer and request add to Db using manufacturer manager
-                    break;
-                default:
-                    System.out.println("Invalid form type");
-            }
-            clearForm();
-        });
+    }
+
+    public RoundedButton getSubmitButton() {
+        return btn_submit;
     }
 
     private Object[] pack() {
@@ -138,7 +111,7 @@ public class CustomForm extends JPanel {
     }
 
     public void setUpForm() {
-        pnl_form.setLayout(new GridLayout(form_elements.size()+1, 2, 4,4));
+        pnl_form.setLayout(new GridLayout(form_elements.size()+1, 2, 5,10));
         pnl_form.setBackground(Constants.backgroundColor);
         for (String key : form_elements.keySet()) {
             JLabel lbl = new JLabel(key);
