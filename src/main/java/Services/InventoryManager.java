@@ -1,6 +1,9 @@
 package Services;
 
 import java.sql.*;
+import java.util.HashMap;
+
+import Models.Product;
 import Services.utils.DBManager;
 
 public class InventoryManager {
@@ -62,13 +65,26 @@ public class InventoryManager {
         }
     }
 
+    public static boolean isQuantityAvailable(int product_id, int branch_id, int quantity) {
+        return getStockedUnits(product_id, branch_id) >= quantity;
+    }
+
+    public static boolean isQuantityAvailable(HashMap<Product, Integer> cart, int branch_id) {
+        for (Product product : cart.keySet()) {
+            if (!isQuantityAvailable(product.getProductId(), branch_id, cart.get(product))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static void main(String[] args) {
         addProduct(1,1,10);
         addProduct(1, 2, 15);
         addProduct(2, 1, 20);
         System.out.println(getStockedUnits(1));
         System.out.println(getStockedUnits(1, 1));
-        removeProduct(1,2, 5);
+//        removeProduct(1,2, 5);
         System.out.println(getStockedUnits(1, 2));
     }
 }
