@@ -461,4 +461,5 @@ class CashierDashboardPanel extends JPanel {
 //            super.fireEditingStopped();
 //        }
 //    }
+
 }
