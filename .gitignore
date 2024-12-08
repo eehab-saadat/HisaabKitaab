@@ -38,3 +38,4 @@ build/
 .DS_Store
 
 src/main/java/Storage/khaata.db
+/src/main/java/Storage/khaata.db
