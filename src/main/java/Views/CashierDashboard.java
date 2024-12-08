@@ -1,6 +1,9 @@
 package Views;
 
 import Common.Constants;
+import Models.Employee;
+import Models.Product;
+import Services.EmployeeManager;
 import Services.ProductManager;
 import Views.components.*;
 
@@ -9,6 +12,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
 
 public class CashierDashboard extends MainFrame {
 
@@ -52,11 +56,35 @@ class CashierDashboardPanel extends JPanel {
     Font font = new Font("Arial", Font.PLAIN, 18);
     String[] all_categories;
     float total_session_sales;
+    ArrayList<Product> allProducts;
+    ArrayList<String> product_ids;
+    ArrayList<String> product_names;
+    Employee current_cashier;
 
     // Constructor
     public CashierDashboardPanel() {
+        // TODO: Make employee a param of the constructor and set it to current_cashier
+        current_cashier = EmployeeManager.getEmployee(3);
+        if(current_cashier.getType() != 'c' && current_cashier.getType() != 'C'){
+            JOptionPane.showMessageDialog(this, "Only cashiers are allowed to access this dashboard");
+            System.out.println(current_cashier.getName() + "  " + current_cashier.getType());
+            return;
+        }
         all_categories = ProductManager.getAllCategories();
         total_session_sales = 0;//should be incremented on every checkout
+        allProducts = ProductManager.getProducts();
+        product_ids = new ArrayList<>();
+        product_names = new ArrayList<>();
+        if(allProducts!=null){
+            System.out.println("All products: " + allProducts.size());
+            int i =0;
+            for (Product product : allProducts) {
+                if(product!=null) {
+                    product_ids.add(product.getProductIdStr());
+                    product_names.add(product.getName());
+                }
+            }
+        }
         this.init();
         this.setVisible(true);
     }
@@ -102,12 +130,13 @@ class CashierDashboardPanel extends JPanel {
         lbl_id.setFont(font);
         lbl_quantity.setFont(font);
         lbl_unit_price.setFont(font);
-
-        cb_search_by_id = new AutoCompleteComboBox<>(new String[]{"101", "102", "103"});
+        // convert product ids array list to string[]
+        cb_search_by_id = new AutoCompleteComboBox<>(product_ids.toArray(new String[0]));
         cb_search_by_id.setPreferredSize(new Dimension(300, 40));
-        cb_search_by_name = new AutoCompleteComboBox<>(new String[]{"Apple", "Banana", "Carrot"});
+        cb_search_by_name = new AutoCompleteComboBox<>(product_names.toArray(new String[0]));
         cb_search_by_category = new RoundedComboBox<>(all_categories);
         spn_quantity = new RoundedSpinner();
+        spn_quantity.setModel(new SpinnerNumberModel(1,1,null,1));
         unit_price = new RoundedTextField(200, 20);
         unit_price.setBackground(Constants.backgroundColor);
         unit_price.setEnabled(false);
@@ -142,12 +171,59 @@ class CashierDashboardPanel extends JPanel {
 
         pnl_left.add(pnl_left_top, BorderLayout.NORTH);
         pnl_left.add(pnl_left_bottom, BorderLayout.CENTER);
+
+        setUpSearchListeners();
+    }
+
+    public void setUpSearchListeners() {
+        // on clicking or selecting any item in the cb_id, cb_name or cb_category, the other two should be updated
+        // one id or name should give only one product and fixed category and price
+        // one category should give all products in that category and fixed price would not be affected
+
+        cb_search_by_id.addActionListener(e -> {// searching by ID listener
+            String id = (String) cb_search_by_id.getSelectedItem();
+            Product product = allProducts.stream().filter(p -> p.getProductIdStr().equals(id)).findFirst().orElse(null);
+            if (product != null) {
+                cb_search_by_name.setSelectedItem(product.getName());
+                cb_search_by_category.setSelectedItem(product.getCategory());
+                unit_price.setText(String.valueOf(product.getSellingPrice()));
+                //int product_quantity = product.getQuantity();
+                int product_quantity = 100;
+                spn_quantity.setModel(new SpinnerNumberModel(1, 1, product_quantity, 1));
+            }
+        });
+
+        cb_search_by_name.addActionListener(e -> {
+            String name = (String) cb_search_by_name.getSelectedItem();
+            Product product = allProducts.stream().filter(p -> p.getName().equalsIgnoreCase(name)).findFirst().orElse(null);
+            if (product != null) {
+                cb_search_by_id.setSelectedItem(product.getProductIdStr());
+                cb_search_by_category.setSelectedItem(product.getCategory());
+                unit_price.setText(String.valueOf(product.getSellingPrice()));
+            }
+        });
+
+        cb_search_by_category.addActionListener(e -> {
+            String category = (String) cb_search_by_category.getSelectedItem();
+            //ArrayList<Product> products = ProductManager.getProductsByCategory(category);
+            ArrayList<Product> products = allProducts;
+            if (products != null) {
+                product_ids.clear();
+                product_names.clear();
+                for (Product product : products) {
+                    product_ids.add(product.getProductIdStr());
+                    product_names.add(product.getName());
+                }
+                cb_search_by_id.setItems(product_ids);
+                cb_search_by_name.setItems(product_names);
+            }
+        });
     }
 
     private void setupRightPanel() {
 
-        pnl_right.setLayout(new FlowLayout());
-        pnl_right.setBorder(BorderFactory.createEmptyBorder(0,0,10, 10));
+        pnl_right.setLayout(new FlowLayout(FlowLayout.LEFT,0,10));
+        pnl_right.setBorder(BorderFactory.createEmptyBorder(0,10,10, 10));
         pnl_right.setBackground(Constants.backgroundColor);
 
         lbl_bill_summary_heading = new JLabel("Bill Summary:", JLabel.LEFT);
@@ -189,12 +265,13 @@ class CashierDashboardPanel extends JPanel {
         pnl_right.add(Box.createRigidArea(new Dimension(0, 60)));
         pnl_right.add(pnl_right_bill_info);
 
-        // TODO: add the chekout and clear all buttons here if not appearing on the south panle in left pane
         // initializing all buttons
         btn_checkout = new RoundedButton("Checkout");
         btn_checkout.setBackground(Color.green);
+        btn_checkout.setPreferredSize(new Dimension(200, 45));
         btn_clear_all = new RoundedButton("Clear All");
         btn_clear_all.setBackground(Constants.textColor);
+        btn_clear_all.setPreferredSize(new Dimension(200, 30));
 
         lbl_total_session_sales = new JLabel("", JLabel.LEFT);
         lbl_total_session_sales.setFont(font);
@@ -202,9 +279,12 @@ class CashierDashboardPanel extends JPanel {
         setCurrentCashInCounterLabel();
 
         // adding buttons to the right panel
-        addDummyLabels(pnl_right, 1);
+        //addDummyLabels(pnl_right, 1);
+        pnl_right.add(Box.createRigidArea(new Dimension(0, 60)));
         pnl_right.add(lbl_total_session_sales);
-        addDummyLabels(pnl_right, 3);
+        addDummyLabels(pnl_right, 9);
+        //pnl_right.add(Box.createRigidArea(new Dimension(0, 220)));
+
         pnl_right.add(btn_checkout);
         pnl_right.add(btn_clear_all);
 
@@ -218,7 +298,9 @@ class CashierDashboardPanel extends JPanel {
 
     private void addDummyLabels(JPanel pnlRight, int i) {
         for (int j = 0; j < i; j++) {
-            JLabel new_lbl = new JLabel("uuufefeeeu");
+            JLabel new_lbl = new JLabel("uuufefeeeu nion");
+            new_lbl.setFont(font);
+            new_lbl.setForeground(Constants.backgroundColor);
             //new_lbl.setVisible(false);
             pnlRight.add(new_lbl);
         }
@@ -229,12 +311,26 @@ class CashierDashboardPanel extends JPanel {
     }
 
     private void onAddItem(ActionEvent e) {
-        // Retrieve input values
+
         String id = (String) cb_search_by_id.getSelectedItem();
-        String name = (String) cb_search_by_name.getSelectedItem();
-        String category = (String) cb_search_by_category.getSelectedItem();
+        Product new_product = null;
+
+        if(new_product == null){
+            JOptionPane.showMessageDialog(this, "Invalid product ID entered");
+            return;
+        }
+        String name = new_product.getName();
+        String category = new_product.getCategory();
+        double price = new_product.getSellingPrice();
         int quantity = (int) spn_quantity.getValue();
-        double price = Double.parseDouble(unit_price.getText());
+
+        // validate if input is correct
+        // TODO: put price upper cap to avaiable product stock
+        if(quantity<=0){// wrong quantity entered
+            JOptionPane.showMessageDialog(this, "Invalid quantity requested");
+            return;
+        }
+
         double total = quantity * price;
 
         // Add to table
@@ -269,4 +365,11 @@ class CashierDashboardPanel extends JPanel {
         lbl_total.setText(String.format(" %.2f/-", total));
     }
 
+    public void setIdsCB(ArrayList<String> ids) {
+        cb_search_by_id.setItems(ids);
+    }
+
+    public void setNamesCB(ArrayList<String> names) {
+        cb_search_by_name.setItems(names);
+    }
 }
