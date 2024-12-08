@@ -66,8 +66,7 @@ public class Manufacturer {
         this.email = email;
     }
 
-    @Override
-    public String toString() {
+    public String repr() {
         return "Manufacturer{" +
                 "manufacturerId=" + manufacturerId +
                 ", name='" + name + '\'' +
@@ -76,7 +75,8 @@ public class Manufacturer {
                 '}';
     }
 
-    public String toCSV() {
+    @Override
+    public String toString() {
         return this.manufacturerId + "," + this.name + "," + this.address + "," + this.email;
     }
 }
