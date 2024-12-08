@@ -34,7 +34,7 @@ public class RoundedButton extends JButton {
         } else if (getModel().isRollover()) {
             g2.setColor(new Color(240, 240, 240));  // Hover color
         } else {
-            g2.setColor(new Color(255, 255, 255));  // Default color
+            g2.setColor(Constants.textColor);  // Default color
         }
 
         // Draw the rounded background
