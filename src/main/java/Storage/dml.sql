@@ -7,6 +7,14 @@ INSERT INTO Employee (branch_id, name, address, phone, username, password, email
 VALUES (1, 'Eehab Saadat', 'AWT Phase 2', '03011042544',
         'eehab_saadat', 'Password_123', 'eehba.saadat@gmail.com',
         3500, 'B');
+INSERT INTO Employee (branch_id, name, address, phone, username, password, email, salary, type)
+VALUES (1, 'Fayyez Farrukh', 'Johar Town', '03011042544',
+        'fayyez_farrukh', 'Password_123', 'fayyez2056@gmail.com',
+        3500, 'C');
+INSERT INTO Employee (branch_id, name, address, phone, username, password, email, salary, type)
+VALUES (2, 'Huzyefah', 'DHA', '03011042544',
+        'huzyefah69', 'Password_123', 'huzyefahplayboi@gmail.com',
+        3500, 'D');
 
 -- Adding Manufacturers
 INSERT INTO Manufacturer (name, address, email)
