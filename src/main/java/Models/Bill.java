@@ -69,6 +69,18 @@ public class Bill implements Serializable {
         return billId + "," + cashierId + "\n" + items;
     }
 
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) {
+            return true;
+        }
+        if (!(obj instanceof Bill)) {
+            return false;
+        }
+        Bill bill = (Bill) obj;
+        return bill.billId == this.billId && bill.cashierId == this.cashierId && bill.items.equals(this.items);
+    }
+
     public String repr() {
         return "Bill{" +
                 "billId=" + billId +

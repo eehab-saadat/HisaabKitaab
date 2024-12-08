@@ -82,4 +82,16 @@ public class Manufacturer implements Serializable {
     public String toString() {
         return this.manufacturerId + "," + this.name + "," + this.address + "," + this.email;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) {
+            return true;
+        }
+        if (!(obj instanceof Manufacturer)) {
+            return false;
+        }
+        Manufacturer manufacturer = (Manufacturer) obj;
+        return manufacturer.manufacturerId == this.manufacturerId && manufacturer.name.equals(this.name) && manufacturer.address.equals(this.address) && manufacturer.email.equals(this.email);
+    }
 }

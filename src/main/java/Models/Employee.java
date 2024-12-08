@@ -173,4 +173,16 @@ public class Employee implements Serializable {
     public String toString() {
         return this.employeeId + "," + this.branchId + "," + this.name + "," + this.address + "," + this.phone + "," + this.username + "," + this.password + "," + this.email + "," + this.salary + "," + this.type;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) {
+            return true;
+        }
+        if (!(obj instanceof Employee)) {
+            return false;
+        }
+        Employee employee = (Employee) obj;
+        return employee.employeeId == this.employeeId && employee.branchId == this.branchId && employee.name.equals(this.name) && employee.address.equals(this.address) && employee.phone.equals(this.phone) && employee.username.equals(this.username) && employee.password.equals(this.password) && employee.email.equals(this.email) && employee.salary == this.salary && employee.type == this.type;
+    }
 }

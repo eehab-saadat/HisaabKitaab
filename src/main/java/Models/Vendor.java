@@ -86,4 +86,16 @@ public class Vendor implements Serializable {
     public String toString() {
         return this.name + "," + this.vendorId + "," + this.address + "," + this.phone;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) {
+            return true;
+        }
+        if (!(obj instanceof Vendor)) {
+            return false;
+        }
+        Vendor vendor = (Vendor) obj;
+        return vendor.vendorId == this.vendorId && vendor.address.equals(this.address) && vendor.phone.equals(this.phone) && vendor.name.equals(this.name);
+    }
 }
