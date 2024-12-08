@@ -73,6 +73,15 @@ public class Vendor {
 
     @Override
     public String toString() {
+        return "Vendor{" +
+                "vendorId=" + vendorId +
+                ", address='" + address + '\'' +
+                ", phone='" + phone + '\'' +
+                ", name='" + name + '\'' +
+                '}';
+    }
+
+    public String toCSV() {
         return this.name + "," + this.vendorId + "," + this.address + "," + this.phone;
     }
 }
