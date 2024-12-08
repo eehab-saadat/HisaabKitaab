@@ -4,6 +4,7 @@ import Common.Constants;
 
 import java.awt.*;
 import java.awt.event.*;
+import java.util.ArrayList;
 import javax.swing.*;
 import javax.swing.plaf.basic.*;
 
@@ -82,6 +83,13 @@ public class AutoCompleteComboBox<E> extends JComboBox<E> {
                     }
                 }
             });
+        }
+    }
+
+    public void setItems(ArrayList<E> productIds) {
+        removeAllItems();
+        for (E productId : productIds) {
+            addItem(productId);
         }
     }
 

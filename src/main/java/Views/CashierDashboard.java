@@ -13,6 +13,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class CashierDashboard extends MainFrame {
 
@@ -60,6 +61,7 @@ class CashierDashboardPanel extends JPanel {
     ArrayList<String> product_ids;
     ArrayList<String> product_names;
     Employee current_cashier;
+    HashMap<Product, Integer> cart;
 
     // Constructor
     public CashierDashboardPanel() {
@@ -75,6 +77,7 @@ class CashierDashboardPanel extends JPanel {
         allProducts = ProductManager.getProducts();
         product_ids = new ArrayList<>();
         product_names = new ArrayList<>();
+        cart = new HashMap<>();
         if(allProducts!=null){
             System.out.println("All products: " + allProducts.size());
             int i =0;
@@ -276,17 +279,17 @@ class CashierDashboardPanel extends JPanel {
         lbl_total_session_sales = new JLabel("", JLabel.LEFT);
         lbl_total_session_sales.setFont(font);
         lbl_total_session_sales.setForeground(Constants.textColor);
+        lbl_total_session_sales.setHorizontalTextPosition(JLabel.CENTER);
+        lbl_total_session_sales.setForeground(Color.green);
         setCurrentCashInCounterLabel();
 
         // adding buttons to the right panel
         //addDummyLabels(pnl_right, 1);
-        pnl_right.add(Box.createRigidArea(new Dimension(0, 60)));
-        pnl_right.add(lbl_total_session_sales);
-        addDummyLabels(pnl_right, 9);
-        //pnl_right.add(Box.createRigidArea(new Dimension(0, 220)));
-
+        addDummyLabels(pnl_right, 1);
         pnl_right.add(btn_checkout);
         pnl_right.add(btn_clear_all);
+        addDummyLabels(pnl_right, 10);
+        pnl_right.add(lbl_total_session_sales);
 
         // TODO: Add listeners on buttons
         btn_add_item.addActionListener(this::onAddItem);
@@ -314,14 +317,16 @@ class CashierDashboardPanel extends JPanel {
 
         String id = (String) cb_search_by_id.getSelectedItem();
         Product new_product = null;
-
+        for (Product product : allProducts) {
+            if(product != null && product.getProductIdStr().equals(id)){
+                new_product = product;
+                break;
+            }
+        }
         if(new_product == null){
-            JOptionPane.showMessageDialog(this, "Invalid product ID entered");
+            JOptionPane.showMessageDialog(this, "Invalid product entered");
             return;
         }
-        String name = new_product.getName();
-        String category = new_product.getCategory();
-        double price = new_product.getSellingPrice();
         int quantity = (int) spn_quantity.getValue();
 
         // validate if input is correct
@@ -331,38 +336,69 @@ class CashierDashboardPanel extends JPanel {
             return;
         }
 
-        double total = quantity * price;
+        double total = quantity * new_product.getSellingPrice();
+        boolean already_added = cart.containsKey(new_product);// check in cart
+        cart.put(new_product, quantity);
 
-        // Add to table
+        // if already added, update the quantity and total in table
         DefaultTableModel model = (DefaultTableModel) tbl_items_added.getModel();
-        model.addRow(new Object[]{id, name, category, quantity, price, total, "Remove"});
+        if(already_added){
+            for (int i = 0; i < model.getRowCount(); i++) {
+                if (model.getValueAt(i, 0).equals(id)) {
+                    model.setValueAt(quantity, i, 3);
+                    model.setValueAt(total, i, 5);
+                    break;
+                }
+            }
+            updateBillSummary();
+        } else {
+            // if not added, add new row in table
+            model.addRow(new Object[]{id, new_product.getName(), new_product.getCategory(), quantity, new_product.getSellingPrice(), total, "Remove"});
+            updateBillSummary();
 
-        // Update totals
-        updateBillSummary();
+            // Add remove button action listener
+            tbl_items_added.getColumn("Remove").setCellRenderer(new TableView.ButtonRenderer("Remove"));
+            tbl_items_added.getColumn("Remove").setCellEditor(new CahsierCellEditor(new JCheckBox()));
+        }
+
     }
 
     private void clearTable() {
-        DefaultTableModel model = (DefaultTableModel) tbl_items_added.getModel();
-        model.setRowCount(0);
-        updateBillSummary();
+        if(JOptionPane.showConfirmDialog(this, "Are you sure you want to clear all items from cart?") != JOptionPane.YES_OPTION) {
+            cart.clear();// remove all items from cart
+            DefaultTableModel model = (DefaultTableModel) tbl_items_added.getModel();
+            model.setRowCount(0);
+            updateBillSummary();
+        }
     }
 
     private void onCheckout(ActionEvent e) {
+        /* TODO: how popup asking for cash or card. If cash, then ask for amount and calculate change and show and add to current session cash in counter
+        */
+        if(cart.size() == 0 ) {
+            JOptionPane.showMessageDialog(this, "No items in cart to checkout");
+            return;
+        }
         JOptionPane.showMessageDialog(this, "Checkout complete!");
     }
 
     private void updateBillSummary() {
+        // Recalculate subtotal, tax, and total
         double subtotal = 0;
-        for (int i = 0; i < tbl_items_added.getRowCount(); i++) {
-            subtotal += (double) tbl_items_added.getValueAt(i, 5);
+        for (Product product : cart.keySet()) {
+            int quantity = cart.get(product);
+            subtotal += quantity * product.getSellingPrice();
         }
 
-        double tax = subtotal * Constants.tax_rate; // Example tax rate of 10%
+        // Assuming a simple tax rate for demonstration, update as needed
+        double tax = subtotal * 0.15;
         double total = subtotal + tax;
 
-        lbl_subtotal.setText(String.format(" %.2f/-", subtotal));
-        lbl_tax.setText(String.format("+%.2f/-", tax));
-        lbl_total.setText(String.format(" %.2f/-", total));
+        lbl_subtotal.setText("Rs. %.2f".formatted(subtotal));
+        lbl_tax.setText("+Rs. %.2f".formatted(tax));
+        lbl_total.setText("Rs. %.2f".formatted(total));
+        total_session_sales = (float) total; // Update session sales
+        setCurrentCashInCounterLabel();
     }
 
     public void setIdsCB(ArrayList<String> ids) {
@@ -371,5 +407,53 @@ class CashierDashboardPanel extends JPanel {
 
     public void setNamesCB(ArrayList<String> names) {
         cb_search_by_name.setItems(names);
+    }
+
+
+
+    public class CahsierCellEditor extends DefaultCellEditor {
+        private String label;
+        private boolean clicked;
+        private int row, col;
+        private JTable table;
+
+        public CahsierCellEditor(JCheckBox checkBox) {
+            super(checkBox);
+        }
+
+        public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
+            this.table = table;
+            this.row = row;
+            this.col = column;
+            label = (value == null) ? "" : value.toString();
+            ((JCheckBox) getComponent()).setText(label);
+            clicked = true;
+            return (Component) getComponent();
+        }
+
+        public Object getCellEditorValue() {
+            if (clicked) {
+                //JOptionPane.showMessageDialog(null, "Column with Value: "+table.getValueAt(row, 0).toString());
+                String id = table.getValueAt(row, 0).toString();
+                Product product = allProducts.stream().filter(p -> p.getProductIdStr().equals(id)).findFirst().orElse(null);
+                if (product != null) {
+                    cart.remove(product);
+                    DefaultTableModel model = (DefaultTableModel) table.getModel();
+                    model.removeRow(row);
+                    updateBillSummary();
+                }
+            }
+            clicked = false;
+            return new String(label);
+        }
+
+        public boolean stopCellEditing() {
+            clicked = false;
+            return super.stopCellEditing();
+        }
+
+        protected void fireEditingStopped() {
+            super.fireEditingStopped();
+        }
     }
 }
