@@ -62,5 +62,16 @@ public class ModelsView extends JPanel {
         tableView.refreshTable(new EmployeeManager().getEmployees(type));
     }
 
+    public void refreshTable(String name){
+        switch(name){
+            case "Products":
+                tableView.refreshTable(new EmployeeManager().getEmployees('C'));
+                break;
+            case "Bills":
+                tableView.refreshTable(new EmployeeManager().getEmployees('D'));
+                break;
+        }
+    }
+
 
 }
