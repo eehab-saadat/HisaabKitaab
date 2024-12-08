@@ -406,7 +406,7 @@ public class MainPanel extends JPanel {
                         BorderFactory.createMatteBorder(2, 2, 2, 2, Constants.textColor),
                         BorderFactory.createEmptyBorder(10, 10, 10, 10)
                 ));
-                JMenuItem changeModeMenuItem = new JMenuItem("Logout");
+                JMenuItem changeModeMenuItem = new JMenuItem("Toggle Mode");
                 changeModeMenuItem.setBackground(Constants.backgroundColor);
                 changeModeMenuItem.setForeground(Constants.textColor);
                 changeModeMenuItem.setBorder(BorderFactory.createCompoundBorder(
@@ -416,7 +416,7 @@ public class MainPanel extends JPanel {
 
                 logoutMenuItem.addActionListener(e -> logout());
                 changePasswordMenuItem.addActionListener(e -> changePassword());
-                changeModeMenuItem.addActionListener(e -> changeMode());
+                //changeModeMenuItem.addActionListener(e -> changeMode());
 
                 profileMenu.add(changePasswordMenuItem);
                 profileMenu.add(logoutMenuItem);

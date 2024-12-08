@@ -131,17 +131,17 @@ public class LoginPage extends MainFrame {
             }
 
             if ("Super Admin".equals(role)) {
-                dispose(); // Close the login frame
                 new SuperAdminDashboard(emp);
+                dispose(); // Close the login frame
             } else if ("Branch Manager".equals(role)) {
-                dispose();
                 new BranchManagerDashboard(emp);
+                dispose();
             } else if ("Cashier".equals(role)) {
-                dispose();
                 new CashierDashboard(emp);
-            } else if ("Data Logger".equals(role)) {
                 dispose();
-                //new DataLoggerDashboard(emp);
+            } else if ("Data Logger".equals(role)) {
+                new DataLoggerDashboard(emp);
+                dispose();
             }
         });
 

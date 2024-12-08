@@ -4,7 +4,9 @@ import Models.Employee;
 import Models.Manufacturer;
 import Models.Product;
 import Models.Vendor;
-import Services.*;
+import Services.EmployeeManager;
+import Services.ProductManager;
+import Services.VendorManager;
 import Views.components.*;
 
 import java.lang.reflect.Array;

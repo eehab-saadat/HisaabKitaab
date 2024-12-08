@@ -3,6 +3,7 @@ package Views;
 import Common.Constants;
 import Models.Employee;
 import Models.Product;
+import Services.BillManager;
 import Services.CategoryManager;
 import Services.EmployeeManager;
 import Services.ProductManager;
@@ -14,22 +15,24 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Objects;
 
 public class CashierDashboard extends MainFrame {
-
     public CashierDashboard(Employee emp) {
         MainPanel cash_main_panel = new MainPanel(this, emp);
         cash_main_panel.addSideMenuOption("HISAAB KITAAB - Dashboard", new CashierDashboardPanel());
+        ArrayList<String> billColumns = new ArrayList<>(Arrays.asList("Bill ID", "Cashier ID", "Total", "Tax", "Grand Total"));
+        ModelsView billsView = new ModelsView("Bills History", BillManager.getAllBills(emp.getBranchId(), "cashier"), billColumns, true, false, emp);
+        cash_main_panel.addSideMenuOption("Bills History", billsView, billsView::refreshTable);
         this.setPanel(cash_main_panel);
         cash_main_panel.setFirstPanel();
 
     }
   
     public static void main(String[] args) {
-        Employee emp = EmployeeManager.getEmployee(2);
-        CashierDashboard cashierDashboard = new CashierDashboard(emp);
+        new CashierDashboard(EmployeeManager.getEmployee(1));
     }
 }
 
@@ -70,11 +73,11 @@ class CashierDashboardPanel extends JPanel {
     public CashierDashboardPanel() {
         // TODO: Make employee a param of the constructor and set it to current_cashier
         current_cashier = EmployeeManager.getEmployee(2);
-        if(current_cashier.getType() != 'c' && current_cashier.getType() != 'C'){
-            JOptionPane.showMessageDialog(this, "Only cashiers are allowed to access this dashboard");
-            System.out.println(current_cashier.getName() + "  " + current_cashier.getType());
-            return;
-        }
+//        if(current_cashier.getType() != 'c' && current_cashier.getType() != 'C'){
+//            JOptionPane.showMessageDialog(this, "Only cashiers are allowed to access this dashboard");
+//            System.out.println(current_cashier.getName() + "  " + current_cashier.getType());
+//            return;
+//        }
         all_categories = Objects.requireNonNull(CategoryManager.getCategories()).toArray(new String[0]);
         total_session_sales = 0;//should be incremented on every checkout
         allProducts = ProductManager.getProducts();
@@ -364,8 +367,12 @@ class CashierDashboardPanel extends JPanel {
             updateBillSummary();
         } else {
             // if not added, add new row in table
-            model.addRow(new Object[]{id, new_product.getName(), new_product.getCategory(), quantity, new_product.getSellingPrice(), total});
+            model.addRow(new Object[]{id, new_product.getName(), new_product.getCategory(), quantity, new_product.getSellingPrice(), total, "Remove"});
             updateBillSummary();
+
+            // Add remove button action listener
+            tbl_items_added.getColumn("Remove").setCellRenderer(new TableView.ButtonRenderer("Remove"));
+            tbl_items_added.getColumn("Remove").setCellEditor(new CahsierCellEditor(new JCheckBox()));
         }
 
     }
@@ -416,50 +423,51 @@ class CashierDashboardPanel extends JPanel {
         cb_search_by_name.setItems(names);
     }
 
-//    public class CahsierCellEditor extends DefaultCellEditor {
-//        private String label;
-//        private boolean clicked;
-//        private int row, col;
-//        private JTable table;
-//
-//        public CahsierCellEditor(JCheckBox checkBox) {
-//            super(checkBox);
-//        }
-//
-//        public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
-//            this.table = table;
-//            this.row = row;
-//            this.col = column;
-//            label = (value == null) ? "" : value.toString();
-//            ((JCheckBox) getComponent()).setText(label);
-//            clicked = true;
-//            return (Component) getComponent();
-//        }
-//
-//        public Object getCellEditorValue() {
-//            if (clicked) {
-//                //JOptionPane.showMessageDialog(null, "Column with Value: "+table.getValueAt(row, 0).toString());
-//                String id = table.getValueAt(row, 0).toString();
-//                Product product = allProducts.stream().filter(p -> p.getProductIdStr().equals(id)).findFirst().orElse(null);
-//                if (product != null) {
-//                    cart.remove(product);
-//                    DefaultTableModel model = (DefaultTableModel) table.getModel();
-//                    model.removeRow(row);
-//                    updateBillSummary();
-//                }
-//            }
-//            clicked = false;
-//            return new String(label);
-//        }
-//
-//        public boolean stopCellEditing() {
-//            clicked = false;
-//            return super.stopCellEditing();
-//        }
-//
-//        protected void fireEditingStopped() {
-//            super.fireEditingStopped();
-//        }
-//    }
 
+
+    public class CahsierCellEditor extends DefaultCellEditor {
+        private String label;
+        private boolean clicked;
+        private int row, col;
+        private JTable table;
+
+        public CahsierCellEditor(JCheckBox checkBox) {
+            super(checkBox);
+        }
+
+        public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
+            this.table = table;
+            this.row = row;
+            this.col = column;
+            label = (value == null) ? "" : value.toString();
+            ((JCheckBox) getComponent()).setText(label);
+            clicked = true;
+            return (Component) getComponent();
+        }
+
+        public Object getCellEditorValue() {
+            if (clicked) {
+                //JOptionPane.showMessageDialog(null, "Column with Value: "+table.getValueAt(row, 0).toString());
+                String id = table.getValueAt(row, 0).toString();
+                Product product = allProducts.stream().filter(p -> p.getProductIdStr().equals(id)).findFirst().orElse(null);
+                if (product != null) {
+                    cart.remove(product);
+                    DefaultTableModel model = (DefaultTableModel) table.getModel();
+                    model.removeRow(row);
+                    updateBillSummary();
+                }
+            }
+            clicked = false;
+            return new String(label);
+        }
+
+        public boolean stopCellEditing() {
+            clicked = false;
+            return super.stopCellEditing();
+        }
+
+        protected void fireEditingStopped() {
+            super.fireEditingStopped();
+        }
+    }
 }

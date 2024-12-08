@@ -1,12 +1,8 @@
 package Views.components;
 
 import Common.Constants;
-import Models.Employee;
-import Models.Vendor;
-import Services.BranchManager;
-import Services.EmployeeManager;
-import Services.ProductManager;
-import Services.VendorManager;
+import Models.*;
+import Services.*;
 
 import javax.swing.*;
 import java.awt.*;
@@ -19,6 +15,7 @@ public class ModelsView extends JPanel {
     char type;
     Method method = null;
     String title;
+    Employee emp = null;
 
     public ModelsView(String title, ArrayList<?> array, ArrayList<String> names, boolean isSearchable, boolean isFirstColumnEditable) {
 
@@ -45,6 +42,56 @@ public class ModelsView extends JPanel {
             System.out.println(editedRows);
             System.out.println(deletedRows);
 
+            String line = "";
+            ArrayList<String> stringObjects = new ArrayList<>();
+            for(ArrayList<String> row: editedRows){
+                for(String cell: row){
+                    line += cell + ",";
+                }
+                stringObjects.add(line);
+                line = "";
+            }
+
+            if(title.equals("Products")) {
+                for(String row: stringObjects){
+                    ProductManager.updateProduct(new Product(row));
+                }
+                for(int id: deletedRows){
+                    ProductManager.deleteProduct(id);
+                }
+            }
+            else if(title.equals("Vendors")){
+                for(String row: stringObjects){
+                    VendorManager.updateVendor(new Vendor(row));
+                }
+                for(int id: deletedRows){
+                    VendorManager.deleteVendor(id);
+                }
+            }
+            else if(title.equals("Branches")){
+                for(String row: stringObjects){
+                    BranchManager.updateBranch(new Branch(row));
+                }
+                for(int id: deletedRows){
+                    BranchManager.deleteBranch(id);
+                }
+            }
+            else if(title.equals("Bills")){
+                for(String row: stringObjects){
+                    //BillManager.updateBill(new Bill(row));
+                }
+                for(int id: deletedRows){
+                    //BillManager.deleteBill(id);
+                }
+            }
+            else{
+                for(String row: stringObjects){
+                    EmployeeManager.updateEmployee(new Employee(row));
+                }
+                for(int id: deletedRows){
+                    EmployeeManager.deleteEmployee(id);
+                }
+            }
 
 
             // Update and Delete in DB
@@ -64,6 +111,12 @@ public class ModelsView extends JPanel {
         this.type = type;
     }
 
+    public ModelsView(String title, ArrayList<?> objects, ArrayList<String> names, boolean isSearchable, boolean isFirstColumnEditable, Employee emp) {
+        this(title, objects, names, isSearchable, isFirstColumnEditable);
+        this.type = type;
+        this.emp = emp;
+    }
+
     public void refreshTable() {
         if(title.equals("Products")) {
             tableView.refreshTable(ProductManager.getProducts());
@@ -74,8 +127,8 @@ public class ModelsView extends JPanel {
         else if(title.equals("Branches")){
             tableView.refreshTable(BranchManager.getBranches());
         }
-        else if(title.equals("Bills")){
-            //tableView.refreshTable(BillManager.getBills());
+        else if(title.equals("Bills") || title.equals("Bills History")){
+            tableView.refreshTable(BillManager.getAllBills(emp.getBranchId(), "branch"));
         }
         else{
             tableView.refreshTable(EmployeeManager.getEmployees(type));

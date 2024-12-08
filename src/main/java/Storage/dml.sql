@@ -43,6 +43,9 @@ VALUES (1, 1);
 INSERT INTO ProductVendor (product_id, vendor_id)
 VALUES (2, 2);
 
+-- Adding Bills
+INSERT INTO Bill (employee_id, total_price, discount, date)
+
 -- SELECT Queries
 SELECT * FROM Product;
 SELECT * FROM Vendor;
