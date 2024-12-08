@@ -100,6 +100,25 @@ public class EmployeeManager {
         }
     }
 
+    public static ArrayList<Employee> getEmployees(char t) {
+        String query = "SELECT * FROM Employee";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ResultSet rs = ps.executeQuery();
+            ArrayList<Employee> employees = new ArrayList<>();
+            Employee emp;
+            while (rs.next()) {
+                emp = pack(rs);
+                if(emp.getType()==t){
+                    employees.add(emp);
+                }
+            }
+            return employees;
+        } catch (SQLException e) {
+            return null;
+        }
+    }
+
     public static boolean updateEmployee(Employee employee) {
         String query = "UPDATE Employee SET branch_id = ?, name = ?, address = ?, phone = ?, username = ?, password = ?, email = ?, salary = ?, type = ? WHERE employee_id = ?";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
