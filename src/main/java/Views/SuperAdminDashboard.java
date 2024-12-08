@@ -34,6 +34,10 @@ public class SuperAdminDashboard extends MainFrame{
         mainPanel.addSideMenuOption("Cashiers", cashiersView, cashiersView::refreshTable);
         mainPanel.addSideMenuOption("Data Logger", dataLoggersView, dataLoggersView::refreshTable);
 
+        if(emp.isFirstTime()){
+            ChangePasswordPopup.showChangePasswordPopup(this, "Change Default Password", emp);
+        }
+
         mainPanel.setFirstPanel();
     }
 

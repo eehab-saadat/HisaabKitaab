@@ -2,6 +2,7 @@ package Views.components;
 
 import Common.Constants;
 import Models.Employee;
+import Services.EmployeeManager;
 
 import javax.swing.*;
 import javax.swing.border.AbstractBorder;
@@ -17,7 +18,8 @@ public class ChangePasswordPopup extends JDialog {
 
     public ChangePasswordPopup(Frame owner, String title, Employee emp) {
         super(owner, true); // Set modal
-        oldPassword = "oldPassword";
+        oldPassword = emp.getPassword();
+        this.emp = emp;
         setUndecorated(true); // Remove the title bar
         initComponents(owner, title);
     }
@@ -150,6 +152,19 @@ public class ChangePasswordPopup extends JDialog {
             return;
         }
 
+        if(newPasswordInput.equals(Constants.DEFAULT_PASSWORD)){
+            CustomPopup.showPopup(owner, "Password cannot be the default password!", "OK", true);
+            return;
+        }
+
+        try {
+            emp.setPassword(newPasswordInput);
+        } catch (IllegalArgumentException e) {
+            CustomPopup.showPopup(owner, "Password should be 8 characters long", "OK", true);
+            return;
+        }
+        EmployeeManager.updateEmployee((emp));
+
         // Add logic to update the password (e.g., call a service or backend API)
         CustomPopup.showPopup(owner, "Password changed successfully!", "OK", false);
         dispose();
@@ -158,10 +173,6 @@ public class ChangePasswordPopup extends JDialog {
     public static void showChangePasswordPopup(Frame owner, String title, Employee emp) {
         ChangePasswordPopup popup = new ChangePasswordPopup(owner, title, emp);
         popup.setVisible(true);
-    }
-
-    public static void main(String[] args) {
-       // ChangePasswordPopup.showChangePasswordPopup(null, Constants.DEFAULT_PASSWORD, "Change Your Password");
     }
 }
 

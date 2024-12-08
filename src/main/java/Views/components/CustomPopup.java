@@ -7,14 +7,23 @@ import java.awt.*;
 
 public class CustomPopup extends JDialog {
 
-    Color backgroundColor = Constants.errorColor;
+    Color backgroundColor = Constants.backgroundColor;
     Color textColor = Constants.textColor;
+
+    public CustomPopup(Frame owner, String message, String buttonText) {
+        super(owner, true); // Set modal
+        setUndecorated(true); // Remove the title bar
+        initComponents(message, buttonText);
+    }
 
     public CustomPopup(Frame owner, String message, String buttonText, boolean isError) {
         super(owner, true); // Set modal
         setUndecorated(true); // Remove the title bar
-        if(!isError){
-            backgroundColor = Constants.backgroundColor;
+        if (isError) {
+            backgroundColor = Constants.errorColor;
+        } else {
+            backgroundColor = Constants.successColor;
+            textColor = Constants.backgroundColor;
         }
         initComponents(message, buttonText);
     }
@@ -42,7 +51,7 @@ public class CustomPopup extends JDialog {
         add(outerPanel);
 
         // Message Label
-        JLabel messageLabel = new JLabel(message, SwingConstants.CENTER);
+        JLabel messageLabel = new JLabel("<html><div style='text-align: center; word-wrap: break-word; width: 280px;'>" + message + "</div></html>", SwingConstants.CENTER);
         messageLabel.setFont(new Font("Arial", Font.BOLD, 20));
         messageLabel.setForeground(textColor);
         outerPanel.add(messageLabel, BorderLayout.CENTER);

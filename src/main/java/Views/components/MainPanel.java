@@ -2,6 +2,8 @@ package Views.components;
 
 import Common.Constants;
 import Models.Employee;
+import Views.LoginPage;
+import Views.SplashScreen;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -54,7 +56,7 @@ public class MainPanel extends JPanel {
         headerPanel.setBounds(0, 0, maxWidth, 60);
         headerPanel.setBackground(Constants.backgroundColor);
         headerPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 2, 0, Constants.textColor), // Bottom border
+                BorderFactory.createMatteBorder(2, 0, 2, 0, Constants.textColor), // Bottom border
                 BorderFactory.createEmptyBorder(0, 30, 0, 30) // Padding
         ));
 
@@ -456,6 +458,8 @@ public class MainPanel extends JPanel {
         }
 
         private void logout() {
+            new LoginPage();
+            owner.dispose();
         }
 
         private void changePassword() {
