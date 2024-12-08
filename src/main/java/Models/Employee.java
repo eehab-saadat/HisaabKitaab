@@ -148,8 +148,8 @@ public class Employee implements Serializable {
     }
 
     public void setType(char type) {
-        if ("BCD".indexOf(type) == -1) {
-            throw new IllegalArgumentException("Type must be 'B', 'C', or 'D'");
+        if ("SBCD".indexOf(type) == -1) {
+            throw new IllegalArgumentException("Type must be 'S', 'B', 'C', or 'D'");
         }
         this.type = type;
     }
