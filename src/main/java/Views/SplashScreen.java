@@ -59,9 +59,9 @@ public class SplashScreen extends JFrame {
                 e.printStackTrace();
             }
         }
-
-        dispose();
         new LoginPage();
+        dispose();
+
     }
 
     public static void main(String[] args) {

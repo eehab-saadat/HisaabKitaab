@@ -50,7 +50,8 @@ public class Bill implements Serializable {
 
     @Override
     public String toString() {
-        return billId + "," + cashierId + "\n" + items;
+        //return billId + "," + cashierId + "\n" + items;
+        return billId + "," + cashierId;
     }
 
     public String repr() {
