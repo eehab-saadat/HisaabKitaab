@@ -15,11 +15,9 @@ public class BranchManagerDashboard extends MainFrame {
     public BranchManagerDashboard(Employee emp){
         super();
 
-
-
         employeeManager = new EmployeeManager();
 
-        MainPanel mainPanel = new MainPanel();
+        MainPanel mainPanel = new MainPanel(this, emp);
         setPanel(mainPanel);
 
         ArrayList<Employee> cashiers = employeeManager.getEmployees('C');
@@ -30,11 +28,11 @@ public class BranchManagerDashboard extends MainFrame {
         ModelsView cashiersView = new ModelsView("Cashiers", cashiers, employeeColumns, true, false);
         ModelsView dataLoggersView = new ModelsView("Data Loggers", dataLoggers, employeeColumns, true, false);
 
-        mainPanel.addSideMenuOption("Cashiers", cashiersView);
-        mainPanel.addSideMenuOption("Data Logger", dataLoggersView);
+        mainPanel.addSideMenuOption("Cashiers", cashiersView, cashiersView::refreshTable);
+        mainPanel.addSideMenuOption("Data Logger", dataLoggersView, dataLoggersView::refreshTable);
 
-        if(true){
-            ChangePasswordPopup.showChangePasswordPopup(this, Constants.DEFAULT_PASSWORD);
+        if(emp.isFirstTime()){
+            ChangePasswordPopup.showChangePasswordPopup(this, "Change Default Password", emp);
         }
 
         mainPanel.setFirstPanel();

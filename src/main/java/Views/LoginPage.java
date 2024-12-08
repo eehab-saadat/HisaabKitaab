@@ -132,7 +132,7 @@ public class LoginPage extends MainFrame {
 
             if ("Super Admin".equals(role)) {
                 dispose(); // Close the login frame
-                new SuperAdminDashboard();
+                new SuperAdminDashboard(emp);
             } else if ("Branch Manager".equals(role)) {
                 dispose();
                 new BranchManagerDashboard(emp);
