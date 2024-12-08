@@ -100,6 +100,22 @@ public class EmployeeManager {
         }
     }
 
+    public static ArrayList<Employee> getEmployees(char type) {
+        String query = "SELECT * FROM Employee WHERE is_deleted = FALSE AND type = ?";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setString(1, String.valueOf(type));
+            ResultSet rs = ps.executeQuery();
+            ArrayList<Employee> employees = new ArrayList<>();
+            while (rs.next()) {
+                employees.add(pack(rs));
+            }
+            return employees;
+        } catch (SQLException e) {
+            return null;
+        }
+    }
+
     public static boolean updateEmployee(Employee employee) {
         String query = "UPDATE Employee SET branch_id = ?, name = ?, address = ?, phone = ?, username = ?, password = ?, email = ?, salary = ?, type = ? WHERE employee_id = ?";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
@@ -160,6 +176,11 @@ public class EmployeeManager {
             System.out.printf("Employee %s successfully logged in.\n", employee.getName());
         } else {
             System.out.println("Invalid credentials");
+        }
+
+        ArrayList<Employee> employees = getEmployees('B');
+        for (Employee emp: employees) {
+            System.out.println(emp.toString());
         }
 
 //        addEmployee(1, "Fayyez Farrukh", "Faisal Town, Lahore", "03001234567", "fayyez_farrukh", "fayyez2056@gmail.com", 50000, 'C');

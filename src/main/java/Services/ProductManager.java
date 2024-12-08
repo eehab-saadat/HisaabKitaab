@@ -177,14 +177,16 @@ public class ProductManager {
     }
 
     public static void main(String[] args) {
-        addProductVendor("Galaxy S21", "Samsung");
-        addProductVendor("iPhone 12", "Apple");
+//        addProductVendor("Galaxy S21", "Samsung");
+//        addProductVendor("iPhone 12", "Apple");
+
+
 //
-//        ArrayList<Product> products = getProducts();
-//        for (Product product : products) {
-//            System.out.println(product.toString());
-//            product.setCostPrice(70000);
-//        }
+        ArrayList<Product> products = getProducts();
+        for (Product product : products) {
+            System.out.println(product.toString());
+            product.setCostPrice(70000);
+        }
 //        System.out.println("Updating products");
 //        updateProducts(products);
 //        products = getProducts();
