@@ -3,6 +3,7 @@ package Views;
 import Common.Constants;
 import Models.Employee;
 import Models.Product;
+import Services.BillManager;
 import Services.CategoryManager;
 import Services.EmployeeManager;
 import Services.ProductManager;
@@ -14,6 +15,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Objects;
 
@@ -21,13 +23,16 @@ public class CashierDashboard extends MainFrame {
     public CashierDashboard(Employee emp) {
         MainPanel cash_main_panel = new MainPanel(this, emp);
         cash_main_panel.addSideMenuOption("HISAAB KITAAB - Dashboard", new CashierDashboardPanel());
+        ArrayList<String> billColumns = new ArrayList<>(Arrays.asList("Bill ID", "Cashier ID", "Total", "Tax", "Grand Total"));
+        ModelsView billsView = new ModelsView("Bills History", BillManager.getAllBills(emp.getBranchId(), "branch"), billColumns, true, false, emp);
+        cash_main_panel.addSideMenuOption("Bills History", billsView, billsView::refreshTable);
         this.setPanel(cash_main_panel);
         cash_main_panel.setFirstPanel();
 
     }
   
     public static void main(String[] args) {
-        //new CashierDashboard();
+        new CashierDashboard(EmployeeManager.getEmployee(1));
     }
 }
 
@@ -68,11 +73,11 @@ class CashierDashboardPanel extends JPanel {
     public CashierDashboardPanel() {
         // TODO: Make employee a param of the constructor and set it to current_cashier
         current_cashier = EmployeeManager.getEmployee(2);
-        if(current_cashier.getType() != 'c' && current_cashier.getType() != 'C'){
-            JOptionPane.showMessageDialog(this, "Only cashiers are allowed to access this dashboard");
-            System.out.println(current_cashier.getName() + "  " + current_cashier.getType());
-            return;
-        }
+//        if(current_cashier.getType() != 'c' && current_cashier.getType() != 'C'){
+//            JOptionPane.showMessageDialog(this, "Only cashiers are allowed to access this dashboard");
+//            System.out.println(current_cashier.getName() + "  " + current_cashier.getType());
+//            return;
+//        }
         all_categories = Objects.requireNonNull(CategoryManager.getCategories()).toArray(new String[0]);
         total_session_sales = 0;//should be incremented on every checkout
         allProducts = ProductManager.getProducts();

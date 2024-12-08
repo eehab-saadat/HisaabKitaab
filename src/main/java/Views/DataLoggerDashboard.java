@@ -26,7 +26,7 @@ public class DataLoggerDashboard extends MainFrame {
 
         mainPanel.addSideMenuOption("Products", productsView, productsView::refreshTable);
         mainPanel.addSideMenuOption("Vendors", vendorsView, vendorsView::refreshTable);
-        mainPanel.addSideMenuOption("New Product", FormFactory.creat);
+        //mainPanel.addSideMenuOption("New Product", FormFactory.creat);
 
         if(emp.isFirstTime()){
             ChangePasswordPopup.showChangePasswordPopup(this, "Change Default Password", emp);
