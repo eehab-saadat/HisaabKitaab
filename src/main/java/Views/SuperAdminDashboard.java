@@ -13,11 +13,11 @@ public class SuperAdminDashboard extends MainFrame{
 
     EmployeeManager employeeManager;
 
-    public SuperAdminDashboard() {
+    public SuperAdminDashboard(Employee emp) {
 
         employeeManager = new EmployeeManager();
 
-        MainPanel mainPanel = new MainPanel(this);
+        MainPanel mainPanel = new MainPanel(this, emp);
         setPanel(mainPanel);
 
         ArrayList<Employee> branchManagers = employeeManager.getEmployees('B');
@@ -38,6 +38,6 @@ public class SuperAdminDashboard extends MainFrame{
     }
 
     public static void main(String[] args) {
-        new SuperAdminDashboard();
+        //new SuperAdminDashboard();
     }
 }

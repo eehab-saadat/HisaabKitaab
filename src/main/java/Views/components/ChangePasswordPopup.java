@@ -1,6 +1,7 @@
 package Views.components;
 
 import Common.Constants;
+import Models.Employee;
 
 import javax.swing.*;
 import javax.swing.border.AbstractBorder;
@@ -12,8 +13,9 @@ public class ChangePasswordPopup extends JDialog {
     private RoundedPasswordField newPasswordField;
     private RoundedPasswordField confirmPasswordField;
     private String oldPassword;
+    Employee emp;
 
-    public ChangePasswordPopup(Frame owner, String title) {
+    public ChangePasswordPopup(Frame owner, String title, Employee emp) {
         super(owner, true); // Set modal
         oldPassword = "oldPassword";
         setUndecorated(true); // Remove the title bar
@@ -153,13 +155,13 @@ public class ChangePasswordPopup extends JDialog {
         dispose();
     }
 
-    public static void showChangePasswordPopup(Frame owner, String oldPassword, String title) {
-        ChangePasswordPopup popup = new ChangePasswordPopup(owner, title);
+    public static void showChangePasswordPopup(Frame owner, String title, Employee emp) {
+        ChangePasswordPopup popup = new ChangePasswordPopup(owner, title, emp);
         popup.setVisible(true);
     }
 
     public static void main(String[] args) {
-        ChangePasswordPopup.showChangePasswordPopup(null, Constants.DEFAULT_PASSWORD, "Change Your Password");
+       // ChangePasswordPopup.showChangePasswordPopup(null, Constants.DEFAULT_PASSWORD, "Change Your Password");
     }
 }
 

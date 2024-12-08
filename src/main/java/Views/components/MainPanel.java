@@ -1,6 +1,7 @@
 package Views.components;
 
 import Common.Constants;
+import Models.Employee;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -39,8 +40,11 @@ public class MainPanel extends JPanel {
     JLabel firstOptionLabel = null;
     String firstPanelText = null;
 
-    public MainPanel(Frame owner) {
+    Employee emp;
+
+    public MainPanel(Frame owner, Employee emp) {
         super(null);
+        this.emp = emp;
         setSize(Toolkit.getDefaultToolkit().getScreenSize());
         setBackground(Constants.backgroundColor);
 
@@ -368,139 +372,141 @@ public class MainPanel extends JPanel {
             }).start();
         }
     }
-}
 
-class CircularProfilePicture extends JPanel {
+    class CircularProfilePicture extends JPanel {
 
-    private BufferedImage circularImage;
-    private JPopupMenu profileMenu;
-    Frame owner;
+        private BufferedImage circularImage;
+        private JPopupMenu profileMenu;
+        Frame owner;
 
-    public CircularProfilePicture(String imagePath, Frame owner) {
-        this.owner = owner;
-        try {
-            BufferedImage originalImage = ImageIO.read(new File(imagePath));
-            originalImage = ImageResizer.resizeImage(originalImage, 50, 50);
+        public CircularProfilePicture(String imagePath, Frame owner) {
+            this.owner = owner;
+            try {
+                BufferedImage originalImage = ImageIO.read(new File(imagePath));
+                originalImage = ImageResizer.resizeImage(originalImage, 50, 50);
 
-            circularImage = createCircularImage(originalImage);
+                circularImage = createCircularImage(originalImage);
 
-            profileMenu = new JPopupMenu();
-            profileMenu.setBackground(Constants.backgroundColor);
-            profileMenu.setBorder(BorderFactory.createLineBorder(Constants.textColor, 2));
-            JMenuItem logoutMenuItem = new JMenuItem("Logout");
-            logoutMenuItem.setBackground(Constants.backgroundColor);
-            logoutMenuItem.setForeground(Constants.textColor);
-            logoutMenuItem.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createMatteBorder(2, 2, 2, 2, Constants.textColor),
-                    BorderFactory.createEmptyBorder(10, 10, 10, 10)
-            ));
-            JMenuItem changePasswordMenuItem = new JMenuItem("Change Password");
-            changePasswordMenuItem.setBackground(Constants.backgroundColor);
-            changePasswordMenuItem.setForeground(Constants.textColor);
-            changePasswordMenuItem.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createMatteBorder(2, 2, 2, 2, Constants.textColor),
-                    BorderFactory.createEmptyBorder(10, 10, 10, 10)
-            ));
+                profileMenu = new JPopupMenu();
+                profileMenu.setBackground(Constants.backgroundColor);
+                profileMenu.setBorder(BorderFactory.createLineBorder(Constants.textColor, 2));
+                JMenuItem logoutMenuItem = new JMenuItem("Logout");
+                logoutMenuItem.setBackground(Constants.backgroundColor);
+                logoutMenuItem.setForeground(Constants.textColor);
+                logoutMenuItem.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(2, 2, 2, 2, Constants.textColor),
+                        BorderFactory.createEmptyBorder(10, 10, 10, 10)
+                ));
+                JMenuItem changePasswordMenuItem = new JMenuItem("Change Password");
+                changePasswordMenuItem.setBackground(Constants.backgroundColor);
+                changePasswordMenuItem.setForeground(Constants.textColor);
+                changePasswordMenuItem.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(2, 2, 2, 2, Constants.textColor),
+                        BorderFactory.createEmptyBorder(10, 10, 10, 10)
+                ));
 
-            logoutMenuItem.addActionListener(e -> logout());
-            changePasswordMenuItem.addActionListener(e -> changePassword());
+                logoutMenuItem.addActionListener(e -> logout());
+                changePasswordMenuItem.addActionListener(e -> changePassword());
 
-            profileMenu.add(changePasswordMenuItem);
-            profileMenu.add(logoutMenuItem);
+                profileMenu.add(changePasswordMenuItem);
+                profileMenu.add(logoutMenuItem);
 
-            this.addMouseListener(new java.awt.event.MouseAdapter() {
-                @Override
-                public void mouseClicked(java.awt.event.MouseEvent evt) {
-                    if (evt.getButton() == java.awt.event.MouseEvent.BUTTON1) { // Left-click
-                        profileMenu.show(evt.getComponent(), evt.getX(), evt.getY());
+                this.addMouseListener(new java.awt.event.MouseAdapter() {
+                    @Override
+                    public void mouseClicked(java.awt.event.MouseEvent evt) {
+                        if (evt.getButton() == java.awt.event.MouseEvent.BUTTON1) { // Left-click
+                            profileMenu.show(evt.getComponent(), evt.getX(), evt.getY());
+                        }
                     }
+                });
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+
+        private BufferedImage createCircularImage(BufferedImage originalImage) {
+            int diameter = Math.min(originalImage.getWidth(), originalImage.getHeight());
+
+            BufferedImage circularImage = new BufferedImage(diameter, diameter, BufferedImage.TYPE_INT_ARGB);
+
+            Graphics2D g2 = circularImage.createGraphics();
+
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+            Ellipse2D.Double circle = new Ellipse2D.Double(0, 0, diameter, diameter);
+            g2.setClip(circle);
+
+            int x = (originalImage.getWidth() - diameter) / 2;
+            int y = (originalImage.getHeight() - diameter) / 2;
+            g2.drawImage(originalImage, -x, -y, null);
+
+            g2.dispose();
+            return circularImage;
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+
+            if (circularImage != null) {
+                int x = (getWidth() - circularImage.getWidth()) / 2;
+                int y = (getHeight() - circularImage.getHeight()) / 2;
+                g.drawImage(circularImage, x, y, null);
+            }
+        }
+
+        private void logout() {
+        }
+
+        private void changePassword() {
+            ChangePasswordPopup.showChangePasswordPopup(owner, "Change Password", emp);
+        }
+
+        static class ImageResizer {
+
+            public static BufferedImage resizeImage(BufferedImage originalImage, int width, int height) {
+                // Multi-step scaling
+                BufferedImage tempImage = originalImage;
+                int currentWidth = originalImage.getWidth();
+                int currentHeight = originalImage.getHeight();
+
+                while (currentWidth > width * 2 || currentHeight > height * 2) {
+                    currentWidth /= 2;
+                    currentHeight /= 2;
+                    tempImage = scale(tempImage, currentWidth, currentHeight, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
                 }
-            });
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
 
-    private BufferedImage createCircularImage(BufferedImage originalImage) {
-        int diameter = Math.min(originalImage.getWidth(), originalImage.getHeight());
+                // Final scale to target size
+                BufferedImage resizedImage = scale(tempImage, width, height, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
 
-        BufferedImage circularImage = new BufferedImage(diameter, diameter, BufferedImage.TYPE_INT_ARGB);
-
-        Graphics2D g2 = circularImage.createGraphics();
-
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-        Ellipse2D.Double circle = new Ellipse2D.Double(0, 0, diameter, diameter);
-        g2.setClip(circle);
-
-        int x = (originalImage.getWidth() - diameter) / 2;
-        int y = (originalImage.getHeight() - diameter) / 2;
-        g2.drawImage(originalImage, -x, -y, null);
-
-        g2.dispose();
-        return circularImage;
-    }
-
-    @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
-
-        if (circularImage != null) {
-            int x = (getWidth() - circularImage.getWidth()) / 2;
-            int y = (getHeight() - circularImage.getHeight()) / 2;
-            g.drawImage(circularImage, x, y, null);
-        }
-    }
-
-    private void logout() {
-    }
-
-    private void changePassword() {
-        ChangePasswordPopup.showChangePasswordPopup(owner, "Password_123", "Change Password");
-    }
-
-    static class ImageResizer {
-
-        public static BufferedImage resizeImage(BufferedImage originalImage, int width, int height) {
-            // Multi-step scaling
-            BufferedImage tempImage = originalImage;
-            int currentWidth = originalImage.getWidth();
-            int currentHeight = originalImage.getHeight();
-
-            while (currentWidth > width * 2 || currentHeight > height * 2) {
-                currentWidth /= 2;
-                currentHeight /= 2;
-                tempImage = scale(tempImage, currentWidth, currentHeight, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                // Apply sharpening filter
+                return applySharpeningFilter(resizedImage);
             }
 
-            // Final scale to target size
-            BufferedImage resizedImage = scale(tempImage, width, height, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            private static BufferedImage scale(BufferedImage image, int width, int height, Object interpolationHint) {
+                BufferedImage scaledImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+                Graphics2D g2d = scaledImage.createGraphics();
+                g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, interpolationHint);
+                g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2d.drawImage(image, 0, 0, width, height, null);
+                g2d.dispose();
+                return scaledImage;
+            }
 
-            // Apply sharpening filter
-            return applySharpeningFilter(resizedImage);
-        }
-
-        private static BufferedImage scale(BufferedImage image, int width, int height, Object interpolationHint) {
-            BufferedImage scaledImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-            Graphics2D g2d = scaledImage.createGraphics();
-            g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, interpolationHint);
-            g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-            g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2d.drawImage(image, 0, 0, width, height, null);
-            g2d.dispose();
-            return scaledImage;
-        }
-
-        private static BufferedImage applySharpeningFilter(BufferedImage image) {
-            // Sharpening kernel
-            float[] sharpenKernel = {
-                    0f, -1f, 0f,
-                    -1f, 5f, -1f,
-                    0f, -1f, 0f
-            };
-            Kernel kernel = new Kernel(3, 3, sharpenKernel);
-            ConvolveOp op = new ConvolveOp(kernel, ConvolveOp.EDGE_NO_OP, null);
-            return op.filter(image, null);
+            private static BufferedImage applySharpeningFilter(BufferedImage image) {
+                // Sharpening kernel
+                float[] sharpenKernel = {
+                        0f, -1f, 0f,
+                        -1f, 5f, -1f,
+                        0f, -1f, 0f
+                };
+                Kernel kernel = new Kernel(3, 3, sharpenKernel);
+                ConvolveOp op = new ConvolveOp(kernel, ConvolveOp.EDGE_NO_OP, null);
+                return op.filter(image, null);
+            }
         }
     }
 }
+
+
