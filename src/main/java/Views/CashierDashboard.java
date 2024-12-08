@@ -3,6 +3,7 @@ package Views;
 import Common.Constants;
 import Models.Employee;
 import Models.Product;
+import Services.CategoryManager;
 import Services.EmployeeManager;
 import Services.ProductManager;
 import Views.components.*;
@@ -14,6 +15,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Objects;
 
 public class CashierDashboard extends MainFrame {
 
@@ -66,13 +68,13 @@ class CashierDashboardPanel extends JPanel {
     // Constructor
     public CashierDashboardPanel() {
         // TODO: Make employee a param of the constructor and set it to current_cashier
-        current_cashier = EmployeeManager.getEmployee(3);
+        current_cashier = EmployeeManager.getEmployee(2);
         if(current_cashier.getType() != 'c' && current_cashier.getType() != 'C'){
             JOptionPane.showMessageDialog(this, "Only cashiers are allowed to access this dashboard");
             System.out.println(current_cashier.getName() + "  " + current_cashier.getType());
             return;
         }
-        all_categories = ProductManager.getAllCategories();
+        all_categories = Objects.requireNonNull(CategoryManager.getCategories()).toArray(new String[0]);
         total_session_sales = 0;//should be incremented on every checkout
         allProducts = ProductManager.getProducts();
         product_ids = new ArrayList<>();
@@ -138,6 +140,8 @@ class CashierDashboardPanel extends JPanel {
         cb_search_by_id.setPreferredSize(new Dimension(300, 40));
         cb_search_by_name = new AutoCompleteComboBox<>(product_names.toArray(new String[0]));
         cb_search_by_category = new RoundedComboBox<>(all_categories);
+        cb_search_by_category.setBackground(Constants.backgroundColor);
+        cb_search_by_category.setOpaque(true);
         spn_quantity = new RoundedSpinner();
         spn_quantity.setModel(new SpinnerNumberModel(1,1,null,1));
         unit_price = new RoundedTextField(200, 20);
@@ -165,6 +169,12 @@ class CashierDashboardPanel extends JPanel {
 
         // Initialize table
         tbl_items_added = new CustomJTable(table_data, table_headers);
+        tbl_items_added.setModel(new DefaultTableModel(table_data, table_headers) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return 6 == column;
+            }
+        });
         scroll_pane = new CustomJScrollPane(tbl_items_added);
         lbl_items_added = new JLabel("Items Added:");
         lbl_items_added.setFont(new Font("Arial", Font.BOLD, 22));
