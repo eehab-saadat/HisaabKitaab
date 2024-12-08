@@ -156,6 +156,21 @@ public class BillManager {
         }
     }
 
+    public static boolean addBill(Bill bill) {
+        int bill_id = generateBill(bill.getCashierId());
+        if (bill_id == -1) {
+            return false;
+        }
+
+        for (Map.Entry<Product, Integer> item : bill.getItems().entrySet()) {
+            if (!addProductSale(bill_id, item.getKey().getProductId(), BranchManager.getBranchIdFromCashier(bill.getCashierId()), item.getValue())) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public static boolean checkout(HashMap<Product,Integer> product_cart, int cashier_id, int branch_id) {
         if (!InventoryManager.isQuantityAvailable(product_cart, branch_id)) {
             return false;

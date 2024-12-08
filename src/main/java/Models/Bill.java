@@ -35,6 +35,22 @@ public class Bill implements Serializable {
         return items;
     }
 
+    public double getTotal() {
+        double total = 0;
+        for (Product product : items.keySet()) {
+            total += product.getSellingPrice() * items.get(product);
+        }
+        return total;
+    }
+
+    public double getTax() {
+        return getTotal() * 0.13;
+    }
+
+    public double getGrandTotal() {
+        return getTotal() + getTax();
+    }
+
     // Setters
     public void setBillId(int billId) {
         this.billId = billId;

@@ -207,8 +207,34 @@ public class FileManager {
         ArrayList<Vendor> vendors = readVendors();
         ArrayList<Branch> branches = readBranches();
 
-        for (Bill bill : bills) {
-
+        if (bills != null && !bills.isEmpty()) {
+            for (Employee employee : employees) {
+                Services.EmployeeManager.addEmployee(employee);
+            }
         }
+
+        if (products != null && !bills.isEmpty()) {
+            for (Product product : products) {
+                Services.ProductManager.addProduct(product);
+            }
+        }
+
+        if (vendors != null && !vendors.isEmpty()) {
+            for (Vendor vendor: vendors) {
+                Services.VendorManager.addVendor(vendor);
+            }
+        }
+
+        if (branches != null && !branches.isEmpty()) {
+            for (Branch branch : branches) {
+                Services.BranchManager.addBranch(branch);
+            }
+        }
+
+        init();
+    }
+
+    public static void main(String[] args) {
+        init();
     }
 }
