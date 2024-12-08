@@ -2,6 +2,7 @@
 <project version="4">
   <component name="SqlDialectMappings">
     <file url="file://$PROJECT_DIR$/src/main/java/Services/EmployeeManager.java" dialect="SQLite" />
+    <file url="file://$PROJECT_DIR$/src/main/java/Services/VendorManager.java" dialect="SQLite" />
     <file url="file://$PROJECT_DIR$/src/main/java/Storage/dml.sql" dialect="SQLite" />
     <file url="file://$PROJECT_DIR$/src/main/java/Storage/schema.sql" dialect="SQLite" />
   </component>

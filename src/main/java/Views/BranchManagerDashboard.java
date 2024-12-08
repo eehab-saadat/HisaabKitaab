@@ -1,11 +1,9 @@
 package Views;
 
+import Common.Constants;
 import Models.Employee;
 import Services.EmployeeManager;
-import Views.components.MainFrame;
-import Views.components.MainPanel;
-import Views.components.ModelsView;
-import Views.components.RoundedTextField;
+import Views.components.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,14 +12,18 @@ public class BranchManagerDashboard extends MainFrame {
 
     EmployeeManager employeeManager;
 
-    public BranchManagerDashboard(){
+    public BranchManagerDashboard(Employee emp){
+        super();
+
+
+
         employeeManager = new EmployeeManager();
 
         MainPanel mainPanel = new MainPanel();
         setPanel(mainPanel);
 
-        ArrayList<Employee> cashiers = EmployeeManager.getEmployees('C');
-        ArrayList<Employee> dataLoggers = EmployeeManager.getEmployees('D');
+        ArrayList<Employee> cashiers = employeeManager.getEmployees('C');
+        ArrayList<Employee> dataLoggers = employeeManager.getEmployees('D');
 
         ArrayList<String> employeeColumns = new ArrayList<>(Arrays.asList("Employee ID", "Branch ID", "Name", "Address", "Phone", "Username", "Password", "Email", "Salary", "Type"));
 
@@ -31,10 +33,14 @@ public class BranchManagerDashboard extends MainFrame {
         mainPanel.addSideMenuOption("Cashiers", cashiersView);
         mainPanel.addSideMenuOption("Data Logger", dataLoggersView);
 
+        if(true){
+            ChangePasswordPopup.showChangePasswordPopup(this, Constants.DEFAULT_PASSWORD);
+        }
+
         mainPanel.setFirstPanel();
     }
 
     public static void main(String[] args) {
-        new BranchManagerDashboard();
+        //new BranchManagerDashboard();
     }
 }

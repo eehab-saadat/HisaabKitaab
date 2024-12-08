@@ -4,7 +4,6 @@ import Common.Constants;
 import com.sun.tools.javac.Main;
 
 import javax.swing.*;
-import java.awt.*;
 
 public class MainFrame extends JFrame {
     public MainFrame() {
@@ -19,9 +18,5 @@ public class MainFrame extends JFrame {
         setContentPane(panel);
         revalidate();
         repaint();
-    }
-
-    public static void main(String[] args) {
-        new MainFrame();
     }
 }

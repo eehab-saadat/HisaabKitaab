@@ -228,7 +228,7 @@ public class TableView extends JPanel {
         refreshTablee(data);
     }
 
-    public static class ButtonRenderer extends JButton implements TableCellRenderer {
+    class ButtonRenderer extends JButton implements TableCellRenderer {
         public ButtonRenderer(String label) {
             setOpaque(true);
             setBackground(Constants.textColor);
@@ -243,7 +243,7 @@ public class TableView extends JPanel {
         }
     }
 
-    public class ButtonEditor extends DefaultCellEditor {
+    class ButtonEditor extends DefaultCellEditor {
         private final JButton button;
         private int clickedRow = -1; // To track the clicked row
 

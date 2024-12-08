@@ -103,8 +103,4 @@ public class Product {
         return this.productId + "," + this.name + "," + this.category + "," + this.manufacturer + "," +
                 this.costPrice + "," + this.sellingPrice;
     }
-
-    public String getProductIdStr() {
-        return String.valueOf(this.productId);
-    }
 }

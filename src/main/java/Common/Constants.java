@@ -10,11 +10,14 @@ public class Constants {
     public static Color accentColor = new Color(0xFF0600c2);
     public static Color textColor = new Color(0xFFf0ebd8);
     public static Color fadedColor = new Color(217, 217, 217, 14);
+    public static Color errorColor = new Color(0xFFff0000);
 
     public static String CASHIER = "cashier";
     public static String MANAGER = "manager";
     public static String DATALOGGER = "datalogger";
     public static String SUPERADMIN = "superadmin";
+
+    public static String DEFAULT_PASSWORD = "Password_123";
 
     public static String DATABASE_URL = "jdbc:sqlite:src/main/java/Storage/khaata.db";
 
@@ -28,7 +31,6 @@ public class Constants {
     };
 
     public static boolean isDarkMode = true;
-    public static double tax_rate = 1.6;
 
     public static String getPath(String path){
 
