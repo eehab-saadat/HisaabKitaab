@@ -21,6 +21,14 @@ public class DBManager {
         return connection;
     }
 
+    public static boolean isConnected()
+    {
+        try {
+            return connection != null && !connection.isClosed();
+        } catch (SQLException e) {
+            return false;
+        }
+    }
     public static PreparedStatement prepareStatement(String query) {
         try {
             return Objects.requireNonNull(getConnection()).prepareStatement(query);
