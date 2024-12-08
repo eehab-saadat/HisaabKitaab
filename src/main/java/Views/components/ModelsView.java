@@ -39,6 +39,8 @@ public class ModelsView extends JPanel {
             System.out.println(editedRows);
             System.out.println(deletedRows);
 
+
+
             // Update and Delete in DB
         });
 

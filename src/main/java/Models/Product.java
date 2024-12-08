@@ -118,4 +118,8 @@ public class Product {
     public String getProductIdStr() {
         return String.valueOf(this.productId);
     }
+
+    public String getProductIdStr() {
+        return String.valueOf(this.productId);
+    }
 }

@@ -8,7 +8,7 @@ import java.util.ArrayList;
 public class TestScreen {
 
     public static void main(String[] args) {
-        new SuperAdminDashboard();
+        //new SuperAdminDashboard();
         //new BranchManagerDashboard();
     }
 }
