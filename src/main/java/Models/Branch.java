@@ -52,4 +52,16 @@ public class Branch implements Serializable {
     public String toString() {
         return this.branchId + "," + this.address;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) {
+            return true;
+        }
+        if (!(obj instanceof Branch)) {
+            return false;
+        }
+        Branch branch = (Branch) obj;
+        return branch.branchId == this.branchId && branch.address.equals(this.address);
+    }
 }

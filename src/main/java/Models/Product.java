@@ -117,6 +117,21 @@ public class Product implements Serializable {
                 '}';
     }
 
+    @Override
+    public boolean equals(Object obj) {
+        if (obj instanceof Product) {
+            Product product = (Product) obj;
+            return this.productId == product.productId &&
+                    this.name.equals(product.name) &&
+                    this.category.equals(product.category) &&
+                    this.manufacturer.equals(product.manufacturer) &&
+                    this.vendor.equals(product.vendor) &&
+                    this.costPrice == product.costPrice &&
+                    this.sellingPrice == product.sellingPrice;
+        }
+        return false;
+    }
+
     public String getProductIdStr() {
         return String.valueOf(this.productId);
     }
