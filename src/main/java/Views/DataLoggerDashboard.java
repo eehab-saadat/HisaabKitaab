@@ -5,10 +5,7 @@ import Models.Product;
 import Services.EmployeeManager;
 import Services.ProductManager;
 import Services.VendorManager;
-import Views.components.ChangePasswordPopup;
-import Views.components.MainFrame;
-import Views.components.MainPanel;
-import Views.components.ModelsView;
+import Views.components.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -29,6 +26,7 @@ public class DataLoggerDashboard extends MainFrame {
 
         mainPanel.addSideMenuOption("Products", productsView, productsView::refreshTable);
         mainPanel.addSideMenuOption("Vendors", vendorsView, vendorsView::refreshTable);
+        mainPanel.addSideMenuOption("New Product", FormFactory.creat);
 
         if(emp.isFirstTime()){
             ChangePasswordPopup.showChangePasswordPopup(this, "Change Default Password", emp);

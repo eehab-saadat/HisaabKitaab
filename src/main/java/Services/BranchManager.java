@@ -97,4 +97,27 @@ public class BranchManager {
         }
         return true;
     }
+
+    public static boolean addBranch(Branch branch) {
+        String query = "INSERT INTO Branch (address) VALUES (?)";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setString(1, branch.getAddress());
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            return false;
+        }
+    }
+
+    public static int getBranchIdFromCashier(int cashier_id) {
+        String query = "SELECT branch_id FROM Employee WHERE employee_id = ?";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setInt(1, cashier_id);
+            ResultSet rs = ps.executeQuery();
+            return rs.next() ? rs.getInt("branch_id") : -1;
+        } catch (SQLException e) {
+            return -1;
+        }
+    }
 }

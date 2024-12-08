@@ -150,6 +150,10 @@ public class VendorManager {
         }
     }
 
+    public static boolean addVendor(Vendor vendor) {
+        return addVendor(vendor.getName(), vendor.getAddress(), vendor.getPhone());
+    }
+
     public static void main(String[] args) {
 //        addVendor("Khan Phones", "Pakistan", "1234567890", 1);
 //        ArrayList<Vendor> vendors = getVendors();
