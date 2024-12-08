@@ -1,6 +1,9 @@
 package Models;
 
-public class Manufacturer {
+import java.io.Serial;
+import java.io.Serializable;
+
+public class Manufacturer implements Serializable {
     // Attributes
     private int manufacturerId;
     private String name;
