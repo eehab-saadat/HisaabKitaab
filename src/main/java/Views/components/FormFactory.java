@@ -27,6 +27,36 @@ import java.util.LinkedHashMap;
     }
  */
 public class FormFactory {
+
+    public static CustomForm createAddEmployeeForm(ArrayList<String> emp_types, ArrayList<String> branched) {
+
+        LinkedHashMap<String, Component> form_elements = new LinkedHashMap<>();
+
+        // creating elements
+        RoundedTextField txt_emp_name = new RoundedTextField(150, 30);
+        RoundedTextField txt_emp_username = new RoundedTextField(150, 30);
+        RoundedTextField txt_emp_address = new RoundedTextField(150, 30);
+        RoundedTextField txt_emp_phone = new RoundedTextField(150, 30);
+        RoundedTextField txt_emp_email = new RoundedTextField(150, 30);
+        JSpinner spn_emp_salary = new RoundedSpinner(new SpinnerNumberModel(0, 0, 100000, 1000));
+        String[] dummy_types = new String[Constants.EMPLOYEE_TYPES.size()];
+        Constants.EMPLOYEE_TYPES.toArray(dummy_types);
+        RoundedComboBox<String> cb_employee_type = new RoundedComboBox<String>(dummy_types);
+        String[] dummy_branches = new String[]{"Branch 1", "Branch 2", "Branch 3", "Branch 4"};
+        RoundedComboBox<String> cb_emp_branch = new RoundedComboBox<>(dummy_branches);
+
+        // putting elements in the form
+        form_elements.put("name", txt_emp_name);
+        form_elements.put("username", txt_emp_username);
+        form_elements.put("address", txt_emp_address);
+        form_elements.put("phone", txt_emp_phone);
+        form_elements.put("email", txt_emp_email);
+        form_elements.put("salary", spn_emp_salary);
+        form_elements.put("type", cb_employee_type);
+        form_elements.put("branch", cb_emp_branch);
+        // return the form
+        return new CustomForm("New Employee", "addEmployee", form_elements);
+    }
     public static CustomForm createForm(String type) {
         LinkedHashMap<String, Component> form_elements = new LinkedHashMap<>();
         switch (type) {
@@ -114,7 +144,18 @@ public class FormFactory {
 
     public static void main(String[] args) {
         // crete fummy form to testproduct
-        CustomForm form = createForm("new_employee");
+        ArrayList<String> employee_types = new ArrayList<>();
+        employee_types.add("Manager");
+        employee_types.add("Sales Person");
+        employee_types.add("Accountant");
+
+        ArrayList<String> branches = new ArrayList<>();
+        branches.add("Branch 1");
+        branches.add("Branch 2");
+        branches.add("Branch 3");
+
+
+        CustomForm form = FormFactory.createAddEmployeeForm(employee_types, branches);
         form.setVisible(true);
         JFrame frame = new JFrame();
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
