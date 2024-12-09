@@ -416,11 +416,11 @@ public class MainPanel extends JPanel {
 
                 logoutMenuItem.addActionListener(e -> logout());
                 changePasswordMenuItem.addActionListener(e -> changePassword());
-                //changeModeMenuItem.addActionListener(e -> changeMode());
+                changeModeMenuItem.addActionListener(e -> changeMode());
 
                 profileMenu.add(changePasswordMenuItem);
                 profileMenu.add(logoutMenuItem);
-                profileMenu.add(changeModeMenuItem);
+                //profileMenu.add(changeModeMenuItem);
 
                 this.addMouseListener(new java.awt.event.MouseAdapter() {
                     @Override
@@ -472,7 +472,13 @@ public class MainPanel extends JPanel {
         }
 
         private void changePassword() {
-            ChangePasswordPopup.showChangePasswordPopup(owner, "Change Password", emp);
+            if(emp == null){
+                CustomPopup.showPopup(owner, "Super Admin Cannot Change Password", "OK", true);
+            }
+            else{
+                ChangePasswordPopup.showChangePasswordPopup(owner, "Change Password", emp);
+            }
+
         }
 
         private void changeMode() {

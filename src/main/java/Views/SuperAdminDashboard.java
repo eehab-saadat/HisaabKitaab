@@ -56,15 +56,12 @@ public class SuperAdminDashboard extends MainFrame{
         mainPanel.addSideMenuOption("Cashiers", cashiersView, cashiersView::refreshTable);
         mainPanel.addSideMenuOption("Data Logger", dataLoggersView, dataLoggersView::refreshTable);
         mainPanel.addSideMenuOption("Branches", branchesView, branchesView::refreshTable);
-
-        if(emp.isFirstTime()){
-            ChangePasswordPopup.showChangePasswordPopup(this, "Change Default Password", emp);
-        }
+        mainPanel.addSideMenuOption("Reports", new ReportsPanel());
 
         mainPanel.setFirstPanel();
     }
 
     public static void main(String[] args) {
-        //new SuperAdminDashboard();
+        new SuperAdminDashboard(EmployeeManager.getEmployee(1));
     }
 }

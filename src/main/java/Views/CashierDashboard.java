@@ -24,7 +24,7 @@ public class CashierDashboard extends MainFrame {
         MainPanel cash_main_panel = new MainPanel(this, emp);
         cash_main_panel.addSideMenuOption("HISAAB KITAAB - Dashboard", new CashierDashboardPanel());
         ArrayList<String> billColumns = new ArrayList<>(Arrays.asList("Bill ID", "Cashier ID", "Total", "Tax", "Grand Total"));
-        ModelsView billsView = new ModelsView("Bills History", BillManager.getAllBills(emp.getBranchId(), "cashier"), billColumns, true, false, emp);
+        ModelsView billsView = new ModelsView("Bills History", BillManager.getAllBills(emp.getEmployeeId(), "cashier"), billColumns, true, false, emp);
         cash_main_panel.addSideMenuOption("Bills History", billsView, billsView::refreshTable);
         this.setPanel(cash_main_panel);
         cash_main_panel.setFirstPanel();
