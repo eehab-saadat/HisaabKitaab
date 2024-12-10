@@ -3,10 +3,7 @@ package Views;
 import Common.Constants;
 import Models.Employee;
 import Models.Product;
-import Services.BillManager;
-import Services.CategoryManager;
-import Services.EmployeeManager;
-import Services.ProductManager;
+import Services.*;
 import Views.components.*;
 
 import javax.swing.*;
@@ -22,13 +19,12 @@ import java.util.Objects;
 public class CashierDashboard extends MainFrame {
     public CashierDashboard(Employee emp) {
         MainPanel cash_main_panel = new MainPanel(this, emp);
-        cash_main_panel.addSideMenuOption("HISAAB KITAAB - Dashboard", new CashierDashboardPanel());
+        cash_main_panel.addSideMenuOption("HISAAB KITAAB - Dashboard", new CashierDashboardPanel(emp));
         ArrayList<String> billColumns = new ArrayList<>(Arrays.asList("Bill ID", "Cashier ID", "Total", "Tax", "Grand Total"));
         ModelsView billsView = new ModelsView("Bills History", BillManager.getAllBills(emp.getEmployeeId(), "cashier"), billColumns, true, false, emp);
         cash_main_panel.addSideMenuOption("Bills History", billsView, billsView::refreshTable);
         this.setPanel(cash_main_panel);
         cash_main_panel.setFirstPanel();
-
     }
   
     public static void main(String[] args) {
@@ -70,14 +66,14 @@ class CashierDashboardPanel extends JPanel {
     HashMap<Product, Integer> cart;
 
     // Constructor
-    public CashierDashboardPanel() {
+    public CashierDashboardPanel(Employee emp) {
         // TODO: Make employee a param of the constructor and set it to current_cashier
-        current_cashier = EmployeeManager.getEmployee(2);
-//        if(current_cashier.getType() != 'c' && current_cashier.getType() != 'C'){
-//            JOptionPane.showMessageDialog(this, "Only cashiers are allowed to access this dashboard");
-//            System.out.println(current_cashier.getName() + "  " + current_cashier.getType());
-//            return;
-//        }
+        current_cashier = emp;
+        if(current_cashier == null || current_cashier.getType() != 'c' && current_cashier.getType() != 'C'){
+            JOptionPane.showMessageDialog(this, "Only cashiers are allowed to access this dashboard");
+            System.out.println(current_cashier.getName() + "  " + current_cashier.getType());
+            return;
+        }
         all_categories = Objects.requireNonNull(CategoryManager.getCategories()).toArray(new String[0]);
         total_session_sales = 0;//should be incremented on every checkout
         allProducts = ProductManager.getProducts();
@@ -155,7 +151,7 @@ class CashierDashboardPanel extends JPanel {
         btn_add_item = new RoundedButton("Add Item");
         btn_add_item.setBackground(Constants.textColor);
         btn_add_item.setVisible(true);
-
+        // add all components to the left top panel
         pnl_left_top.add(lbl_id);
         pnl_left_top.add(cb_search_by_id);
         pnl_left_top.add(lbl_name);
@@ -169,6 +165,7 @@ class CashierDashboardPanel extends JPanel {
         pnl_left_top.add(new JLabel()); // Placeholder
         pnl_left_top.add(btn_add_item);
 
+        pnl_left_top.setOpaque(true);
         pnl_left_top.setBorder(BorderFactory.createEmptyBorder(15, 0, 0, 40));
 
         // Initialize table
@@ -200,30 +197,36 @@ class CashierDashboardPanel extends JPanel {
         cb_search_by_id.addActionListener(e -> {// searching by ID listener
             String id = (String) cb_search_by_id.getSelectedItem();
             Product product = allProducts.stream().filter(p -> p.getProductIdStr().equals(id)).findFirst().orElse(null);
+            System.out.println(">> Product: " + product.toString());
             if (product != null) {
                 cb_search_by_name.setSelectedItem(product.getName());
                 cb_search_by_category.setSelectedItem(product.getCategory());
                 unit_price.setText(String.valueOf(product.getSellingPrice()));
                 //int product_quantity = product.getQuantity();
-                int product_quantity = 100;
+                int product_quantity = InventoryManager.getStockedUnits(product.getProductId(), current_cashier.getBranchId());
                 spn_quantity.setModel(new SpinnerNumberModel(1, 1, product_quantity, 1));
+            } else {
+                CustomPopup.showPopup( (JFrame) SwingUtilities.getWindowAncestor(this), "Product not found", "Product with ID: " + id + " not found", true);
             }
         });
 
         cb_search_by_name.addActionListener(e -> {
+            System.out.println("> cb name field fired");
             String name = (String) cb_search_by_name.getSelectedItem();
             Product product = allProducts.stream().filter(p -> p.getName().equalsIgnoreCase(name)).findFirst().orElse(null);
             if (product != null) {
                 cb_search_by_id.setSelectedItem(product.getProductIdStr());
                 cb_search_by_category.setSelectedItem(product.getCategory());
                 unit_price.setText(String.valueOf(product.getSellingPrice()));
+                int product_quantity = InventoryManager.getStockedUnits(product.getProductId(), current_cashier.getBranchId());
+                spn_quantity.setModel(new SpinnerNumberModel(1, 1, product_quantity, 1));
             }
         });
 
         cb_search_by_category.addActionListener(e -> {
             String category = (String) cb_search_by_category.getSelectedItem();
-            //ArrayList<Product> products = ProductManager.getProductsByCategory(category);
-            ArrayList<Product> products = allProducts;
+            ArrayList<Product> products = CategoryManager.getProducts(category);
+            //ArrayList<Product> products = allProducts;
             if (products != null) {
                 product_ids.clear();
                 product_names.clear();
