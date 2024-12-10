@@ -22,7 +22,7 @@ public class ReportsPanel extends JPanel {
     RoundedComboBox<String> cb_interval;
     RoundedComboBox<Integer> cb_branch_ids;
     CustomJDateChooser dc_start, dc_end;
-    RoundedButton btn_generate_report, btn_download_report;
+    RoundedButton btn_generate_report;
     JLabel lbl_interval, lbl_start_date, lbl_end_date, lbl_branch_id;
     Font font = new Font("Arial", Font.BOLD, 20);
     JPanel pnl_top;
@@ -151,12 +151,10 @@ public class ReportsPanel extends JPanel {
         buttonPanel.setBackground(Constants.backgroundColor);
 
         btn_generate_report = new RoundedButton("Generate");
-        btn_download_report = new RoundedButton("Download");
 
         btn_generate_report.addActionListener(e -> generateReport(owner, pnl_right));
 
         buttonPanel.add(btn_generate_report);
-        buttonPanel.add(btn_download_report);
 
         this.add(buttonPanel, BorderLayout.SOUTH);
     }
