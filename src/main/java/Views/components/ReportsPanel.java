@@ -4,8 +4,10 @@ import Common.Constants;
 import Models.Branch;
 import Services.BranchManager;
 import com.toedter.calendar.JDateChooser;
+import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
+import org.jfree.chart.ChartUtils;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.plot.PiePlot;
 import org.jfree.data.general.DefaultPieDataset;
@@ -17,12 +19,23 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.PDPageContentStream.AppendMode;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
+
+import java.awt.image.BufferedImage;
+import java.io.File;
+
+import javax.imageio.ImageIO;
+
 public class ReportsPanel extends JPanel {
     ArrayList<String> intervals;
     RoundedComboBox<String> cb_interval;
     RoundedComboBox<Integer> cb_branch_ids;
     CustomJDateChooser dc_start, dc_end;
-    RoundedButton btn_generate_report;
+    RoundedButton btn_generate_report, btn_download_report;
     JLabel lbl_interval, lbl_start_date, lbl_end_date, lbl_branch_id;
     Font font = new Font("Arial", Font.BOLD, 20);
     JPanel pnl_top;
@@ -32,6 +45,12 @@ public class ReportsPanel extends JPanel {
     JLabel lbl_sold_costs_value, lbl_inventory_costs_value, lbl_salary_costs_value;
 
     ArrayList<Integer> branch_ids;
+
+    double totalSales, totalCosts, totalProfit, soldCosts, inventoryCosts, salaryCosts;
+
+    JFreeChart pieChart;
+
+    boolean isGenerated;
 
     public ReportsPanel(Frame owner) {
         this.setBackground(Constants.backgroundColor);
@@ -151,9 +170,12 @@ public class ReportsPanel extends JPanel {
         buttonPanel.setBackground(Constants.backgroundColor);
 
         btn_generate_report = new RoundedButton("Generate");
-
         btn_generate_report.addActionListener(e -> generateReport(owner, pnl_right));
 
+        btn_download_report = new RoundedButton("Download");
+        btn_download_report.addActionListener(e->downloadReport());
+
+        buttonPanel.add(btn_download_report);
         buttonPanel.add(btn_generate_report);
 
         this.add(buttonPanel, BorderLayout.SOUTH);
@@ -183,7 +205,91 @@ public class ReportsPanel extends JPanel {
         }
     }
 
+    private void downloadReport(){
+
+        if(!isGenerated){
+            CustomPopup.showPopup((JFrame) SwingUtilities.getWindowAncestor(this)  , "Please generate the report first.", "OK", true);
+            return;
+        }
+
+        try {
+            // File paths
+            String chartPath = "pie_chart.png";
+            String reportPath = "report.pdf";
+
+            ChartUtils.saveChartAsPNG(new File(chartPath), pieChart, 800, 600);
+
+            // Create a new PDF document
+            PDDocument document = new PDDocument();
+            PDPage page = new PDPage();
+            document.addPage(page);
+
+            // Start writing content to the PDF
+            PDPageContentStream contentStream = new PDPageContentStream(document, page, AppendMode.APPEND, true, true);
+
+            // Add centered heading
+            contentStream.beginText();
+            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 24);
+            contentStream.newLineAtOffset(250, 750); // Centered at 250
+            contentStream.showText("Sales Report");
+            contentStream.endText();
+
+            // Add total summary
+            contentStream.beginText();
+            contentStream.setFont(PDType1Font.HELVETICA, 12);
+            contentStream.newLineAtOffset(50, 720);
+            contentStream.showText("Total Sales: $" + totalSales);
+            contentStream.newLineAtOffset(0, -15);
+            contentStream.showText("Total Profit: $" + totalProfit);
+            contentStream.newLineAtOffset(0, -15);
+            contentStream.showText("Total Costs: $" + totalCosts);
+            contentStream.newLineAtOffset(0, -15);
+            contentStream.showText("Breakdown:");
+            contentStream.newLineAtOffset(15, -15); // Indent for bullets
+            contentStream.showText("• Sold Costs: $" + soldCosts);
+            contentStream.newLineAtOffset(0, -15);
+            contentStream.showText("• Inventory Costs: $" + inventoryCosts);
+            contentStream.newLineAtOffset(0, -15);
+            contentStream.showText("• Salary Costs: $" + salaryCosts);
+            contentStream.endText();
+
+            // Add the chart image to the PDF
+            BufferedImage chartImage = ImageIO.read(new File(chartPath));
+            PDImageXObject pdImage = PDImageXObject.createFromFile(chartPath, document);
+
+            // Get page dimensions
+            float pageWidth = page.getMediaBox().getWidth();
+            float pageHeight = page.getMediaBox().getHeight();
+
+// Get scaled image dimensions
+            int imageWidth = chartImage.getWidth();
+            int imageHeight = chartImage.getHeight();
+            float scaleFactor = 0.5f; // Adjust to scale the image if needed
+            float scaledWidth = imageWidth * scaleFactor;
+            float scaledHeight = imageHeight * scaleFactor;
+
+// Calculate centered position
+            float xPosition = (pageWidth - scaledWidth) / 2;
+            float yPosition = (pageHeight - scaledHeight) / 2;
+
+// Draw the image at the centered position
+            contentStream.drawImage(pdImage, xPosition, yPosition, scaledWidth, scaledHeight);
+
+            contentStream.close();
+
+            // Save and close the PDF
+            document.save(reportPath);
+            document.close();
+
+            CustomPopup.showPopup((JFrame) SwingUtilities.getWindowAncestor(this), "Report downloaded successfully.", "OK", false);
+        } catch (Exception e) {
+            e.printStackTrace();
+            CustomPopup.showPopup((JFrame) SwingUtilities.getWindowAncestor(this), "Error downloading report.", "OK", true);
+        }
+    }
+
     private void generateReport(Frame owner, JPanel pnl_right) {
+
         Date startDate = dc_start.getDate();
         Date endDate = dc_end.getDate();
 
@@ -193,9 +299,12 @@ public class ReportsPanel extends JPanel {
         }
 
         // Mock data
-        double totalSales = 800, soldCosts = 250, inventoryCosts = 100, salaryCosts = 50;
-        double totalCosts = soldCosts + inventoryCosts + salaryCosts;
-        double totalProfit = totalSales - totalCosts;
+        totalSales = 800;
+        soldCosts = 250;
+        inventoryCosts = 100;
+        salaryCosts = 50;
+        totalCosts = soldCosts + inventoryCosts + salaryCosts;
+        totalProfit = totalSales - totalCosts;
 
         lbl_total_sales_value.setText("Total Sales: $" + totalSales);
         lbl_total_costs_value.setText("Total Costs: $" + totalCosts);
@@ -210,7 +319,7 @@ public class ReportsPanel extends JPanel {
         dataset.setValue("Salary Costs", salaryCosts);
         dataset.setValue("Total Profit", totalProfit);
 
-        JFreeChart pieChart = ChartFactory.createPieChart(
+        pieChart = ChartFactory.createPieChart(
                 "Cost and Profit Breakdown", dataset, true, true, false);
         PiePlot plot = (PiePlot) pieChart.getPlot();
 
@@ -219,6 +328,9 @@ public class ReportsPanel extends JPanel {
         plot.setSectionPaint("Salary Costs", new Color(205, 92, 92)); // Indian Red
         plot.setSectionPaint("Total Profit", new Color(34, 139, 34)); // Forest Green
         plot.setBackgroundPaint(Constants.backgroundColor); // Light gray background
+        plot.setLabelLinkPaint(Constants.textColor);
+
+        isGenerated = true;
 
         pnl_right.removeAll();
         pnl_right.add(new ChartPanel(pieChart), BorderLayout.CENTER);
