@@ -10,7 +10,7 @@ public class RoundedSpinner extends JSpinner {
 
     // Variables for color customization
     private Color backgroundColor = Constants.textColor; // Default background color
-    private Color borderColor = Constants.backgroundColor; // Default border color
+    private Color borderColor = Constants.textColor; // Default border color
     private Color textColor = Constants.backgroundColor; // Default text color
     private Color buttonBackgroundColor = Constants.textColor; // Default button background color
     private Color buttonTextColor = Constants.backgroundColor; // Default button text color
@@ -60,12 +60,12 @@ public class RoundedSpinner extends JSpinner {
 
             // Paint background with rounded left side
             g2.setColor(spinner.backgroundColor);
-            g2.fillRoundRect(0, 0, c.getWidth(), c.getHeight(), 40, 40);
+            g2.fillRoundRect(0, 0, c.getWidth(), c.getHeight(), 20, 20);
             g2.fillRect(c.getWidth() / 2, 0, c.getWidth() / 2, c.getHeight()); // Square right side
 
             // Paint border with rounded left side
             g2.setColor(spinner.borderColor);
-            g2.drawRoundRect(0, 0, c.getWidth() - 1, c.getHeight() - 1, 40, 40);
+            g2.drawRoundRect(0, 0, c.getWidth() - 1, c.getHeight() - 1, 20, 20);
             g2.drawRect(c.getWidth() / 2, 0, c.getWidth() / 2 - 1, c.getHeight() - 1);
 
             super.paint(g, c);
@@ -75,6 +75,9 @@ public class RoundedSpinner extends JSpinner {
         protected Component createNextButton() {
             JButton nextButton = new JButton("▲");
             styleButton(nextButton);
+            nextButton.addActionListener(e -> {try{
+                spinner.setValue(spinner.getNextValue());
+            }catch(Exception ex) {}}); // Decrement value // Increment value
             return nextButton;
         }
 
@@ -82,8 +85,12 @@ public class RoundedSpinner extends JSpinner {
         protected Component createPreviousButton() {
             JButton prevButton = new JButton("▼");
             styleButton(prevButton);
+            prevButton.addActionListener(e -> {try{
+                spinner.setValue(spinner.getPreviousValue());
+            }catch(Exception ex) {}}); // Decrement value
             return prevButton;
         }
+
 
         private void styleButton(JButton button) {
             button.setBorder(BorderFactory.createEmptyBorder());

@@ -19,10 +19,6 @@ public class BranchManagerDashboard extends MainFrame {
     public BranchManagerDashboard(Employee emp){
         super();
 
-        //all bill history
-        //all products
-
-
         MainPanel mainPanel = new MainPanel(this, emp);
         setPanel(mainPanel);
 
