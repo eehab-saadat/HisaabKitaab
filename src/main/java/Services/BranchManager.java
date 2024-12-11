@@ -6,6 +6,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.Objects;
 import Services.utils.DBManager;
+import Services.utils.FileManager;
 
 public class BranchManager {
     public static Branch pack(ResultSet rs) {
@@ -47,6 +48,10 @@ public class BranchManager {
     }
 
     public static boolean addBranch(String address) {
+        if (!DBManager.isConnected()) {
+            FileManager.saveBranch(new Branch(0, address));
+            return true;
+        }
         String query = "INSERT INTO Branch (address) VALUES (?)";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
@@ -99,6 +104,10 @@ public class BranchManager {
     }
 
     public static boolean addBranch(Branch branch) {
+        if (!DBManager.isConnected()) {
+            FileManager.saveBranch(branch);
+            return true;
+        }
         String query = "INSERT INTO Branch (address) VALUES (?)";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;

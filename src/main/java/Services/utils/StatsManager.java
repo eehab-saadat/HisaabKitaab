@@ -23,7 +23,7 @@ public class StatsManager {
                 SELECT SUM(ps.units_sold * p.selling_price) AS total_sales
                 FROM ProductSale ps
                 JOIN Product p ON ps.product_id = p.product_id
-                WHERE ps.sale_date BETWEEN ? AND ?;
+                WHERE ps.done_at BETWEEN ? AND ?;
                 """;
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
@@ -58,7 +58,7 @@ public class StatsManager {
                 SELECT SUM(ps.units_sold * p.selling_price) AS total_sales
                 FROM ProductSale ps
                 JOIN Product p ON ps.product_id = p.product_id
-                WHERE ps.branch_id = ? AND ps.sale_date BETWEEN ? AND ?;
+                WHERE ps.branch_id = ? AND ps.done_at BETWEEN ? AND ?;
                 """;
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
@@ -188,6 +188,22 @@ public class StatsManager {
         }
     }
 
+    public static int calculateSalaries(int branch_id) {
+        String query = """
+                SELECT SUM(salary) AS total_salaries
+                FROM Employee
+                WHERE branch_id = ?;
+                """;
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setInt(1, branch_id);
+            ResultSet rs = ps.executeQuery();
+            return rs.next() ? rs.getInt("total_salaries") : 0;
+        } catch (SQLException e) {
+            return 0;
+        }
+    }
+
     public static double calculateTotalCosts() {
         return calculateSoldCosts() + calculateInventoryCosts() + calculateSalaries();
     }
@@ -197,7 +213,7 @@ public class StatsManager {
     }
 
     public static double calculateTotalCosts(int branch_id, Date start, Date end) {
-        return calculateSoldCosts(branch_id, start, end) + calculateInventoryCosts(branch_id) + calculateSalaries();
+        return calculateSoldCosts(branch_id, start, end) + calculateInventoryCosts(branch_id) + calculateSalaries(branch_id);
     }
 
     public static double calculateTotalCosts(Date start, Date end) {
@@ -218,5 +234,14 @@ public class StatsManager {
 
     public static double calculateTotalProfit(int branch_id, Date start, Date end) {
         return calculateTotalSales(branch_id, start, end) - calculateTotalCosts(branch_id, start, end);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(calculateSoldCosts());
+        System.out.println(calculateTotalCosts());
+        System.out.println(calculateSalaries());
+        System.out.println(calculateTotalSales());
+        System.out.println(calculateTotalProfit());
+        System.out.println(calculateTotalProfit(DateTimeManager.getDateFromString("2021-01-01"), DateTimeManager.getCurrentDate()));
     }
 }
