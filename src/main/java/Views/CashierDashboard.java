@@ -63,7 +63,6 @@ class CashierDashboardPanel extends JPanel {
     String[] all_categories;
     float total_session_sales;
     ArrayList<Product> allProducts;
-    ArrayList<String> product_ids;
     ArrayList<String> product_names;
     Employee current_cashier;
     HashMap<Product, Integer> cart;
@@ -72,7 +71,7 @@ class CashierDashboardPanel extends JPanel {
     public CashierDashboardPanel(Employee emp) {
         current_cashier = emp;
         if(current_cashier == null || current_cashier.getType() != 'c' && current_cashier.getType() != 'C'){
-            JOptionPane.showMessageDialog(this, "Only cashiers are allowed to access this dashboard");
+            CustomPopup.showPopup((JFrame) SwingUtilities.getWindowAncestor(this), "Only cashiers are allowed to access this dashboard", "Ok", true);
             System.out.println(current_cashier.getName() + "  " + current_cashier.getType());
             return;
         }
@@ -81,7 +80,6 @@ class CashierDashboardPanel extends JPanel {
         all_categories = all_categories_array.toArray(new String[0]);
         total_session_sales = 0;// should be incremented on every checkout
         allProducts = ProductManager.getProducts();
-        product_ids = new ArrayList<>();
         product_names = new ArrayList<>();
         cart = new HashMap<>();
         if(allProducts!=null){
@@ -89,7 +87,6 @@ class CashierDashboardPanel extends JPanel {
             int i =0;
             for (Product product : allProducts) {
                 if(product!=null) {
-                    product_ids.add(product.getProductIdStr());
                     product_names.add(product.getName());
                 }
             }
@@ -134,7 +131,7 @@ class CashierDashboardPanel extends JPanel {
         pnl_buttons_lower.setBackground(Constants.backgroundColor);
 
         // Initialize search fields and labels in top left panel
-        lbl_id = new JLabel("Add By Product ID:", JLabel.TRAILING);
+        lbl_id = new JLabel("Product ID:", JLabel.TRAILING);
         lbl_name = new JLabel("Add By Product Name:", JLabel.TRAILING);
         lbl_category = new JLabel("Filter By Category:", JLabel.TRAILING);
         lbl_quantity = new JLabel("Set Quantity:", JLabel.TRAILING);
@@ -161,10 +158,17 @@ class CashierDashboardPanel extends JPanel {
         cb_search_by_category = new RoundedComboBox<>(all_categories);
         cb_search_by_category.setBackground(Constants.backgroundColor);
         spn_quantity = new RoundedSpinner();
-        spn_quantity.setModel(new SpinnerNumberModel(1,1,null,1));
+        int max_product_quantity = InventoryManager.getStockedUnits(allProducts.getFirst().getProductId(), current_cashier.getBranchId());
+        spn_quantity.setModel(new SpinnerNumberModel(0,0,max_product_quantity,1));
         unit_price = new RoundedTextField(200, 20);
-        unit_price.setBackground(Constants.backgroundColor);
         unit_price.setEnabled(false);
+
+        if (!allProducts.isEmpty()) {
+            txt_product_id.setText(allProducts.getFirst().getProductIdStr());
+            unit_price.setText(String.valueOf(allProducts.getFirst().getSellingPrice()));
+        } else {
+            CustomPopup.showPopup((JFrame) SwingUtilities.getWindowAncestor(this), "No products found in the inventory", "OK", true);
+        }
 
         btn_add_item = new RoundedButton("Add Item");
         btn_add_item.setVisible(true);
@@ -215,38 +219,35 @@ class CashierDashboardPanel extends JPanel {
     }
 
     public void setUpSearchListeners() {
-        // on clicking or selecting any item in the cb_id, cb_name or cb_category, the other two should be updated
-        // one id or name should give only one product and fixed category and price
-        // one category should give all products in that category and fixed price would not be affected
         cb_search_by_name.addActionListener(e -> {
             System.out.println("> cb name field fired");
             String name = (String) cb_search_by_name.getSelectedItem();
             Product product = allProducts.stream().filter(p -> p.getName().equalsIgnoreCase(name)).findFirst().orElse(null);
             if (product != null) {
                 txt_product_id.setText(product.getProductIdStr());
-                cb_search_by_category.setSelectedItem(product.getCategory());
                 unit_price.setText(String.valueOf(product.getSellingPrice()));
                 int product_quantity = InventoryManager.getStockedUnits(product.getProductId(), current_cashier.getBranchId());
-                spn_quantity.setModel(new SpinnerNumberModel(1, 1, product_quantity, 1));
+                spn_quantity.setModel(new SpinnerNumberModel(0, 0, product_quantity, 1));
             }
         });
 
         cb_search_by_category.addActionListener(e -> {
+            System.out.println("> cb category field fired");
             String category = (String) cb_search_by_category.getSelectedItem();
             ArrayList<Product> products = null;
-            txt_product_id.setText("");
             if(category.equalsIgnoreCase("All")) {
                 products = allProducts;
             }
             products = CategoryManager.getProducts(category);
             if (products != null) {
-                product_ids.clear();
                 product_names.clear();
                 for (Product product : products) {
-                    product_ids.add(product.getProductIdStr());
                     product_names.add(product.getName());
                 }
                 cb_search_by_name.setItems(product_names);
+                txt_product_id.setText(products.getFirst().getProductIdStr());
+                spn_quantity.setModel(new SpinnerNumberModel(0, 0, InventoryManager.getStockedUnits(products.getFirst().getProductId(), current_cashier.getBranchId()), 1));
+                System.out.println("spinner quantity updated");
             }
         });
     }
@@ -354,14 +355,14 @@ class CashierDashboardPanel extends JPanel {
             }
         }
         if(new_product == null){
-            CustomPopup.showPopup((JFrame) SwingUtilities.getWindowAncestor(this), "Product not found", "OK", true);
+            CustomPopup.showPopup((JFrame) SwingUtilities.getWindowAncestor(this), "Product requested not found.", "OK", true);
             return;
         }
         int quantity = (int) spn_quantity.getValue();
 
         // validate if input is correct
-        if(quantity<=0){// wrong quantity entered
-            CustomPopup.showPopup((JFrame) SwingUtilities.getWindowAncestor(this), "Invalid quantity entered", "OK", true);
+        if(quantity<=0 || quantity>InventoryManager.getStockedUnits(new_product.getProductId(), current_cashier.getBranchId())) {// wrong quantity entered
+            CustomPopup.showPopup((JFrame) SwingUtilities.getWindowAncestor(this), "Invalid quantity entered.", "OK", true);
             return;
         }
 
