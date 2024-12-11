@@ -3,6 +3,7 @@ package Views.components;
 import Common.Constants;
 import Models.Branch;
 import Services.BranchManager;
+import Services.utils.StatsManager;
 import com.toedter.calendar.JDateChooser;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.jfree.chart.ChartFactory;
@@ -298,13 +299,18 @@ public class ReportsPanel extends JPanel {
             return;
         }
 
-        // Mock data
-        totalSales = 800;
-        soldCosts = 250;
-        inventoryCosts = 100;
-        salaryCosts = 50;
-        totalCosts = soldCosts + inventoryCosts + salaryCosts;
-        totalProfit = totalSales - totalCosts;
+        int branch_id = (int) cb_branch_ids.getSelectedItem();
+
+        // Convert data from util to sql Date
+
+        //totalSales = StatsManager.calculateTotalSales(branch_id, new java.sql.Date(startDate.getTime()), new java.sql.Date(endDate.getTime()));
+        soldCosts = StatsManager.calculateSoldCosts(branch_id, new java.sql.Date(startDate.getTime()), new java.sql.Date(endDate.getTime()));
+        inventoryCosts = StatsManager.calculateInventoryCosts(branch_id);
+        //inventoryCosts = 0;
+        salaryCosts = StatsManager.calculateSalaries();
+        //salaryCosts = 0;
+        totalCosts = StatsManager.calculateTotalCosts(branch_id, new java.sql.Date(startDate.getTime()), new java.sql.Date(endDate.getTime()));
+        //totalProfit = StatsManager.calculateTotalProfit(branch_id, new java.sql.Date(startDate.getTime()), new java.sql.Date(endDate.getTime()));
 
         lbl_total_sales_value.setText("Total Sales: $" + totalSales);
         lbl_total_costs_value.setText("Total Costs: $" + totalCosts);
