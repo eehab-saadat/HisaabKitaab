@@ -483,9 +483,24 @@ public class MainPanel extends JPanel {
 
         private void changeMode() {
             Constants.toggleColorMode();
+            updateColors(owner);
             owner.repaint();
             owner.revalidate();
+            repaint();
+            revalidate();
         }
+
+        private void updateColors(Component component) {
+            if (component instanceof JPanel) {
+                component.setBackground(Constants.backgroundColor);
+                for (Component child : ((JPanel) component).getComponents()) {
+                    updateColors(child); // Recursively update all child components
+                }
+            } else if (component instanceof JLabel) {
+                component.setForeground(Constants.textColor);
+            }
+        }
+
 
         static class ImageResizer {
 
