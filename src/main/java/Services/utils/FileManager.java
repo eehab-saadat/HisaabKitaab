@@ -5,7 +5,7 @@ import java.io.*;
 import java.util.ArrayList;
 
 public class FileManager {
-    private static final String FILE_PATH = "src/main/java/Storage/";
+    private static final String FILE_PATH = "src/main/java/Storage/cache/";
     private static final String FILE_EXTENSION = ".cache";
     private static final String BILL_FILE = "bill";
     private static final String EMPLOYEE_FILE = "employee";

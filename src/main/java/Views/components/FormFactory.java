@@ -10,6 +10,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.Objects;
 
 public class FormFactory {
 
@@ -41,23 +42,26 @@ public class FormFactory {
         CustomForm form = new CustomForm("New Employee", "addEmployee", form_elements);
         RoundedButton btn_submit = form.getSubmitButton();
         btn_submit.addActionListener(e -> {
-            try {
-                EmployeeManager.addEmployee(
-                        Integer.parseInt((String) cb_emp_branch.getSelectedItem()),
-                        txt_emp_name.getText(),
-                        txt_emp_address.getText(),
-                        txt_emp_phone.getText(),
-                        txt_emp_username.getText(),
-                        txt_emp_email.getText(),
-                        (int) spn_emp_salary.getValue(),
-                        Constants.EMPLOYEE_TYPE_CODES.get((String) cb_employee_type.getSelectedItem())
-                );
-                form.clearForm();
-                CustomPopup.showPopup(null, "Employee added successfully!!", "OK", false);
+            // do writing in thread
+            new Thread(() -> {
+                try {
+                    EmployeeManager.addEmployee(
+                            Integer.parseInt((String) Objects.requireNonNull(cb_emp_branch.getSelectedItem())),
+                            txt_emp_name.getText(),
+                            txt_emp_address.getText(),
+                            txt_emp_phone.getText(),
+                            txt_emp_username.getText(),
+                            txt_emp_email.getText(),
+                            (int) spn_emp_salary.getValue(),
+                            Constants.EMPLOYEE_TYPE_CODES.get((String) cb_employee_type.getSelectedItem())
+                    );
+                    form.clearForm();
+                    CustomPopup.showPopup(null, "Employee added successfully!!", "OK", false);
 
-            } catch (Exception ex) {
-                CustomPopup.showPopup(null, "Error: Could not add employee", "OK", true);
-            }
+                } catch (Exception ex) {
+                    CustomPopup.showPopup(null, "Error: Could not add employee. Details: " + ex.getMessage(), "OK", true);
+                }
+            }).start();
         });
 
         return form;
@@ -79,17 +83,19 @@ public class FormFactory {
         CustomForm form = new CustomForm("New Vendor", "addVendor", form_elements);
         RoundedButton btn_submit = form.getSubmitButton();
         btn_submit.addActionListener(e -> {
-            try {
-                VendorManager.addVendor(
-                        vendor_name.getText(),
-                        vendor_address.getText(),
-                        vendor_phone.getText()
-                );
-                form.clearForm();
-                CustomPopup.showPopup(null, "Vendor added successfully!!", "OK", false);
-            } catch (Exception ex) {
-                CustomPopup.showPopup(null, "Error: Could not add vendor", "OK", true);
-            }
+            new Thread(() -> {
+                try {
+                    VendorManager.addVendor(
+                            vendor_name.getText(),
+                            vendor_address.getText(),
+                            vendor_phone.getText()
+                    );
+                    form.clearForm();
+                    CustomPopup.showPopup(null, "Vendor added successfully!!", "OK", false);
+                } catch (Exception ex) {
+                    CustomPopup.showPopup(null, "Error: Could not add vendor. Details: " + ex.getMessage(), "OK", true);
+                }
+            }).start();
         });
         return form;
     }
@@ -107,18 +113,20 @@ public class FormFactory {
         CustomForm form = new CustomForm("New Manufacturer", "addManufacturer", form_elements);
         RoundedButton btn_submit = form.getSubmitButton();
         btn_submit.addActionListener(e -> {
-            try {
-                ManufacturerManager.addManufacturer(
-                        txt_manufacturer_name.getText(),
-                        txt_manufacturer_address.getText(),
-                        txt_manufacturer_email.getText()
-                );
-                form.clearForm();
-                CustomPopup.showPopup(null, "Manufacturer added successfully!!", "OK", false);
-            } catch (Exception ex) {
-                form.clearForm();
-                CustomPopup.showPopup(null, "Error: Could not add manufacturer", "OK", true);
-            }
+            new Thread(() -> {
+                try {
+                    ManufacturerManager.addManufacturer(
+                            txt_manufacturer_name.getText(),
+                            txt_manufacturer_address.getText(),
+                            txt_manufacturer_email.getText()
+                    );
+                    form.clearForm();
+                    CustomPopup.showPopup(null, "Manufacturer added successfully!!", "OK", false);
+                } catch (Exception ex) {
+                    form.clearForm();
+                    CustomPopup.showPopup(null, "Error: Could not add manufacturer. Details: " + ex.getMessage(), "OK", true);
+                }
+            }).start();
         });
         return form;
     }
@@ -142,30 +150,27 @@ public class FormFactory {
         CustomForm form = new CustomForm("New Product", "addProduct", form_elements);
         RoundedButton btn_submit = form.getSubmitButton();
         btn_submit.addActionListener(e -> {
-            try {
-                // add product to the database
-                 ProductManager.addProduct(
-                         txt_name.getText(),
-                         CategoryManager.getCategoryId((String) cb_category.getSelectedItem()),
-                         VendorManager.getVendorId((String) cb_vendors.getSelectedItem()),
-                         (double) spn_cost_price.getValue(),
-                         (double) spn_sell_price.getValue()
-                 );
-                form.clearForm();
-                CustomPopup.showPopup(null, "Product added successfully!!", "OK", false);
-            } catch (Exception ex) {
-                form.clearForm();
-                CustomPopup.showPopup(null, "Error: Could not add product", "OK", true);
-            }
+            new Thread(() -> {
+                try {
+                    // add product to the database
+                    ProductManager.addProduct(
+                            txt_name.getText(),
+                            CategoryManager.getCategoryId((String) cb_category.getSelectedItem()),
+                            VendorManager.getVendorId((String) cb_vendors.getSelectedItem()),
+                            (double) spn_cost_price.getValue(),
+                            (double) spn_sell_price.getValue()
+                    );
+                    form.clearForm();
+                    CustomPopup.showPopup(null, "Product added successfully!!", "OK", false);
+                } catch (Exception ex) {
+                    form.clearForm();
+                    CustomPopup.showPopup(null, "Error: Could not add product. Details: " + ex.getMessage(), "OK", true);
+                }
+            }).start();
         });
         return form;
     }
     public static CustomForm createUpdateInventoryForm(ArrayList<Integer> branches) {
-        // select a product
-        // select vendor
-        // select branch
-        // enter quantity
-        // slect manufacturer
         LinkedHashMap<String, Component> form_elements = new LinkedHashMap<>();
         // creating elements
         ArrayList<Product> products = ProductManager.getProducts();
@@ -200,26 +205,28 @@ public class FormFactory {
         CustomForm form = new CustomForm("Update Inventory", "updateInventory", form_elements);
         RoundedButton btn_submit = form.getSubmitButton();
         btn_submit.addActionListener(e -> {
-            try {
-                // add product to the database
-                int productId = -1;
-                for(Product product: products) {
-                    if(product.getName().equals((String) cb_products.getSelectedItem())) {
-                        productId = product.getProductId();
-                        break;
+            new Thread(() -> {
+                try {
+                    // add product to the database
+                    int productId = -1;
+                    for (Product product : products) {
+                        if (product.getName().equals((String) cb_products.getSelectedItem())) {
+                            productId = product.getProductId();
+                            break;
+                        }
                     }
+                    InventoryManager.addProduct(
+                            productId,
+                            (int) cb_branch.getSelectedItem(),
+                            Integer.parseInt(spn_quantity_perCarton.getValue().toString()) * Integer.parseInt(spn_cartons.getValue().toString())
+                    );
+                    form.clearForm();
+                    CustomPopup.showPopup(null, "Inventory updated successfully!!", "OK", false);
+                } catch (Exception ex) {
+                    form.clearForm();
+                    CustomPopup.showPopup(null, "Error: Could not update inventory. Details: " + ex.getMessage(), "OK", true);
                 }
-                InventoryManager.addProduct(
-                        productId,
-                        (int) cb_branch.getSelectedItem(),
-                        Integer.parseInt(spn_quantity_perCarton.getValue().toString()) * Integer.parseInt(spn_cartons.getValue().toString())
-                );
-                form.clearForm();
-                CustomPopup.showPopup(null, "Inventory updated successfully!!", "OK", false);
-            } catch (Exception ex) {
-                form.clearForm();
-                CustomPopup.showPopup(null, "Error: Could not update inventory", "OK", true);
-            }
+            }).start();
         });
 
         return form;
@@ -234,17 +241,19 @@ public class FormFactory {
         CustomForm form = new CustomForm("New Branch", "addBranch", form_elements);
         RoundedButton btn_submit = form.getSubmitButton();
         btn_submit.addActionListener(e -> {
-            try {
-                // add branch to the database
-                BranchManager.addBranch(
-                        txt_branch_address.getText()
-                );
-                form.clearForm();
-                CustomPopup.showPopup(null, "Branch added successfully!!", "OK", false);
-            } catch (Exception ex) {
-                form.clearForm();
-                CustomPopup.showPopup(null, "Error: Could not add branch", "OK", true);
-            }
+            new Thread(() -> {
+                try {
+                    // add branch to the database
+                    BranchManager.addBranch(
+                            txt_branch_address.getText()
+                    );
+                    form.clearForm();
+                    CustomPopup.showPopup(null, "Branch added successfully!!", "OK", false);
+                } catch (Exception ex) {
+                    form.clearForm();
+                    CustomPopup.showPopup(null, "Error: Could not add branch. Details: " + ex.getMessage(), "OK", true);
+                }
+            }).start();
         });
         return form;
     }

@@ -56,7 +56,7 @@ public class SuperAdminDashboard extends MainFrame{
         mainPanel.addSideMenuOption("Cashiers", cashiersView, cashiersView::refreshTable);
         mainPanel.addSideMenuOption("Data Logger", dataLoggersView, dataLoggersView::refreshTable);
         mainPanel.addSideMenuOption("Branches", branchesView, branchesView::refreshTable);
-        mainPanel.addSideMenuOption("Reports", new ReportsPanel());
+        mainPanel.addSideMenuOption("Reports", new ReportsPanel(this));
 
         mainPanel.setFirstPanel();
     }
