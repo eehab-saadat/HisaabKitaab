@@ -156,6 +156,7 @@ public class FormFactory {
                     ProductManager.addProduct(
                             txt_name.getText(),
                             CategoryManager.getCategoryId((String) cb_category.getSelectedItem()),
+                            0, // prompt for manufactuerer name
                             VendorManager.getVendorId((String) cb_vendors.getSelectedItem()),
                             (double) spn_cost_price.getValue(),
                             (double) spn_sell_price.getValue()

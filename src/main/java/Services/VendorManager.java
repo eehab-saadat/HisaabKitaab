@@ -3,6 +3,7 @@ package Services;
 import Models.Product;
 import Models.Vendor;
 import Services.utils.DBManager;
+import Services.utils.FileManager;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -47,6 +48,10 @@ public class VendorManager {
     }
 
     public static boolean addVendor(String name, String address, String phone) {
+        if (!DBManager.isConnected()) {
+            FileManager.saveVendor(new Vendor(0, name, address, phone));
+            return true;
+        }
         String query = "INSERT INTO Vendor (name, address, phone) VALUES (?, ?, ?)";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;
@@ -151,6 +156,10 @@ public class VendorManager {
     }
 
     public static boolean addVendor(Vendor vendor) {
+        if (!DBManager.isConnected()) {
+            FileManager.saveVendor(vendor);
+            return true;
+        }
         return addVendor(vendor.getName(), vendor.getAddress(), vendor.getPhone());
     }
 
