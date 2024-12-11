@@ -123,7 +123,7 @@ public class StatsManager {
         }
     }
 
-    private static double calculateSoldCosts(int branch_id, Date start, Date end) {
+    public static double calculateSoldCosts(int branch_id, Date start, Date end) {
         String query = """
                 SELECT SUM(ps.units_sold * p.cost_price) AS total_costs
                 FROM ProductSale ps
@@ -157,7 +157,7 @@ public class StatsManager {
         }
     }
 
-    private static double calculateInventoryCosts(int branch_id) {
+    public static double calculateInventoryCosts(int branch_id) {
         String query = """
                 SELECT SUM(pi.stocked_units * p.cost_price) AS total_costs
                 FROM ProductInventory pi
