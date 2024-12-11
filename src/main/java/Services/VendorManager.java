@@ -155,23 +155,23 @@ public class VendorManager {
     }
 
     public static void main(String[] args) {
-//        addVendor("Khan Phones", "Pakistan", "1234567890", 1);
-//        ArrayList<Vendor> vendors = getVendors();
-//        if (vendors == null) {
-//            return;
-//        }
-//        for (Vendor vendor : vendors) {
-//            System.out.println(vendor.getName());
-//        }
-//        addVendor("Samsung", "Korea", "1234567890");
-//        addVendor("Apple", "USA", "1234567890");
-        ArrayList<Product> products = getVendorProducts("Samsung");
-        if (products == null) {
+        addVendor("Khan Phones", "Pakistan", "1234567890" );
+        ArrayList<Vendor> vendors = getVendors();
+        if (vendors == null) {
             return;
         }
-        for (Product product : products) {
-            System.out.println(product.toString());
+        for (Vendor vendor : vendors) {
+            System.out.println(vendor.getName());
         }
+//        addVendor("Samsung", "Korea", "1234567890");
+//        addVendor("Apple", "USA", "1234567890");
+//        ArrayList<Product> products = getVendorProducts("Samsung");
+//        if (products == null) {
+//            return;
+//        }
+//        for (Product product : products) {
+//            System.out.println(product.toString());
+//        }
     }
 
     public static int getVendorId(String vendor) {
