@@ -7,7 +7,10 @@ import Services.*;
 import Views.components.*;
 
 import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.text.Utilities;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
@@ -38,7 +41,7 @@ class CashierDashboardPanel extends JPanel {
     RoundedSpinner spn_quantity;
     RoundedTextField unit_price;
     CustomJTable tbl_items_added;
-    RoundedButton btn_add_item, btn_clear_all, btn_checkout;
+    RoundedButton btn_add_item, btn_clear_all, btn_checkout, btn_barcode;
 
     // Labels for right
     JLabel lbl_id, lbl_name, lbl_category, lbl_quantity, lbl_unit_price, lbl_items_added, lbl_total_session_sales;
@@ -50,6 +53,8 @@ class CashierDashboardPanel extends JPanel {
     JPanel pnl_left, pnl_right;
     JPanel pnl_left_top, pnl_left_bottom, pnl_buttons_lower;
     CustomJScrollPane scroll_pane;
+
+    JTextField barcodeField;
 
     // Other data members
     String[] table_headers = new String[]{"ID", "Name", "Category", "Quantity", "Unit Price", "Total", "Remove"};
@@ -65,7 +70,6 @@ class CashierDashboardPanel extends JPanel {
 
     // Constructor
     public CashierDashboardPanel(Employee emp) {
-        // TODO: Make employee a param of the constructor and set it to current_cashier
         current_cashier = emp;
         if(current_cashier == null || current_cashier.getType() != 'c' && current_cashier.getType() != 'C'){
             JOptionPane.showMessageDialog(this, "Only cashiers are allowed to access this dashboard");
@@ -163,8 +167,15 @@ class CashierDashboardPanel extends JPanel {
         unit_price.setEnabled(false);
 
         btn_add_item = new RoundedButton("Add Item");
-        btn_add_item.setBackground(Constants.textColor);
         btn_add_item.setVisible(true);
+
+        btn_barcode = new RoundedButton("|/|/|/|/|/");
+        btn_barcode.setVisible(true);
+
+        JPanel btn_panel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        btn_panel.setBackground(Constants.backgroundColor);
+        btn_panel.add(Box.createRigidArea(new Dimension(50, 0)));
+        btn_panel.add(btn_barcode);
         // add all components to the left top panel
         pnl_left_top.add(lbl_id);
         pnl_left_top.add(txt_product_id);
@@ -176,7 +187,7 @@ class CashierDashboardPanel extends JPanel {
         pnl_left_top.add(spn_quantity);
         pnl_left_top.add(lbl_unit_price);
         pnl_left_top.add(unit_price);
-        pnl_left_top.add(new JLabel()); // Placeholder
+        pnl_left_top.add(btn_panel); // Placeholder
         pnl_left_top.add(btn_add_item);
 
         pnl_left_top.setBorder(BorderFactory.createEmptyBorder(15, 0, 0, 40));
@@ -308,8 +319,10 @@ class CashierDashboardPanel extends JPanel {
         addDummyLabels(pnl_right, 10);
         pnl_right.add(lbl_total_session_sales);
 
-        // TODO: Add listeners on buttons
         btn_add_item.addActionListener(this::onAddItem);
+        btn_barcode.addActionListener(e -> {
+            BarcodePopup bp = new BarcodePopup((JFrame) SwingUtilities.getWindowAncestor(this), "Please scan the barcode", "OK");
+        });
         btn_clear_all.addActionListener(e -> clearTable());
         btn_checkout.addActionListener(this::onCheckout);
 
@@ -429,6 +442,113 @@ class CashierDashboardPanel extends JPanel {
         lbl_tax.setText("+Rs. %.2f".formatted(tax));
         lbl_total.setText("Rs. %.2f".formatted(total));
         total_session_sales = (float) total; // Update session sales
+    }
+
+    public class BarcodePopup extends JDialog {
+
+        Color backgroundColor = Constants.backgroundColor;
+        Color textColor = Constants.textColor;
+
+        public BarcodePopup(Frame owner, String message, String buttonText) {
+            super(owner, true); // Set modal
+            setUndecorated(true); // Remove the title bar
+            initBarcodePopup(message, buttonText);
+        }
+
+        private void initBarcodePopup(String message, String buttonText) {
+            setLayout(new BorderLayout());
+            setBackground(backgroundColor);
+            setBounds(200, 100, Toolkit.getDefaultToolkit().getScreenSize().width - 400, 200);
+
+            // Outer panel with rounded borders
+            JPanel outerPanel = new JPanel() {
+                @Override
+                protected void paintComponent(Graphics g) {
+                    super.paintComponent(g);
+                    Graphics2D g2d = (Graphics2D) g;
+                    g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    g2d.setColor(getBackground());
+                    g2d.fillRoundRect(0, 0, getWidth(), getHeight(), 20, 20);
+                }
+            };
+            outerPanel.setBackground(backgroundColor);
+            outerPanel.setLayout(new BorderLayout());
+            outerPanel.setBorder(BorderFactory.createCompoundBorder(
+                    new RoundedBorder(20, Constants.textColor), // Outer rounded border
+                    BorderFactory.createEmptyBorder(20, 20, 20, 20) // Inner padding
+            ));
+            add(outerPanel);
+
+            // Message Label
+            JLabel messageLabel = new JLabel("<html><div style='text-align: center; word-wrap: break-word; width: 280px;'>" + message + "</div></html>", SwingConstants.CENTER);
+            messageLabel.setFont(new Font("Arial", Font.BOLD, 18));
+            messageLabel.setForeground(textColor);
+            outerPanel.add(messageLabel, BorderLayout.NORTH);
+
+            // Barcode Text Field
+            barcodeField = new JTextField();
+            barcodeField.setBackground(backgroundColor);
+            barcodeField.setForeground(backgroundColor);
+            //change cursor color
+            barcodeField.setCaretColor(backgroundColor);
+            barcodeField.setBorder(BorderFactory.createCompoundBorder(
+                    new RoundedBorder(20, Constants.backgroundColor), // Rounded border
+                    BorderFactory.createEmptyBorder(5, 10, 5, 10) // Padding
+            ));
+            barcodeField.getDocument().addDocumentListener(new SymbolDetectionListener(barcodeField));
+            outerPanel.add(barcodeField, BorderLayout.CENTER);
+
+            // Button Panel with OK and Cancel buttons
+            JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+            buttonPanel.setOpaque(false); // Transparent background
+
+            RoundedButton okButton = new RoundedButton(buttonText);
+            okButton.addActionListener(e -> {
+                dispose();
+            });
+
+            buttonPanel.add(okButton);
+
+            outerPanel.add(buttonPanel, BorderLayout.SOUTH);
+
+            setVisible(true);
+
+            // Apply rounded corners to the dialog
+            getRootPane().setWindowDecorationStyle(JRootPane.NONE);
+            setShape(new java.awt.geom.RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 20, 20));
+        }
+
+        private class SymbolDetectionListener implements DocumentListener {
+            private JTextField textField;
+
+            public SymbolDetectionListener(JTextField textField) {
+                this.textField = textField;
+            }
+
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                checkForSymbol();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                checkForSymbol();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                // This method is not used for plain text fields but is required by the DocumentListener
+            }
+
+            private void checkForSymbol() {
+                String scannedId = textField.getText();
+                if (scannedId.contains("#")) {
+                    scannedId.replace("#", "");
+                    barcodeField.setText("");
+                    // TODO: Add logic to search for product by id
+                }
+            }
+        }
     }
 
     public void setNamesCB(ArrayList<String> names) {

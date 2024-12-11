@@ -78,10 +78,10 @@ public class ModelsView extends JPanel {
             }
             else if(title.equals("Bills") || title.equals("Bills History")){
                 for(String row: stringObjects){
-                    //BillManager.updateBill(new Bill(row));
+                    BillManager.updateBill(new Bill(row));
                 }
                 for(int id: deletedRows){
-                    //BillManager.deleteBill(id);
+                    BillManager.deleteBill(id);
                 }
             }
             else{

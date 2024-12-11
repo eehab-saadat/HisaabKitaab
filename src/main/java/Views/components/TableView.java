@@ -74,6 +74,10 @@ public class TableView extends JPanel {
         createTable();
     }
 
+    public ArrayList<ArrayList<String>> getData() {
+        return data;
+    }
+
     public ArrayList<ArrayList<String>> getEditedRows() {
         editedRows = new ArrayList<>();
 
