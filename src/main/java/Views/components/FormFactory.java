@@ -16,6 +16,10 @@ public class FormFactory {
 
     public static CustomForm createAddEmployeeForm(ArrayList<String> emp_types, ArrayList<String> branches) {
 
+        if(branches == null || branches.isEmpty()) {
+            CustomPopup.showPopup(null, "Error: No branches found. Please add a branch first.", "OK", true);
+        }
+
         LinkedHashMap<String, Component> form_elements = new LinkedHashMap<>();
 
         // creating elements
