@@ -7,6 +7,7 @@ import java.sql.*;
 import java.util.ArrayList;
 
 public class EmployeeManager {
+    //
     public static Employee pack(ResultSet rs) {
         try {
             return new Employee(
@@ -69,6 +70,7 @@ public class EmployeeManager {
             preparedStatement.setString(8, String.valueOf(type));
             preparedStatement.executeUpdate();
         } catch (SQLException e) {
+            // use file manager
             System.out.println("Error adding employee: " + e.getMessage());
         }
     }

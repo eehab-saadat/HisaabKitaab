@@ -3,6 +3,7 @@ package Views;
 import Common.Constants;
 import Models.Employee;
 import Services.EmployeeManager;
+import Services.utils.FileManager;
 import Views.components.*;
 
 import javax.swing.*;
@@ -135,11 +136,12 @@ public class LoginPage extends MainFrame {
                 }
             }
 
-                Employee emp = employeeManager.login(username, password, roleChar);
-
+            Employee emp = employeeManager.login(username, password, roleChar);
             if(emp == null) {
                 CustomPopup.showPopup(this,  "Invalid Credentials", "OK", true);
                 return;
+            } else {// start a thread for putting data from files to the remote SQL database
+                new Thread(FileManager::push).start();
             }
 
             if ("Branch Manager".equals(role)) {
