@@ -10,11 +10,9 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.Objects;
 
 public class CashierDashboard extends MainFrame {
     public CashierDashboard(Employee emp) {
@@ -34,7 +32,7 @@ public class CashierDashboard extends MainFrame {
 
 class CashierDashboardPanel extends JPanel {
     // GUI components
-    AutoCompleteComboBox<String> cb_search_by_id;
+    RoundedTextField txt_product_id;
     AutoCompleteComboBox<String> cb_search_by_name;
     RoundedComboBox<String> cb_search_by_category;
     RoundedSpinner spn_quantity;
@@ -74,8 +72,10 @@ class CashierDashboardPanel extends JPanel {
             System.out.println(current_cashier.getName() + "  " + current_cashier.getType());
             return;
         }
-        all_categories = Objects.requireNonNull(CategoryManager.getCategories()).toArray(new String[0]);
-        total_session_sales = 0;//should be incremented on every checkout
+        ArrayList<String> all_categories_array = CategoryManager.getCategories();
+        all_categories_array.add(0, "All");
+        all_categories = all_categories_array.toArray(new String[0]);
+        total_session_sales = 0;// should be incremented on every checkout
         allProducts = ProductManager.getProducts();
         product_ids = new ArrayList<>();
         product_names = new ArrayList<>();
@@ -96,6 +96,7 @@ class CashierDashboardPanel extends JPanel {
 
     private void init() {
         setLayout(new BorderLayout());
+        this.setBackground(Constants.backgroundColor);
         split_pane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
         split_pane.setDividerLocation(0.8);
         split_pane.setEnabled(false);
@@ -123,6 +124,11 @@ class CashierDashboardPanel extends JPanel {
         pnl_left_bottom = new JPanel(new BorderLayout(0,10));
         pnl_buttons_lower = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
 
+        // setting bkg color of the panels on left
+        pnl_left_top.setBackground(Constants.backgroundColor);
+        pnl_left_bottom.setBackground(Constants.backgroundColor);
+        pnl_buttons_lower.setBackground(Constants.backgroundColor);
+
         // Initialize search fields and labels in top left panel
         lbl_id = new JLabel("Add By Product ID:", JLabel.TRAILING);
         lbl_name = new JLabel("Add By Product Name:", JLabel.TRAILING);
@@ -135,13 +141,21 @@ class CashierDashboardPanel extends JPanel {
         lbl_id.setFont(font);
         lbl_quantity.setFont(font);
         lbl_unit_price.setFont(font);
+
+        // setting foreground color of the labels
+        lbl_name.setForeground(Constants.textColor);
+        lbl_category.setForeground(Constants.textColor);
+        lbl_id.setForeground(Constants.textColor);
+        lbl_quantity.setForeground(Constants.textColor);
+        lbl_unit_price.setForeground(Constants.textColor);
         // convert product ids array list to string[]
-        cb_search_by_id = new AutoCompleteComboBox<>(product_ids.toArray(new String[0]));
-        cb_search_by_id.setPreferredSize(new Dimension(300, 40));
+        txt_product_id = new RoundedTextField(200, 20);
+        txt_product_id.setForeground(Constants.textColor);
+        txt_product_id.setFont(font);
+        txt_product_id.setEnabled(false);
         cb_search_by_name = new AutoCompleteComboBox<>(product_names.toArray(new String[0]));
         cb_search_by_category = new RoundedComboBox<>(all_categories);
         cb_search_by_category.setBackground(Constants.backgroundColor);
-        cb_search_by_category.setOpaque(true);
         spn_quantity = new RoundedSpinner();
         spn_quantity.setModel(new SpinnerNumberModel(1,1,null,1));
         unit_price = new RoundedTextField(200, 20);
@@ -153,7 +167,7 @@ class CashierDashboardPanel extends JPanel {
         btn_add_item.setVisible(true);
         // add all components to the left top panel
         pnl_left_top.add(lbl_id);
-        pnl_left_top.add(cb_search_by_id);
+        pnl_left_top.add(txt_product_id);
         pnl_left_top.add(lbl_name);
         pnl_left_top.add(cb_search_by_name);
         pnl_left_top.add(lbl_category);
@@ -165,7 +179,6 @@ class CashierDashboardPanel extends JPanel {
         pnl_left_top.add(new JLabel()); // Placeholder
         pnl_left_top.add(btn_add_item);
 
-        pnl_left_top.setOpaque(true);
         pnl_left_top.setBorder(BorderFactory.createEmptyBorder(15, 0, 0, 40));
 
         // Initialize table
@@ -179,6 +192,7 @@ class CashierDashboardPanel extends JPanel {
         scroll_pane = new CustomJScrollPane(tbl_items_added);
         lbl_items_added = new JLabel("Items Added:");
         lbl_items_added.setFont(new Font("Arial", Font.BOLD, 22));
+        lbl_items_added.setForeground(Constants.textColor);
         pnl_left_bottom.add(lbl_items_added, BorderLayout.NORTH);
         pnl_left_bottom.add(scroll_pane, BorderLayout.CENTER);
         pnl_left_bottom.setBorder(BorderFactory.createEmptyBorder(30, 40, 0, 40));
@@ -193,29 +207,12 @@ class CashierDashboardPanel extends JPanel {
         // on clicking or selecting any item in the cb_id, cb_name or cb_category, the other two should be updated
         // one id or name should give only one product and fixed category and price
         // one category should give all products in that category and fixed price would not be affected
-
-        cb_search_by_id.addActionListener(e -> {// searching by ID listener
-            String id = (String) cb_search_by_id.getSelectedItem();
-            Product product = allProducts.stream().filter(p -> p.getProductIdStr().equals(id)).findFirst().orElse(null);
-            System.out.println(">> Product: " + product.toString());
-            if (product != null) {
-                cb_search_by_name.setSelectedItem(product.getName());
-                cb_search_by_category.setSelectedItem(product.getCategory());
-                unit_price.setText(String.valueOf(product.getSellingPrice()));
-                //int product_quantity = product.getQuantity();
-                int product_quantity = InventoryManager.getStockedUnits(product.getProductId(), current_cashier.getBranchId());
-                spn_quantity.setModel(new SpinnerNumberModel(1, 1, product_quantity, 1));
-            } else {
-                CustomPopup.showPopup( (JFrame) SwingUtilities.getWindowAncestor(this), "Product not found", "Product with ID: " + id + " not found", true);
-            }
-        });
-
         cb_search_by_name.addActionListener(e -> {
             System.out.println("> cb name field fired");
             String name = (String) cb_search_by_name.getSelectedItem();
             Product product = allProducts.stream().filter(p -> p.getName().equalsIgnoreCase(name)).findFirst().orElse(null);
             if (product != null) {
-                cb_search_by_id.setSelectedItem(product.getProductIdStr());
+                txt_product_id.setText(product.getProductIdStr());
                 cb_search_by_category.setSelectedItem(product.getCategory());
                 unit_price.setText(String.valueOf(product.getSellingPrice()));
                 int product_quantity = InventoryManager.getStockedUnits(product.getProductId(), current_cashier.getBranchId());
@@ -225,8 +222,12 @@ class CashierDashboardPanel extends JPanel {
 
         cb_search_by_category.addActionListener(e -> {
             String category = (String) cb_search_by_category.getSelectedItem();
-            ArrayList<Product> products = CategoryManager.getProducts(category);
-            //ArrayList<Product> products = allProducts;
+            ArrayList<Product> products = null;
+            txt_product_id.setText("");
+            if(category.equalsIgnoreCase("All")) {
+                products = allProducts;
+            }
+            products = CategoryManager.getProducts(category);
             if (products != null) {
                 product_ids.clear();
                 product_names.clear();
@@ -234,7 +235,6 @@ class CashierDashboardPanel extends JPanel {
                     product_ids.add(product.getProductIdStr());
                     product_names.add(product.getName());
                 }
-                cb_search_by_id.setItems(product_ids);
                 cb_search_by_name.setItems(product_names);
             }
         });
@@ -332,24 +332,23 @@ class CashierDashboardPanel extends JPanel {
 
     private void onAddItem(ActionEvent e) {
 
-        String id = (String) cb_search_by_id.getSelectedItem();
+        String name = (String) cb_search_by_name.getSelectedItem();
         Product new_product = null;
         for (Product product : allProducts) {
-            if(product != null && product.getProductIdStr().equals(id)){
+            if(product != null && product.getName().equalsIgnoreCase(name)){
                 new_product = product;
                 break;
             }
         }
         if(new_product == null){
-            JOptionPane.showMessageDialog(this, "Invalid product entered");
+            CustomPopup.showPopup((JFrame) SwingUtilities.getWindowAncestor(this), "Product not found", "OK", true);
             return;
         }
         int quantity = (int) spn_quantity.getValue();
 
         // validate if input is correct
-        // TODO: put price upper cap to avaiable product stock
         if(quantity<=0){// wrong quantity entered
-            JOptionPane.showMessageDialog(this, "Invalid quantity requested");
+            CustomPopup.showPopup((JFrame) SwingUtilities.getWindowAncestor(this), "Invalid quantity entered", "OK", true);
             return;
         }
 
@@ -361,7 +360,7 @@ class CashierDashboardPanel extends JPanel {
         DefaultTableModel model = (DefaultTableModel) tbl_items_added.getModel();
         if(already_added){
             for (int i = 0; i < model.getRowCount(); i++) {
-                if (model.getValueAt(i, 0).equals(id)) {
+                if (model.getValueAt(i, 0) == new_product.getProductIdStr()) {
                     model.setValueAt(quantity, i, 3);
                     model.setValueAt(total, i, 5);
                     break;
@@ -370,12 +369,12 @@ class CashierDashboardPanel extends JPanel {
             updateBillSummary();
         } else {
             // if not added, add new row in table
-            model.addRow(new Object[]{id, new_product.getName(), new_product.getCategory(), quantity, new_product.getSellingPrice(), total, "Remove"});
+            model.addRow(new Object[]{new_product.getProductId(), new_product.getName(), new_product.getCategory(), quantity, new_product.getSellingPrice(), total, "Remove"});
             updateBillSummary();
 
-            // Add remove button action listener
-            tbl_items_added.getColumn("Remove").setCellRenderer(new TableView.ButtonRenderer("Remove"));
-            tbl_items_added.getColumn("Remove").setCellEditor(new CahsierCellEditor(new JCheckBox()));
+//            // Add remove button action listener
+//            tbl_items_added.getColumn("Remove").setCellRenderer(new TableView.ButtonRenderer("Remove"));
+//            tbl_items_added.getColumn("Remove").setCellEditor(new CahsierCellEditor(new JCheckBox()));
         }
 
     }
@@ -392,11 +391,26 @@ class CashierDashboardPanel extends JPanel {
     private void onCheckout(ActionEvent e) {
         /* TODO: how popup asking for cash or card. If cash, then ask for amount and calculate change and show and add to current session cash in counter
         */
-        if(cart.size() == 0 ) {
-            JOptionPane.showMessageDialog(this, "No items in cart to checkout");
+        if(cart.isEmpty()) {// no items in cart
+            CustomPopup.showPopup((JFrame) SwingUtilities.getWindowAncestor(this), "No items in cart", "OK", true);
             return;
         }
-        JOptionPane.showMessageDialog(this, "Checkout complete!");
+        // else if cart non-empty
+        // TODO: show popup for cash or card
+        // if cash, then ask for amount and calculate change and show and add to current session cash in counter
+        // if card, then show success message and clear cart and table
+        try {
+            BillManager.checkout(cart, current_cashier.getEmployeeId(), current_cashier.getBranchId());
+            CustomPopup.showPopup((JFrame) SwingUtilities.getWindowAncestor(this), "Checkout successful", "OK", false);
+            setCurrentCashInCounterLabel();
+        } catch (Exception ex) {
+            CustomPopup.showPopup((JFrame) SwingUtilities.getWindowAncestor(this), "Error in checkout", "OK", true);
+        }
+
+        // reset the table and cart
+        clearTable();
+        cart.clear();
+
     }
 
     private void updateBillSummary() {
@@ -415,62 +429,56 @@ class CashierDashboardPanel extends JPanel {
         lbl_tax.setText("+Rs. %.2f".formatted(tax));
         lbl_total.setText("Rs. %.2f".formatted(total));
         total_session_sales = (float) total; // Update session sales
-        setCurrentCashInCounterLabel();
-    }
-
-    public void setIdsCB(ArrayList<String> ids) {
-        cb_search_by_id.setItems(ids);
     }
 
     public void setNamesCB(ArrayList<String> names) {
         cb_search_by_name.setItems(names);
     }
 
+//    public class CahsierCellEditor extends DefaultCellEditor {
+//        private String label;
+//        private boolean clicked;
+//        private int row, col;
+//        private JTable table;
+//
+//        public CahsierCellEditor(JCheckBox checkBox) {
+//            super(checkBox);
+//        }
+//
+//        public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
+//            this.table = table;
+//            this.row = row;
+//            this.col = column;
+//            label = (value == null) ? "" : value.toString();
+//            ((JCheckBox) getComponent()).setText(label);
+//            clicked = true;
+//            return (Component) getComponent();
+//        }
+//
+//        public Object getCellEditorValue() {
+//            if (clicked) {
+//                //JOptionPane.showMessageDialog(null, "Column with Value: "+table.getValueAt(row, 0).toString());
+//                String id = table.getValueAt(row, 0).toString();
+//                Product product = allProducts.stream().filter(p -> p.getProductIdStr().equals(id)).findFirst().orElse(null);
+//                if (product != null) {
+//                    cart.remove(product);
+//                    DefaultTableModel model = (DefaultTableModel) table.getModel();
+//                    model.removeRow(row);
+//                    updateBillSummary();
+//                }
+//            }
+//            clicked = false;
+//            return new String(label);
+//        }
+//
+//        public boolean stopCellEditing() {
+//            clicked = false;
+//            return super.stopCellEditing();
+//        }
+//
+//        protected void fireEditingStopped() {
+//            super.fireEditingStopped();
+//        }
+//    }
 
-
-    public class CahsierCellEditor extends DefaultCellEditor {
-        private String label;
-        private boolean clicked;
-        private int row, col;
-        private JTable table;
-
-        public CahsierCellEditor(JCheckBox checkBox) {
-            super(checkBox);
-        }
-
-        public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
-            this.table = table;
-            this.row = row;
-            this.col = column;
-            label = (value == null) ? "" : value.toString();
-            ((JCheckBox) getComponent()).setText(label);
-            clicked = true;
-            return (Component) getComponent();
-        }
-
-        public Object getCellEditorValue() {
-            if (clicked) {
-                //JOptionPane.showMessageDialog(null, "Column with Value: "+table.getValueAt(row, 0).toString());
-                String id = table.getValueAt(row, 0).toString();
-                Product product = allProducts.stream().filter(p -> p.getProductIdStr().equals(id)).findFirst().orElse(null);
-                if (product != null) {
-                    cart.remove(product);
-                    DefaultTableModel model = (DefaultTableModel) table.getModel();
-                    model.removeRow(row);
-                    updateBillSummary();
-                }
-            }
-            clicked = false;
-            return new String(label);
-        }
-
-        public boolean stopCellEditing() {
-            clicked = false;
-            return super.stopCellEditing();
-        }
-
-        protected void fireEditingStopped() {
-            super.fireEditingStopped();
-        }
-    }
 }
