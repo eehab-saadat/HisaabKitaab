@@ -124,7 +124,7 @@ public class LoginPage extends MainFrame {
             char roleChar = role.charAt(0);
 
             if ("Super Admin".equals(role)) {
-                if(username.equals("super") && password.equals("super")){
+                if(username.equals("super") && password.equals("Super_123")){
                     new SuperAdminDashboard(null);
                     dispose();
                     return;

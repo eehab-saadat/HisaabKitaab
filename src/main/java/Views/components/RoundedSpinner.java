@@ -9,11 +9,11 @@ import java.awt.*;
 public class RoundedSpinner extends JSpinner {
 
     // Variables for color customization
-    private Color backgroundColor = Constants.fadedColor; // Default background color
+    private Color backgroundColor = Constants.textColor; // Default background color
     private Color borderColor = Constants.backgroundColor; // Default border color
-    private Color textColor = Constants.textColor; // Default text color
-    private Color buttonBackgroundColor = Constants.fadedColor; // Default button background color
-    private Color buttonTextColor = Constants.textColor; // Default button text color
+    private Color textColor = Constants.backgroundColor; // Default text color
+    private Color buttonBackgroundColor = Constants.textColor; // Default button background color
+    private Color buttonTextColor = Constants.backgroundColor; // Default button text color
 
     public RoundedSpinner() {
         super();
