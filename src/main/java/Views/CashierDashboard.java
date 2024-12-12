@@ -455,6 +455,7 @@ class CashierDashboardPanel extends JPanel {
             CustomPopup.showPopup((JFrame) SwingUtilities.getWindowAncestor(this), "An error occurred while checking out. Apologies for the inconvenience.", "OK", true);
             return;
         }
+
         setCurrentCashInCounterLabel();
         clearTable();
         cart.clear();
