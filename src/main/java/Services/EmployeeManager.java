@@ -2,6 +2,7 @@ package Services;
 
 import Models.Employee;
 import Services.utils.DBManager;
+import Services.utils.FileManager;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -58,6 +59,10 @@ public class EmployeeManager {
     }
 
     public static void addEmployee(int branchId, String name, String address, String phone, String username, String email, int salary, char type) {
+        if (!DBManager.isConnected()) {
+            FileManager.saveEmployee(new Employee(0, branchId, name, address, phone, username, "Password_123", email, salary, type));
+            return;
+        }
         String query = "INSERT INTO Employee (branch_id, name, address, phone, username, email, salary, type) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement preparedStatement = DBManager.getConnection().prepareStatement(query);) {
             preparedStatement.setInt(1, branchId);
@@ -106,6 +111,10 @@ public class EmployeeManager {
     }
 
     public static boolean addEmployee(Employee employee) {
+        if (!DBManager.isConnected()) {
+            FileManager.saveEmployee(employee);
+            return true;
+        }
         String query = "INSERT INTO Employee (branch_id, name, address, phone, username, password, email, salary, type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;

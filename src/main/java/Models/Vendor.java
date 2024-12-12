@@ -18,8 +18,8 @@ public class Vendor implements Serializable {
     }
 
     private void setName(String name) {
-        if (name == null || name.length() > 15) {
-            throw new IllegalArgumentException("Name cannot be null or exceed 15 characters");
+        if (name == null || name.length() > 50) {
+            throw new IllegalArgumentException("Name cannot be null or exceed 50 characters");
         }
         this.name = name;
     }
@@ -62,11 +62,11 @@ public class Vendor implements Serializable {
     }
 
     public void setPhone(String phone) {
-        try {
-            Integer.parseInt(phone);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Phone must contain only numeric characters");
-        }
+//        try {
+//            Integer.parseInt(phone);
+//        } catch (NumberFormatException e) {
+//            throw new IllegalArgumentException("Phone must contain only numeric characters");
+//        }
 //        if (!phone.matches("\\d+")) {
 //            throw new IllegalArgumentException("Phone must contain only numeric characters");
 //        }
