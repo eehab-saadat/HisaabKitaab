@@ -92,6 +92,9 @@ class CashierDashboardPanel extends JPanel {
         cartProducts = new ArrayList<>();
         this.init();
         this.setVisible(true);
+        if(emp.isFirstTime()){
+            ChangePasswordPopup.showChangePasswordPopup((JFrame) SwingUtilities.getWindowAncestor(this), "Change Default Password", emp);
+        }
     }
 
     private void init() {
@@ -581,7 +584,7 @@ class CashierDashboardPanel extends JPanel {
                 if (scannedId.contains("#")) {
                     scannedId.replace("#", "");
                     barcodeField.setText("");
-                    // TODO: Add logic to search for product by id
+                    // TODO: Add logic to add for product by id
                 }
             }
         }
