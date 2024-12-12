@@ -6,8 +6,10 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableCellRenderer;
+import javax.swing.table.TableModel;
 import java.awt.*;
 import java.util.*;
+import java.util.function.Consumer;
 
 public class TableView extends JPanel {
 
@@ -31,8 +33,13 @@ public class TableView extends JPanel {
 
     ArrayList<ArrayList<String>> editedRows = new ArrayList<>();
 
+    private Consumer<Integer> delete_callback;
+
     public TableView(ArrayList<?> objects, ArrayList<String> columnNamesList, boolean isSearchable, boolean isFirstColumnEditable) {
         data = new ArrayList<>();
+        if(objects==null){
+            objects = new ArrayList<>();
+        }
         for (Object object : objects) {
             String[] arr = object.toString().split(",");
             ArrayList<String> row = new ArrayList<>();
@@ -74,6 +81,14 @@ public class TableView extends JPanel {
         createTable();
     }
 
+    public int getRowCount() {
+        return table.getRowCount();
+    }
+
+    public void setDeleteButtonCallback(Consumer<Integer> delete_callback) {
+        this.delete_callback = delete_callback;
+    }
+
     public ArrayList<ArrayList<String>> getData() {
         return data;
     }
@@ -94,7 +109,6 @@ public class TableView extends JPanel {
         ArrayList<Integer> deletedRows = new ArrayList<>(deletedIds);
         return deletedRows;
     }
-
 
     private void createTable() {
         data.sort(Comparator.comparing(a -> a.get(0)));
@@ -188,7 +202,6 @@ public class TableView extends JPanel {
         repaint();
     }
 
-
     private void setupButtonRenderersAndEditors() {
         try {
             table.getColumn("").setCellRenderer(new ButtonRenderer("Delete"));
@@ -236,6 +249,10 @@ public class TableView extends JPanel {
         original.add(arr);
         data.add(arr);
         handleSearchTextChange();
+    }
+
+    public TableModel getTable() {
+        return table.getModel();
     }
 
     public static class ButtonRenderer extends JButton implements TableCellRenderer {
@@ -304,6 +321,10 @@ public class TableView extends JPanel {
                     if (filteredIndices.get(i) > originalIndex) {
                         filteredIndices.set(i, filteredIndices.get(i) - 1);
                     }
+                }
+
+                if(delete_callback != null){
+                    delete_callback.accept(originalIndex);
                 }
 
                 // Refresh the table display
