@@ -38,7 +38,7 @@ public class SuperAdminDashboard extends MainFrame{
         ArrayList<Branch> allBranches = BranchManager.getBranches();
         ArrayList<String> branchNames = new ArrayList<>();
         for(Branch branch : allBranches){
-            if(branch!=null) branchNames.add(branch.getAddress());
+            if(branch!=null) branchNames.add(String.valueOf(branch.getBranchId()));
         }
         ArrayList<String> allEMployeeTypes = new ArrayList<>(Arrays.asList(Constants.MANAGER, Constants.CASHIER, Constants.DATALOGGER));
         CustomForm newEmployeeForm = FormFactory.createAddEmployeeForm(allEMployeeTypes, branchNames);

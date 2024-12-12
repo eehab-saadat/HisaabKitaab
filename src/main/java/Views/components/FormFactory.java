@@ -46,18 +46,63 @@ public class FormFactory {
         CustomForm form = new CustomForm("New Employee", "addEmployee", form_elements);
         RoundedButton btn_submit = form.getSubmitButton();
         btn_submit.addActionListener(e -> {
+
+            // getting values from the form
+            String emp_name = txt_emp_name.getText();
+            if(emp_name == null || emp_name.isEmpty()) {
+                CustomPopup.showPopup(null, "Error: Please enter a name", "OK", true);
+                return;
+            }
+            String address = txt_emp_address.getText();
+            if(address == null || address.isEmpty()) {
+                CustomPopup.showPopup(null, "Error: Please enter an address", "OK", true);
+                return;
+            }
+            String phone = txt_emp_phone.getText();
+            if(phone == null || phone.isEmpty()) {
+                CustomPopup.showPopup(null, "Error: Please enter a valid phone number", "OK", true);
+                return;
+            }
+            String username = txt_emp_username.getText();
+            if (username == null || username.isEmpty()) {
+                CustomPopup.showPopup(null, "Error: Please enter a username", "OK", true);
+                return;
+            }
+            String email = txt_emp_email.getText();
+            if (email == null || email.isEmpty()) {
+                CustomPopup.showPopup(null, "Error: Please enter an email", "OK", true);
+                return;
+            }
+            if (!email.contains("@") || !email.contains(".")) {
+                CustomPopup.showPopup(null, "Error: Invalid email address", "OK", true);
+                return;
+            }
+            int salary = (int) spn_emp_salary.getValue();
+            String type = (String) cb_employee_type.getSelectedItem();
+            if (type == null || type.isEmpty()) {
+                CustomPopup.showPopup(null, "Error: Please select an employee type", "OK", true);
+                return;
+            }
+            int branch_id = 0;
+            try {
+                branch_id = Integer.parseInt((String) Objects.requireNonNull(cb_emp_branch.getSelectedItem()));
+            } catch (Exception ex) {
+                CustomPopup.showPopup(null, "Error: invalid branch id entered.", "Ok", true);
+                return;
+            }
             // do writing in thread
+            int finalBranch_id = branch_id;
             new Thread(() -> {
                 try {
                     EmployeeManager.addEmployee(
-                            Integer.parseInt((String) Objects.requireNonNull(cb_emp_branch.getSelectedItem())),
-                            txt_emp_name.getText(),
-                            txt_emp_address.getText(),
-                            txt_emp_phone.getText(),
-                            txt_emp_username.getText(),
-                            txt_emp_email.getText(),
-                            (int) spn_emp_salary.getValue(),
-                            Constants.EMPLOYEE_TYPE_CODES.get((String) cb_employee_type.getSelectedItem())
+                            finalBranch_id,
+                            emp_name,
+                            address,
+                            phone,
+                            username,
+                            email,
+                            salary,
+                            type.charAt(0)
                     );
                     form.clearForm();
                     CustomPopup.showPopup(null, "Employee added successfully!!", "OK", false);
