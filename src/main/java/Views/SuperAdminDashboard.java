@@ -8,7 +8,6 @@ import Models.Vendor;
 import Services.*;
 import Views.components.*;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Arrays;
 
@@ -30,8 +29,6 @@ public class SuperAdminDashboard extends MainFrame{
         for(Vendor vendor : vendors){
             if(vendor!=null) vendorNames.add(vendor.getName());
         }
-
-        ArrayList<String> categories = CategoryManager.getCategories();
 
         ArrayList<Manufacturer> manufacturers =  ManufacturerManager.getManufacturers();
         ArrayList<String> manufacturerNames = new ArrayList<>();
