@@ -28,7 +28,7 @@ public class BranchManagerDashboard extends MainFrame {
 
         ArrayList<String> employeeColumns = new ArrayList<>(Arrays.asList("Employee ID", "Branch ID", "Name", "Address", "Phone", "Username", "Password", "Email", "Salary", "Type"));
         ArrayList<String> productColumns = new ArrayList<>(Arrays.asList("Product ID", "Name", "Category", "Manufacturer", "Vendor", "Cost Price", "Selling Price"));
-        ArrayList<String> billColumns = new ArrayList<>(Arrays.asList("Bill ID", "Cashier ID", "Total", "Tax", "Grand Total"));
+        ArrayList<String> billColumns = new ArrayList<>(Arrays.asList("Bill ID", "Cashier ID", "Total", "Tax", "Grand Total", "Preview"));
 
         System.out.println(BillManager.getAllBills(emp.getBranchId(), "branch"));
 

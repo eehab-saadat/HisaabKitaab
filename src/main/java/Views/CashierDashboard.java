@@ -584,6 +584,7 @@ class CashierDashboardPanel extends JPanel {
                 if (scannedId.contains("#")) {
                     scannedId.replace("#", "");
                     barcodeField.setText("");
+                    int scannedIdInteger = Integer.parseInt(scannedId);
                     // TODO: Add logic to add for product by id
                 }
             }

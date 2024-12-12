@@ -201,15 +201,7 @@ public class TableView extends JPanel {
         int cashierImageId = Integer.parseInt(rowData.get(1));
         ReceiptManager.generateBill(new Bill(billImageId, cashierImageId, BillManager.getBillItems(billImageId)));
         //ReceiptManager.printReceipt();
-        String imagePath = "src/main/java/Storage/receipts/BillReceipt.png";
-        try {
-            if (imagePath != null && !imagePath.isEmpty()) {
-                return new ImageIcon(getClass().getResource(imagePath));
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return null;
+        return ReceiptManager.getImage();
     }
 
     private void showImagePopup(ImageIcon image) {

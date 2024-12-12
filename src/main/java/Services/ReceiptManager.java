@@ -110,6 +110,15 @@ public class ReceiptManager {
         }
     }
 
+    public static ImageIcon getImage() {
+        try {
+            return new ImageIcon(ImageIO.read(new File("src/main/java/Storage/receipts/BillReceipt.png")));
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
     public static void main(String[] args) {
         Product product1 = new Product(1, "Fragrance Oil", "Fragrance", "Gulmohar Fragrances", "Gulmohar Fragrances", 2000, 2500);
         Product product2 = new Product(2, "Candle Set", "Candles", "Gulmohar Fragrances", "Gulmohar Fragrances",1500, 2000);
