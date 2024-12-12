@@ -18,7 +18,7 @@ public class CashierDashboard extends MainFrame {
     public CashierDashboard(Employee emp) {
         MainPanel cash_main_panel = new MainPanel(this, emp);
         cash_main_panel.addSideMenuOption("HISAAB KITAAB - Dashboard", new CashierDashboardPanel(emp));
-        ArrayList<String> billColumns = new ArrayList<>(Arrays.asList("Bill ID", "Cashier ID", "Total", "Tax", "Grand Total"));
+        ArrayList<String> billColumns = new ArrayList<>(Arrays.asList("Bill ID", "Cashier ID", "Total", "Tax", "Grand Total", "Preview"));
         ModelsView billsView = new ModelsView("Bills History", BillManager.getAllBills(emp.getEmployeeId(), "cashier"), billColumns, true, false, emp);
         cash_main_panel.addSideMenuOption("Bills History", billsView, billsView::refreshTable);
         this.setPanel(cash_main_panel);
@@ -92,6 +92,9 @@ class CashierDashboardPanel extends JPanel {
         cartProducts = new ArrayList<>();
         this.init();
         this.setVisible(true);
+        if(emp.isFirstTime()){
+            ChangePasswordPopup.showChangePasswordPopup((JFrame) SwingUtilities.getWindowAncestor(this), "Change Default Password", emp);
+        }
     }
 
     private void init() {
@@ -581,7 +584,8 @@ class CashierDashboardPanel extends JPanel {
                 if (scannedId.contains("#")) {
                     scannedId.replace("#", "");
                     barcodeField.setText("");
-                    // TODO: Add logic to search for product by id
+                    int scannedIdInteger = Integer.parseInt(scannedId);
+                    // TODO: Add logic to add for product by id
                 }
             }
         }
