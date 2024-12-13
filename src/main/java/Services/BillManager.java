@@ -10,8 +10,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class BillManager {
-
-
+    // TODO: Throw error in all reading methods
+    // TODO: Implement FileManager in all writing methods
     // Method to add a bill and update ProductSale table
     public static void addBillAndProductSales(int cashierId, HashMap<Product, Integer> productPurchasedMap) {
         String insertBillQuery = "INSERT INTO Bill (cashier_id) VALUES (?)";
@@ -119,6 +119,7 @@ public class BillManager {
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             System.out.println("Error deleting bill: " + e.getMessage());
+            e.printStackTrace();
             return false;
         }
     }

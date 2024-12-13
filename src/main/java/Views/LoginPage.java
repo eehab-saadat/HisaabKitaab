@@ -3,6 +3,7 @@ package Views;
 import Common.Constants;
 import Models.Employee;
 import Services.EmployeeManager;
+import Services.utils.FileManager;
 import Views.components.*;
 
 import javax.swing.*;
@@ -123,17 +124,27 @@ public class LoginPage extends MainFrame {
             String role = (String) comboBox.getSelectedItem();
             char roleChar = role.charAt(0);
 
-            Employee emp = employeeManager.login(username, password, roleChar);
+            if ("Super Admin".equals(role)) {
+                if(username.equals("super") && password.equals("Super_123")){
+                    new SuperAdminDashboard(null);
+                    dispose();
+                    return;
+                }
+                else{
+                    CustomPopup.showPopup(this,  "Invalid Credentials", "OK", true);
+                    return;
+                }
+            }
 
+            Employee emp = employeeManager.login(username, password, roleChar);
             if(emp == null) {
                 CustomPopup.showPopup(this,  "Invalid Credentials", "OK", true);
                 return;
+            } else {// start a thread for putting data from files to the remote SQL database
+                new Thread(FileManager::push).start();
             }
 
-            if ("Super Admin".equals(role)) {
-                new SuperAdminDashboard(emp);
-                dispose(); // Close the login frame
-            } else if ("Branch Manager".equals(role)) {
+            if ("Branch Manager".equals(role)) {
                 new BranchManagerDashboard(emp);
                 dispose();
             } else if ("Cashier".equals(role)) {

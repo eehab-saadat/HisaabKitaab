@@ -2,6 +2,7 @@ package Services;
 
 import Models.Product;
 import Services.utils.DBManager;
+import Services.utils.FileManager;
 
 import java.util.ArrayList;
 import java.sql.*;
@@ -37,7 +38,10 @@ public class ProductManager {
             return null;
         }
     }
-    public static void addProduct(String name, int category, int manufacturer, double costPrice, double sellingPrice) {
+    public static void addProduct(String name, int category, int manufacturer, int vendor_id, double costPrice, double sellingPrice) {
+        if (DBManager.isConnected()) {
+            FileManager.saveProduct(new Product(0, name, getCategory(category), ManufacturerManager.getManufacturer(manufacturer), VendorManager.getVendor(vendor_id).getName(), costPrice, sellingPrice));
+        }
         String query = "INSERT INTO Product (name, category_id, manufacturer_id, cost_price, selling_price) VALUES (?, ?, ?, ?, ?)";
         try (PreparedStatement preparedStatement = DBManager.prepareStatement(query)) {
             assert preparedStatement != null;
@@ -161,6 +165,9 @@ public class ProductManager {
     }
 
     public static boolean addProduct(Product product) {
+        if (DBManager.isConnected()) {
+            FileManager.saveProduct(product);
+        }
         String query = "INSERT INTO Product (name, category_id, manufacturer_id, cost_price, selling_price) VALUES (?, ?, ?, ?, ?)";
         try (PreparedStatement ps = DBManager.prepareStatement(query)) {
             assert ps != null;

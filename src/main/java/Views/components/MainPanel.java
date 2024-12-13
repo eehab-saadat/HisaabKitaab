@@ -416,11 +416,11 @@ public class MainPanel extends JPanel {
 
                 logoutMenuItem.addActionListener(e -> logout());
                 changePasswordMenuItem.addActionListener(e -> changePassword());
-                //changeModeMenuItem.addActionListener(e -> changeMode());
+                changeModeMenuItem.addActionListener(e -> changeMode());
 
                 profileMenu.add(changePasswordMenuItem);
                 profileMenu.add(logoutMenuItem);
-                profileMenu.add(changeModeMenuItem);
+                //profileMenu.add(changeModeMenuItem);
 
                 this.addMouseListener(new java.awt.event.MouseAdapter() {
                     @Override
@@ -472,14 +472,35 @@ public class MainPanel extends JPanel {
         }
 
         private void changePassword() {
-            ChangePasswordPopup.showChangePasswordPopup(owner, "Change Password", emp);
+            if(emp == null){
+                CustomPopup.showPopup(owner, "Super Admin Cannot Change Password", "OK", true);
+            }
+            else{
+                ChangePasswordPopup.showChangePasswordPopup(owner, "Change Password", emp);
+            }
+
         }
 
         private void changeMode() {
             Constants.toggleColorMode();
+            updateColors(owner);
             owner.repaint();
             owner.revalidate();
+            repaint();
+            revalidate();
         }
+
+        private void updateColors(Component component) {
+            if (component instanceof JPanel) {
+                component.setBackground(Constants.backgroundColor);
+                for (Component child : ((JPanel) component).getComponents()) {
+                    updateColors(child); // Recursively update all child components
+                }
+            } else if (component instanceof JLabel) {
+                component.setForeground(Constants.textColor);
+            }
+        }
+
 
         static class ImageResizer {
 

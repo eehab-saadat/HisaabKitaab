@@ -5,7 +5,7 @@ import Common.Constants;
 import javax.swing.*;
 import java.awt.*;
 
-public class RoundedPasswordField extends JTextField {
+public class RoundedPasswordField extends JPasswordField {
     private final int cornerRadius;
 
     public RoundedPasswordField() {

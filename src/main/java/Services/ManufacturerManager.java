@@ -1,6 +1,7 @@
 package Services;
 
 import Models.Manufacturer;
+import Models.Product;
 import Services.utils.DBManager;
 
 import java.sql.*;
@@ -96,5 +97,17 @@ public class ManufacturerManager {
             }
         }
         return true;
+    }
+
+    public static String getManufacturer(int manufacturer_id) {
+        String query = "SELECT name FROM Manufacturer WHERE manufacturer_id = ? AND is_deleted = FALSE";
+        try (PreparedStatement ps = DBManager.prepareStatement(query)) {
+            assert ps != null;
+            ps.setInt(1, manufacturer_id);
+            ResultSet rs = ps.executeQuery();
+            return rs.next() ? rs.getString("name") : null;
+        } catch (SQLException e) {
+            return null;
+        }
     }
 }

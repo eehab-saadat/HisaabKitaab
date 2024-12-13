@@ -32,13 +32,14 @@ public class CustomForm extends JPanel {
         // main leyout of the form
         this.setLayout(new BorderLayout());
         this.setBackground(Constants.backgroundColor);
+        setBorder(BorderFactory.createEmptyBorder(10, 500, 50, 500));
 
         // add titile in the north
         lbl_title = new JLabel(title);
         lbl_title.setForeground(Constants.textColor);
         lbl_title.setFont(new Font("Arial", Font.BOLD, 20));
         lbl_title.setHorizontalAlignment(SwingConstants.CENTER);
-        this.add(lbl_title, BorderLayout.NORTH);
+        //this.add(lbl_title, BorderLayout.NORTH);
 
         // add form in the center
         pnl_form = new JPanel();
@@ -111,18 +112,35 @@ public class CustomForm extends JPanel {
     }
 
     public void setUpForm() {
-        pnl_form.setLayout(new GridLayout(form_elements.size()+1, 2, 5,10));
+        pnl_form.setLayout(new GridBagLayout());
         pnl_form.setBackground(Constants.backgroundColor);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5); // Add spacing between components
+        gbc.fill = GridBagConstraints.HORIZONTAL; // Allow horizontal stretching only
+        gbc.weightx = 1; // Make components horizontally resizable
+
+        int row = 0;
         for (String key : form_elements.keySet()) {
+            // Add label
+            gbc.gridx = 0;
+            gbc.gridy = row;
+            gbc.weighty = 0; // Prevent vertical stretching
             JLabel lbl = new JLabel(key);
             lbl.setForeground(Constants.textColor);
             lbl.setFont(new Font("Arial", Font.BOLD, 16));
-            pnl_form.add(lbl);
-            pnl_form.add(form_elements.get(key));
+            pnl_form.add(lbl, gbc);
+
+            // Add form element
+            gbc.gridx = 1;
+            pnl_form.add(form_elements.get(key), gbc);
+
+            row++;
         }
+
         this.add(pnl_form, BorderLayout.CENTER);
         setUpButtons();
     }
+
 
     public String getFormType() {
         return formType;

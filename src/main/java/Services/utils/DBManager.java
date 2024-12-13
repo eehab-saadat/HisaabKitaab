@@ -24,7 +24,7 @@ public class DBManager {
     public static boolean isConnected()
     {
         try {
-            return connection != null && !connection.isClosed();
+            return getConnection() != null && !connection.isClosed();
         } catch (SQLException e) {
             return false;
         }
@@ -55,5 +55,17 @@ public class DBManager {
         } catch (SQLException e) {
             System.out.println("Error closing connection: " + e.getMessage());
         }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(isConnected());
+//        try (PreparedStatement ps = DBManager.prepareStatement("SELECT * FROM Employee")) {
+//            ResultSet rs = ps.executeQuery();
+//            while (rs.next()) {
+//                System.out.println(rs.getString("username"));
+//            }
+//        } catch (SQLException e) {
+//            System.out.println("Error executing query: " + e.getMessage());
+//        }
     }
 }

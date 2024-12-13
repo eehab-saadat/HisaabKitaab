@@ -76,12 +76,12 @@ public class ModelsView extends JPanel {
                     BranchManager.deleteBranch(id);
                 }
             }
-            else if(title.equals("Bills")){
+            else if(title.equals("Bills") || title.equals("Bills History")){
                 for(String row: stringObjects){
-                    //BillManager.updateBill(new Bill(row));
+                    BillManager.updateBill(new Bill(row));
                 }
                 for(int id: deletedRows){
-                    //BillManager.deleteBill(id);
+                    BillManager.deleteBill(id);
                 }
             }
             else{
@@ -127,8 +127,11 @@ public class ModelsView extends JPanel {
         else if(title.equals("Branches")){
             tableView.refreshTable(BranchManager.getBranches());
         }
-        else if(title.equals("Bills") || title.equals("Bills History")){
+        else if(title.equals("Bills")){
             tableView.refreshTable(BillManager.getAllBills(emp.getBranchId(), "branch"));
+        }
+        else if(title.equals("Bills History")){
+            tableView.refreshTable(BillManager.getAllBills(emp.getEmployeeId(), "cashier"));
         }
         else{
             tableView.refreshTable(EmployeeManager.getEmployees(type));

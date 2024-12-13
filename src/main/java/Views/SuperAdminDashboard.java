@@ -8,7 +8,6 @@ import Models.Vendor;
 import Services.*;
 import Views.components.*;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Arrays;
 
@@ -31,8 +30,6 @@ public class SuperAdminDashboard extends MainFrame{
             if(vendor!=null) vendorNames.add(vendor.getName());
         }
 
-        ArrayList<String> categories = CategoryManager.getCategories();
-
         ArrayList<Manufacturer> manufacturers =  ManufacturerManager.getManufacturers();
         ArrayList<String> manufacturerNames = new ArrayList<>();
         for(Manufacturer manufacturer : manufacturers){
@@ -41,7 +38,7 @@ public class SuperAdminDashboard extends MainFrame{
         ArrayList<Branch> allBranches = BranchManager.getBranches();
         ArrayList<String> branchNames = new ArrayList<>();
         for(Branch branch : allBranches){
-            if(branch!=null) branchNames.add(branch.getAddress());
+            if(branch!=null) branchNames.add(String.valueOf(branch.getBranchId()));
         }
         ArrayList<String> allEMployeeTypes = new ArrayList<>(Arrays.asList(Constants.MANAGER, Constants.CASHIER, Constants.DATALOGGER));
         CustomForm newEmployeeForm = FormFactory.createAddEmployeeForm(allEMployeeTypes, branchNames);
@@ -56,15 +53,14 @@ public class SuperAdminDashboard extends MainFrame{
         mainPanel.addSideMenuOption("Cashiers", cashiersView, cashiersView::refreshTable);
         mainPanel.addSideMenuOption("Data Logger", dataLoggersView, dataLoggersView::refreshTable);
         mainPanel.addSideMenuOption("Branches", branchesView, branchesView::refreshTable);
-
-        if(emp.isFirstTime()){
-            ChangePasswordPopup.showChangePasswordPopup(this, "Change Default Password", emp);
-        }
+        mainPanel.addSideMenuOption("Reports", new ReportsPanel(this));
+        mainPanel.addSideMenuOption("New Employee", newEmployeeForm);
+        mainPanel.addSideMenuOption("New Branch", newBranchForm);
 
         mainPanel.setFirstPanel();
     }
 
     public static void main(String[] args) {
-        //new SuperAdminDashboard();
+        new SuperAdminDashboard(EmployeeManager.getEmployee(1));
     }
 }
